@@ -1,0 +1,75 @@
+'use client';
+
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import type { IconType } from 'react-icons';
+import { CiHome as Home } from 'react-icons/ci';
+import { MdOutlineDashboard as BoardIcon } from 'react-icons/md';
+import { RiImageAddLine as CreateIcon } from 'react-icons/ri';
+import { FaRegBell as NotifIcon } from 'react-icons/fa6';
+import { FiMessageSquare as MessageSquare } from 'react-icons/fi';
+import { CiSettings as Settings } from 'react-icons/ci';
+
+interface NavItem {
+  id: string;
+  label: string;
+  icon: IconType;
+  path: string;
+}
+
+const NAV_ITEMS: NavItem[] = [
+  { id: 'home', label: 'Home', icon: Home, path: '/' },
+  { id: 'boards', label: 'Boards', icon: BoardIcon, path: '/boards' },
+  { id: 'create', label: 'Create', icon: CreateIcon, path: '/create' },
+  { id: 'notifications', label: 'Notifications', icon: NotifIcon, path: '/notifications' },
+  { id: 'message', label: 'Message', icon: MessageSquare, path: '/message' },
+];
+
+const BOTTOM_NAV_ITEMS: NavItem[] = [
+  { id: 'settings', label: 'Settings & Support', icon: Settings, path: '/settings' },
+];
+
+const NavItemComponent = ({ item }: { item: NavItem }) =>
+  {
+  const pathname = usePathname();
+  const isActive = pathname === item.path;
+  const Icon = item.icon;
+
+  return (
+<Link
+  href={item.path}
+  className={`
+    flex items-center gap-3
+    !px-[4px] !py-4
+    !ml-6 
+    rounded-lg
+    transition-colors text-sm
+    ${isActive
+      ? 'bg-white text-red-600 font-medium'
+      : ' text-gray-700 hover:bg-gray-100'}
+  `}
+>
+
+      <Icon size={23}/>
+      <span>{item.label}</span>
+    </Link>
+  );
+};
+
+export const Sidebar = () => {
+  return (
+    <aside className="w-70 h-[100%] bg-[#dee1e6] flex flex-col pl-5 pt-5">
+      <nav className="flex-1 space-y-1 !mt-6 " aria-label="Main navigation">
+        {NAV_ITEMS.map((item) => (
+          <NavItemComponent key={item.id} item={item} />
+        ))}
+      </nav>
+
+      <nav className="mt-auto space-y-0.5" aria-label="Secondary navigation">
+        {BOTTOM_NAV_ITEMS.map((item) => (
+          <NavItemComponent key={item.id} item={item} />
+        ))}
+      </nav>
+    </aside>
+  );
+};

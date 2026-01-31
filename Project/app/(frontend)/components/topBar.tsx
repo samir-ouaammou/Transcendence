@@ -22,13 +22,13 @@ import Image from "next/image";
 // }
 function LeftLogo() {
   return (
-    <div className="flex h-full w-full items-center justify-center px-4 sm:px-6 md:px-8">
+    <div className="flex h-full w-full items-center justify-center px-8 sm:px-6 md:px-8">
       <Image
         src="/logo3.png"
         alt="Transcendence logo"
         width={0}
         height={0}
-        sizes="(max-width: 640px) 64px, (max-width: 1024px) 80px, 110px"
+        sizes="(max-width: 640px) 64px, (max-width: 1024px) 8px, 110px"
         className="h-[80%] w-auto max-h-[90%] object-contain"
         priority
       />
@@ -41,7 +41,7 @@ export default function TopBar() {
     <div className="flex h-full w-full items-center">
 
       <div className="
-        w-[20%]
+        w-[9%]
         min-w-[120px]
         max-w-[240px]
         shrink-0 flex items-center">
@@ -63,7 +63,7 @@ export default function TopBar() {
             <input
               type="text"
               placeholder="Search ..."
-              className="bg-transparent outline-none text-white placeholder:text-gray-600 text-sm sm:text-base w-full"
+              className="bg-transparent outline-none text-black placeholder:text-gray-600 text-sm sm:text-base w-full h-[38px]"
             />
           </div>
         </div>
@@ -77,7 +77,7 @@ export default function TopBar() {
 
       ">
         <button
-          className=" hidden chat:flexp-2 rounded-full hover:bg-white/20 transition"
+          className="chat:flexp-2 rounded-full hover:bg-white/20 transition"
           aria-label="Notification"
         >
           <Bell size={20} />
