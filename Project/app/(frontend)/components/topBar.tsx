@@ -73,7 +73,7 @@ export default function TopBar() {
       <div className="
         shrink-0
         flex items-center justify-end gap-3 sm:gap-5 px-4 sm:px-6 md:px-8
-        text-grey-600
+        text-grey-600 !mr-[1.4%]
 
       ">
         <button

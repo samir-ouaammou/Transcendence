@@ -1,6 +1,23 @@
 "use client";
 
+import { FiMessageCircle as icon} from "react-icons/fi";
 import styles from "./back.module.css";
+import { useState } from "react";
+import { MessageCircle } from "lucide-react";
+
+
+export const DefaultChatBox = () => {
+    const Icon = icon;
+    return (
+        <aside className="w-[68%] h-[95%] !my-[1.4%] !ml-[30.6%] bg-white flex flex-col shadow-lg border border-[#ffffff] rounded-lg">
+            <div className="flex flex-col items-center justify-center h-full">
+                <Icon size={150} color="#D1D5DB" />
+                <span className="text-[#1F2937] font-bold text-4xl"> Select a convesation </span>
+                <p className="text-[#6B7280] text-base tracking-widest"> choose a friend from the list to start chatting</p>
+            </div>
+        </aside>
+    );
+};
 
 
 export default function BackPage() {
@@ -19,23 +36,6 @@ export default function BackPage() {
     </div>
   );
 }
-
-
-import { useState } from "react";
-import { MessageCircle } from "lucide-react";
-
-export function EmptyChatState() {
-  return (
-    <div className={styles.emptyState}>
-      <MessageCircle size={48} strokeWidth={1.5}/>
-      <h3>Select a conversation</h3>
-      <p>Choose a friend from the list to start chatting</p>
-    </div>
-  );
-}
-
-
-
 
 export function SideChat() {
   return (
@@ -63,4 +63,3 @@ export function SideChat() {
 //       <div className={styles.chatList}></div>
 //   );
 // }
-
