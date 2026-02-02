@@ -1,3 +1,5 @@
-export default function Home() {
-  return <>Hello World!</>;
+export default function FeedPage() {
+  return (
+    <h1>the Home</h1>
+  );
 }
