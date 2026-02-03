@@ -25,7 +25,7 @@ async function seedUsers() {
     });
   }
 
-  console.log("✅ Users seeded");
+  console.log("Users seeded");
 }
 
 async function seedFriendships() {
@@ -63,7 +63,7 @@ async function seedFriendships() {
     });
   }
 
-  console.log("✅ Friendships seeded");
+  console.log("Friendships seeded");
 }
 
 async function main() {

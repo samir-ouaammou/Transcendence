@@ -11,25 +11,25 @@ export default function ChatLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-full w-full gap-4">
+    <div className="flex h-full w-full gap-2 !m-2">
 
-      <aside className="w-100  m-2
-          flex-1
-          sm:flex-none
-          sm:w-[400px]">
+      <aside className="
+          
+          w-full
+      
+          md:flex-none
+          md:w-[400px]">
         <SideChat />
       </aside>
 
       {/* convo*/}
       <main className="
         flex-1
-        m-2
         bg-white
         border-2 border-gray-100
 
         rounded-xl
         flex flex-col
-        overflow-hidden
         hidden sm:flex
       ">
         {children}
@@ -38,3 +38,4 @@ export default function ChatLayout({
     </div>
   );
 }
+
