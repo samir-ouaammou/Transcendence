@@ -1,11 +1,12 @@
 "use client";
 
-
 import {Bell } from "lucide-react";
 import { Search} from "lucide-react";
 import Image from "next/image";
 import { FiMenu } from 'react-icons/fi';
 import Link from 'next/link';
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
 
 function LeftLogo() {
@@ -34,8 +35,49 @@ function LeftLogo() {
   );
 }
 
+function GetProfile() {
+  const router = useRouter();
+  const [avatar, setAvatar] = useState<string | null>(null);
+
+  useEffect(() => {
+    async function loadUser() {
+      const res = await fetch("/api/auth/me");
+      const user = await res.json();
+      setAvatar(user.avatar);
+    }
+
+    loadUser();
+  }, []);
+
+  function goToBoard() {
+    router.push("/boards");
+  }
+
+  return (
+    <div
+      onClick={goToBoard}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => e.key === "Enter" && goToBoard()}
+      className="w-8 h-8 sm:w-9 sm:h-9 bg-gray-200 rounded-full flex items-center justify-center cursor-pointer overflow-hidden hover:opacity-90 transition"
+    >
+      <img
+        src={avatar ? `/${avatar}` : "/default.png"}
+        alt="User avatar"
+        className="w-full h-full object-cover"
+      />
+    </div>
+  );
+}
+
+
 
 export function TopBar() {
+  const router = useRouter();
+  function goToNotifications() {
+    router.push("/notifications");
+  }
+
   return (
     <div className="grid w-full h-14 border-b border-gray-200 grid-cols-[20%_60%_20%] items-center">
       
@@ -44,7 +86,6 @@ export function TopBar() {
       </div>
 
       <div className="flex justify-center min-w-0">
-        <div className="flex w-full  items-center gap-4">
           <div className="
             flex flex-1 items-center gap-2 sm:gap-3
             bg-gray-100 rounded-full px-3 sm:px-4 py-2
@@ -57,19 +98,19 @@ export function TopBar() {
               className="bg-transparent outline-none placeholder:text-gray-600 text-sm sm:text-base w-full"
             />
           </div>
-        </div>
       </div>
 
       <div className="flex justify-end !mr-4 gap-3 min-w-0">
         <button
+          onClick={goToNotifications}
           className="hidden lg:block rounded-full hover:bg-gray-100 transition"
-          aria-label="Notification"
+          aria-label="Notifications"
         >
           <Bell size={20} />
         </button>
 
         <div className="w-8 h-8 sm:w-9 sm:h-9 bg-gray-200 rounded-full flex items-center justify-center">
-          PIC
+          <GetProfile />
         </div>
       </div>
 

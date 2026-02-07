@@ -1,7 +1,7 @@
 import prisma from "@/lib/prisma";
 
-const DEV_USER_ID = "cml0ce7rc0000ugg6lamwwmvc";
-// const DEV_USER_ID = "cml0ce81f0001ugg6bvyxli6j";
+const DEV_USER_ID = "cmlaz4xgv0000ugshfsyzs5fc";
+// const DEV_USER_ID = "cmlaz4xql0001ugshdjpauh5a";
 
 
 
@@ -17,6 +17,5 @@ export async function getCurrentUser() {
   return user;
 }
 
-
-//  const user = await getCurrentUser();
+// this is only a fake user, must be replaced latr with real auth
 

@@ -66,11 +66,26 @@ async function seedFriendships() {
   console.log("Friendships seeded");
 }
 
+
+async function clearDatabase() {
+  await prisma.message.deleteMany();
+  await prisma.conversationParticipant.deleteMany();
+  await prisma.conversation.deleteMany();
+  await prisma.friendship.deleteMany();
+  await prisma.user.deleteMany();
+
+  console.log("Database cleared");
+}
+
+
 async function main() {
   await seedUsers();
   await seedFriendships();
 }
 
+
 main()
   .catch(console.error)
   .finally(() => prisma.$disconnect());
+
+// for test only

@@ -46,7 +46,7 @@ const NavItemComponent = ({ item }: { item: NavItem }) =>
     rounded-lg
     transition-colors text-sm
     ${isActive
-      ? 'bg-white text-red-600 font-medium'
+      ? 'bg-white text-rose-600 font-medium'
       : ' text-gray-700 hover:bg-gray-100'}
   `}
 >
