@@ -15,7 +15,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
           <div className="flex flex-col gap-4">
             <Link href="/feed" className="hover:text-blue-500">Home</Link>
             <div>Boards</div>
-            <div>Create</div>
+            <Link href="/create" className="hover:text-blue-500">Create</Link>
             <div>Notifications</div>
             <Link href="/chat" className="hover:text-blue-500">Message</Link>
           </div>
