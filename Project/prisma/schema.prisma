@@ -58,3 +58,13 @@ model Session {
 
   @@map("sessions")
 }
+
+model VerificationToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  email     String
+  expires   DateTime
+  createdAt DateTime @default(now())
+
+  @@map("verification_token")
+}
