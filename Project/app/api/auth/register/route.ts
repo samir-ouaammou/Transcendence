@@ -5,6 +5,8 @@ import { registerUserSchema } from "../utils/validationSchema";
 import { defaultAvatar } from "../utils/defaultAvatar";
 import { setCookie } from "../utils/generateToken";
 import { JWTPayload } from "../utils/types";
+import { generateVerificationToken } from "../utils/generateToken";
+import { sendVerificationToken } from "../utils/mail";
 
 export async function POST(request: NextRequest) {
   try {
@@ -49,6 +51,18 @@ export async function POST(request: NextRequest) {
         image: true,
       },
     });
+
+    if (!newUser.emailVerified) {
+      const verificationToken = await generateVerificationToken(newUser.email);
+      await sendVerificationToken(
+        verificationToken.email,
+        verificationToken.token,
+      );
+      return NextResponse.json(
+        { success: true, message: "Check your email to verify your account" },
+        { status: 403 },
+      );
+    }
 
     const jwtPayload: JWTPayload = {
       id: newUser.id,

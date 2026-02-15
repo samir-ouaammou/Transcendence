@@ -1,6 +1,8 @@
 import jwt from "jsonwebtoken";
 import { JWTPayload } from "./types";
 import { serialize } from "cookie";
+import { prisma } from "@/lib/prisma";
+import crypto from "crypto";
 
 export function generateJWT(jwtPayload: JWTPayload): string {
   const privateKey = process.env.JWT_SECRET as string;
@@ -20,4 +22,21 @@ export function setCookie(jwtPayload: JWTPayload): string {
   });
 
   return cookie;
+}
+
+export async function generateVerificationToken(email: string) {
+  await prisma.verificationToken.deleteMany({
+    where: { email },
+  });
+
+  const token = crypto.randomUUID();
+  const newToken = await prisma.verificationToken.create({
+    data: {
+      email,
+      token,
+      expires: new Date(Date.now() + 1000 * 60 * 30),
+    },
+  });
+
+  return newToken;
 }
