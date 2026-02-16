@@ -40,3 +40,21 @@ export async function generateVerificationToken(email: string) {
 
   return newToken;
 }
+
+export async function generatePasswordToken(email: string) {
+  await prisma.resetPasswordToken.deleteMany({
+    where: { email },
+  });
+
+  const token = crypto.randomUUID();
+
+  const newToken = await prisma.resetPasswordToken.create({
+    data: {
+      email,
+      token,
+      expires: new Date(Date.now() + 1000 * 60 * 30),
+    },
+  });
+
+  return newToken;
+}

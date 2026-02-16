@@ -22,3 +22,29 @@ export async function sendVerificationToken(email: string, token: string) {
     throw new Error("Email failed to send");
   }
 }
+
+export async function sendForgotPasswordToken(email: string, token: any) {
+  try {
+    const resetLink = `${process.env.DOMAIN}/reset-password?token=${token}`;
+    await resend.emails.send({
+      from: "onboarding@resend.dev",
+      to: email,
+      subject: "Reset Your Password",
+      html: `
+          <div>
+            <p>We received a request to reset your password.</p>
+            <p>If you made this request, please click the link below to set a new password:</p>
+            <a href="${resetLink}">
+              <h1>Reset Your Password</h1>
+            </a>
+            <p>If you did not request a password reset, you can safely ignore this email.</p>
+          </div>
+        `,
+    });
+  } catch (error) {
+    console.error("Failed to send password reset email:", error);
+    throw new Error(
+      "An error occurred while sending the password reset email.",
+    );
+  }
+}
