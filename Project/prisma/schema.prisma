@@ -68,3 +68,13 @@ model VerificationToken {
 
   @@map("verification_token")
 }
+
+model ResetPasswordToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  email     String
+  expires   DateTime
+  createdAt DateTime @default(now())
+
+  @@map("reset_password_token")
+}
