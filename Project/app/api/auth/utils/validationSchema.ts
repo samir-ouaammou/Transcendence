@@ -55,7 +55,7 @@ export const loginUserSchema = z.object({
     }),
 });
 
-export const resetPasswordSchema = z
+export const validatedPasswordSchema = z
   .object({
     password: z
       .string()
