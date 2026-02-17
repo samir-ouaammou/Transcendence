@@ -112,28 +112,65 @@ export const authOptions: AuthOptions = {
     async signIn({ user, account }) {
       if (account?.provider === "google" || account?.provider === "github") {
         try {
-          const jwtToken = jwt.sign(
-            {
-              id: user.id,
-              email: user.email,
-              username: user.name,
-              provider: account.provider,
-            },
-            process.env.JWT_SECRET!,
-            { expiresIn: "30d" },
-          );
-          const cookieStore = await cookies();
-          cookieStore.set("jwtToken", jwtToken, {
-            httpOnly: true,
-            maxAge: 30 * 24 * 60 * 60,
-            path: "/",
+          let dbUser = await prisma.user.findUnique({
+            where: { email: user.email! },
           });
+
+          if (!dbUser) {
+            dbUser = await prisma.user.create({
+              data: {
+                email: user.email!,
+                username: user.name,
+                image: user.image,
+              },
+            });
+          }
+          if (!dbUser) {
+            console.error("User not found in DB");
+            return false;
+          }
+
+          const cookieStore = await cookies();
+          if (!dbUser.password) {
+            const tmpToken = jwt.sign(
+              {
+                id: dbUser.id,
+                email: dbUser.email,
+                username: dbUser.username,
+              },
+              process.env.JWT_SECRET!,
+              { expiresIn: "1h" },
+            );
+            cookieStore.set("tmpToken", tmpToken, {
+              httpOnly: true,
+              maxAge: 60 * 60,
+              path: "/",
+            });
+          } else {
+            const jwtToken = jwt.sign(
+              {
+                id: dbUser.id,
+                email: dbUser.email,
+                username: dbUser.username,
+              },
+              process.env.JWT_SECRET!,
+              { expiresIn: "30d" },
+            );
+
+            cookieStore.set("jwtToken", jwtToken, {
+              httpOnly: true,
+              maxAge: 30 * 24 * 60 * 60,
+              path: "/",
+            });
+          }
+
           return true;
         } catch (error) {
           console.error("OAuth signIn error:", error);
           return false;
         }
       }
+
       return true;
     },
   },
