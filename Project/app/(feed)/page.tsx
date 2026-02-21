@@ -1,5 +1,17 @@
-export default function FeedPage() {
+import { prisma } from "@/lib/prisma";
+
+export default async function FeedPage() {
+  const users = await prisma.pin.findMany(
+  {
+    select: {
+      imageUrl: true
+    }
+  });
+  users.forEach((item) => {
+    console.log(item.imageUrl, " \n");
+  })
   return (
-    <h1>the Home</h1>
+    <div>
+    </div>
   );
 }
