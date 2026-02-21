@@ -81,3 +81,7 @@ export const validatedPasswordSchema = z
     message: "The passwords you entered don't match. Please try again",
     path: ["confirmPassword"],
   });
+
+export const forgotPasswordSchema = z.object({
+  email: z.email({ message: "Invalid email address" }),
+});
