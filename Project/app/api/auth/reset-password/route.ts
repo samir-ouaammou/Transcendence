@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { resetPasswordSchema } from "@/app/api/auth/utils/validationSchema";
+import { validatedPasswordSchema } from "@/app/api/auth/utils/validationSchema";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 
@@ -7,7 +7,7 @@ export async function POST(request: NextRequest) {
   try {
     const { token, password, confirmPassword } = await request.json();
 
-    const validation = resetPasswordSchema.safeParse({
+    const validation = validatedPasswordSchema.safeParse({
       password,
       confirmPassword,
     });
