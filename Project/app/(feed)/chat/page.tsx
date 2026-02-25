@@ -1,3 +1,3 @@
 export default function ChatPage() {
-  return <></>;
+  return <h1>Hello</h1>;
 }

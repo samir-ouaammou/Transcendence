@@ -1,3 +1,5 @@
 export default function FeedPage() {
-  return <></>;
+  return (
+    <h1>the Home</h1>
+  );
 }
