@@ -11,8 +11,12 @@ export async function createPin(formData: FormData) {
     const imageUrl = formData.get("image") as File;
 
     try {
-        const blob = await put(imageUrl.name, imageUrl, {access: "public"});
-        
+        const blob = await put(imageUrl.name, imageUrl, {
+            access: "public",
+            token: process.env.BLOB_READ_WRITE_TOKEN,
+            addRandomSuffix: true
+        });
+
         await prisma.pin.create({
             data: {
                 title,
