@@ -98,6 +98,10 @@ model User {
   updatedAt     DateTime  @updatedAt
   accounts      Account[]
   sessions      Session[]
+  conversationParticipants ConversationParticipant[]
+  messagesSent             Message[]
+  friendshipsA             Friendship[] @relation("FriendA")
+  friendshipsB             Friendship[] @relation("FriendB")
 
   @@map("users")
 }

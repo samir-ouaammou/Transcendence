@@ -1,4 +1,4 @@
-import prisma from "@/lib/prisma";
+import { prisma } from "@/lib/prisma";
 
 const DEV_USER_ID = "cmlaz4xgv0000ugshfsyzs5fc";
 // const DEV_USER_ID = "cmlaz4xql0001ugshdjpauh5a";
