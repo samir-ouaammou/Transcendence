@@ -1,6 +1,8 @@
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
+import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
+import { z } from "zod";
 
 export async function getUserIdFromCookies(): Promise<string | null> {
   try {
@@ -53,4 +55,50 @@ export async function getCurrentUser() {
 
   const user = await getUserById(id);
   return user;
+}
+
+export type UpdateData = z.infer<typeof updateUserInfoSchema>;
+
+export async function updateUserInfo(userId: string, data: UpdateData) {
+  try {
+    if (!userId) {
+      return { success: false, message: "You must be logged in." };
+    }
+
+    const validation = updateUserInfoSchema.safeParse(data);
+    if (!validation.success) {
+      return { success: false, message: validation.error.issues[0].message };
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: {
+        ...validation.data,
+      },
+      select: {
+        id: true,
+        username: true,
+        email: true,
+        about: true,
+        website: true,
+        image: true,
+        isAdmin: true,
+        emailVerified: true,
+        createdAt: true,
+        updatedAt: true,
+      },
+    });
+
+    return {
+      success: true,
+      message: "Profile updated successfully.",
+      data: updatedUser,
+    };
+  } catch (error) {
+    console.error("Update user error: ", error);
+    return {
+      success: false,
+      message: "Something went wrong. Please try again.",
+    };
+  }
 }

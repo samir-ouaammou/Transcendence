@@ -85,3 +85,24 @@ export const validatedPasswordSchema = z
 export const forgotPasswordSchema = z.object({
   email: z.email({ message: "Invalid email address" }),
 });
+
+export const updateUserInfoSchema = z.object({
+  username: z
+    .string()
+    .min(2, { message: "Username must be at least 2 characters" })
+    .max(30, { message: "Username cannot exceed 30 characters" })
+    .regex(/^[^\s]*$/, {
+      message: "Username cannot contain spaces, tabs, or new lines",
+    })
+    .optional(),
+
+  about: z
+    .string()
+    .max(300, { message: "About cannot exceed 300 characters" })
+    .optional(),
+
+  website: z
+    .url({ message: "Website must be a valid URL" })
+    .optional()
+    .or(z.literal("")),
+});
