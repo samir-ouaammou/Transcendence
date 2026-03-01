@@ -38,6 +38,9 @@ export default function LoginForm() {
         router.refresh();
         setlouding(true);
         localStorage.setItem("user", JSON.stringify(response.data.data));
+        // dont touch this 
+        document.cookie = `userId=${response.data.data.id}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Strict`;
+
       } else {
         setClientError(response.data.message);
         setSuccess(false);

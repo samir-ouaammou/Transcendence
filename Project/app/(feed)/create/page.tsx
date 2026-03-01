@@ -1,9 +1,8 @@
 "use client";
 
+import { getUserId } from '@/app/utils/auth';
 import { useState } from 'react'
-
 import { createPin } from "@/app/actions/pinActions";
-
 import { useRouter } from "next/navigation";
 
 export default function PinPage() {
@@ -20,7 +19,8 @@ export default function PinPage() {
       setImagePreview(URL.createObjectURL(file));
     }
   };
-  const [formData, setFormData] = useState({ title: "", link: "", tags: "" });
+  const [formData, setFormData] = useState(
+        {title: "",link: "",tags: "", userId: "", description: ""});
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -28,17 +28,28 @@ export default function PinPage() {
   };
 
   const isFormValid = formData.link.startsWith("https://") &&
-    formData.tags.includes("#") &&
     formData.title.trim().length >= 5;
 
   const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
     setLoading(true);
     e.preventDefault();
 
+    // const currentUserId = getUserId()
+    // console.log("RECEIVING USER ID:", currentUserId);
     const dataToSend = new FormData();
     dataToSend.append("title", formData.title);
     dataToSend.append("link", formData.link);
-    dataToSend.append("tags", formData.tags);
+    dataToSend.append("description", formData.description);
+    dataToSend.append("userId", getUserId());
+
+    const tagss = formData.tags
+          .split(',')
+          .map(tag => tag.trim())
+          .filter(tag => tag !== "");
+          
+    tagss.forEach(value => {
+      dataToSend.append("tags", value);
+    });
 
     const fileInput = document.getElementById('pin-upload') as HTMLInputElement;
     if (fileInput?.files?.[0]) {
@@ -49,7 +60,7 @@ export default function PinPage() {
       const response = await createPin(dataToSend);
 
       if (response.success) {
-        setFormData({ title: "", link: "", tags: "" });
+        setFormData({title: "",link: "",tags: "", userId: "", description: ""});
         setImagePreview(null);
         if (fileInput) fileInput.value = "";
 
@@ -97,23 +108,32 @@ export default function PinPage() {
             <div className="flex flex-col gap-1">
               <label htmlFor="pin-title">title</label>
               <input name='title' value={formData.title} onChange={handleChange}
-                id="pin-title" type="text" placeholder="give your pin a good title!"
+                id="pin-title" type="text" placeholder="give your pin a good title! (min. 5 characters)"
                 className="border p-3 rounded-lg" />
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="pin-Link">Link</label>
-              <input name='link' id="pin-Link" value={formData.link} onChange={handleChange} type="text" placeholder="give your pin a good Link!"
+              <input  name='link' id="pin-Link" value={formData.link} onChange={handleChange}
+                      type="text" placeholder="add a link, e.g, 'htts://example.com'"
                 className="border p-3 rounded-lg" />
             </div>
             <div className="flex flex-col gap-1">
               <label htmlFor="pin-Tags">Tags</label>
-              <input name='tags' id="pin-Tags" value={formData.tags} onChange={handleChange} type="text" placeholder="give your pin a good Tags!"
+              <input  name='tags' id="pin-Tags" value={formData.tags} onChange={handleChange}
+                      type="text" placeholder="add tags, e.g, cat, travel, nature (comma-separated)"
+                className="border p-3 rounded-lg" />
+            </div>
+            <div className="flex flex-col gap-1">
+              <label  htmlFor="pin-Description">Description</label>
+              <input  name='description' id="pin-sescription" value={formData.description} onChange={handleChange}
+                      type="text" placeholder="Tell everyone what your Pin is about..."
                 className="border p-3 rounded-lg" />
             </div>
           </div>
           <div className="flex justify-end gap-4">
             <button type="button"
-              onClick={() => setFormData({ title: "", link: "", tags: "" })}
+              onClick={() => setFormData(
+                      {title: "",link: "",tags: "", userId: "", description: ""})}
               className="px-6 py-2 bg-gray-100 font-bold">
               Cancel
             </button>
@@ -122,7 +142,6 @@ export default function PinPage() {
               ${isFormValid ?
                   "bg-red-600 text-white cursor-pointer hover:bg-red-700" :
                   "bg-gray-300 text-gray-500 cursor-not-allowed"}`}>
-              {/* Save pin */}
               {loading ? "Saving ..." : "Save pin"}
             </button>
           </div>
