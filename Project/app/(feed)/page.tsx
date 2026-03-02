@@ -1,9 +1,6 @@
 
 import { prisma } from "@/lib/prisma";
 import PinGrid from "@/components/PinGrid"
-import { getUserId } from '@/app/utils/auth';
-
-
 import { cookies } from 'next/headers';
 
 export default async function FeedPage() {
@@ -19,9 +16,17 @@ export default async function FeedPage() {
         }
       },
       _count: {
-        select: { likes: true }
+        select: {
+          likes: true,
+          comments: true
+        }
       },
       likes: userId? {
+        where: {
+          userId: userId
+        }
+      } : false,
+      comments: userId? {
         where: {
           userId: userId
         }

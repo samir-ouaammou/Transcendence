@@ -1,8 +1,7 @@
 'use client';
 
 import { useState, useEffect } from "react";
-import { Heart } from 'lucide-react';
-import { METHODS } from "http";
+import { Heart, MessageCircle, SendHorizontal } from 'lucide-react';
 import { getUserId } from "@/app/utils/auth";
 
 interface Pin {
@@ -17,16 +16,45 @@ interface Pin {
     };
     _count?: {
         likes: number;
+        comments: number;
     };
     likes?: any[];
+    comments?: any[];
 }
 
 export default function PinGrid({ pins }: { pins: Pin[] }) {
 
+    const [allPin, setAllPin] = useState<Pin[]>(pins);
     const [activePin, setActivePin] = useState<Pin | null>(null);
-    const [liked, setlike] = useState(false);
-    const [likeCount, setLikeCount] = useState(0);
+    const [commentText, setCommentText] = useState("");
+    // const [liked, setlike] = useState(false);
+    // const [likeCount, setLikeCount] = useState(0);
 
+    useEffect(() => {
+        setAllPin(pins);
+    }, [pins]);
+
+    const handleComment = async () => {
+        try {
+            const response = await fetch('/api/comment', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    pinId: activePin?.id,
+                    userId: getUserId(),
+                    content: commentText,
+                })
+            });
+            const res = await response.json();
+            if (res === '200')
+                console.log("SUCCESS")
+        }
+        catch (error) {
+            console.error("error in the response '/api/comment' : ", error)
+        }
+    }
     const handleLike = async () => {
         try {
             const response = await fetch('/api/like', {
@@ -34,41 +62,66 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                 headers: {
                     'Content-Type': 'application/json'
                 },
-                body: JSON.stringify({ 
+                body: JSON.stringify({
                     pinId: activePin?.id,
                     userId: getUserId()
                 })
             });
             const data = await response.json();
-            if (data.action === 'like')
-            {
-                setlike(true);
-                setLikeCount(prev => prev + 1);
+            if (data.action === 'like') {
+                console.log("is liked!!!!!!!!!!")
+                // setlike(true);
+                // setLikeCount(prev => prev + 1);
+                setActivePin(prev => {
+                    if (!prev) return null;
+                    const updated = {
+                        ...prev,
+                        _count: {
+                            ...prev._count,
+                            likes: (prev._count?.likes || 0) + 1
+                        },
+                        likes: [{ userId: getUserId() }]
+                    } as Pin;
+                    setAllPin(curr => curr.map(p => p.id === updated.id ? updated : p));
+                    return updated;
+                });
             }
-            else
-            {
-                setlike(false);
-                setLikeCount(prev => prev - 1);
+            else {
+                // setlike(false);
+                // setLikeCount(prev => prev - 1);
+                setActivePin(prev => {
+                    if (!prev) return null;
+                    const updated = {
+                        ...prev,
+                        _count: {
+                            ...prev._count,
+                            likes: Math.max(0, (prev._count?.likes || 0) - 1)
+                        },
+                        likes: []
+                    } as Pin;
+                    setAllPin(curr => curr.map(p => p.id === updated.id ? updated : p));
+                    return updated;
+                });
             }
         }
-        catch (error)
-        {
+        catch (error) {
             console.error("Failed to save like to PostgreSQL");
         }
     };
 
-    useEffect(() => {
-        if (activePin) {
-            setLikeCount(activePin._count?.likes || 0);
-            const hasLiked = (activePin.likes?.length || 0) > 0;
-            setlike(hasLiked);
-        }
-    }, [activePin?.id]);
+    // useEffect(() => {
+    //     if (activePin) {
+    //         setLikeCount(activePin._count?.likes || 0);
+    //         const hasLiked = (activePin.likes?.length || 0) > 0;
+    //         setlike(hasLiked);
+    //     }
+    //     else return
+    // }, [activePin?.id, activePin?.likes]);
 
     return (
         <div className="relative min-h-screen w-full">
             <div className=" columns-6 gap-4">
-                {pins.map((value) => (
+                {allPin.map((value) => (
                     <div key={value.id}
                         onClick={() => setActivePin(value)}
                         className="group relative mb-4 break-inside-avoid cursor-pointer">
@@ -94,11 +147,11 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         onClick={(e) => e.stopPropagation()}>
 
                         {/* Left image panel */}
-                        <div className="bg-[#1a1a1a]  w-[55%] flex-shrink-0 flex items-center justify-center p-4">
+                        <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center">
                             <img
                                 src={activePin.imageUrl}
                                 alt="Pinterest Pin"
-                                className="max-w-full max-h-full object-contain rounded-[16px]" />
+                                className="max-w-full max-h-full object-contain p-4 " />
                         </div>
 
                         {/* Right info panel */}
@@ -152,35 +205,56 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                     ))}
                                 </div>
 
-                                <hr className="border-gray-100 mb-5" />
+                                <hr className="border-gray-100 mb-5 mt-5" />
 
-                                <div className="flex gap-3">
+                                <div className="flex gap-3 my-3">
                                     <button className="bg-gray-100 gap-1 px-5 py-2.5 
                                             rounded-full hover:bg-gray-200 flex items-center"
                                         onClick={handleLike}>
                                         <Heart
                                             size={18}
-                                            className={`transition-colors ${liked ? `fill-red-500 text-red-500` : `text-gray-600`}`} />
+                                            className={`transition-colors ${(activePin.likes?.length || 0) > 0 ? `fill-red-500 text-red-500` : `text-gray-600`}`} />
                                         <span className="font-bold text-sm text-gray-900">
-                                            {likeCount}
+                                            {activePin._count?.likes || 0}
                                         </span>
                                     </button>
-                                    <button className="bg-gray-100 px-4 py-2 
-                                            rounded-full hover:bg-gray-200">
-                                        comment
+                                    <button className="bg-gray-100 gap-1 px-5 py-2.5  
+                                            rounded-full hover:bg-gray-200 flex items-center">
+                                        <MessageCircle size={18} className="text-gray-600" />
+                                        <span className="font-bold text-sm text-gray-900">
+                                            {activePin._count?.comments || 0}
+                                        </span>
                                     </button>
+                                </div>
+
+                                <hr className="border-gray-100 mb-5 mt-5" />
+                                <div>
+                                    <div>
+                                        <img src={activePin.user?.image || ""} alt="Avatar user" />
+                                        <div>
+                                            <span> {activePin.user?.username} </span>
+                                            <p> { } </p>
+                                        </div>
+                                    </div>
                                 </div>
 
                             </div>
 
-                            <div className="border-t border-gray-100 p-4 bg-white">
-                                <input
-                                    type="text"
-                                    placeholder="Add a comment..."
-                                    className="w-full px-4 py-2.5 rounded-full border border-gray-200 
-                                    text-sm focus:outline-none focus:border-gray-400 bg-gray-50" />
+                            <div className="border-t border-gray-100 p-2 bg-white">
+                                <div className="relative flex item-center">
+                                    <input
+                                        value={commentText}
+                                        onChange={(e) => setCommentText(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key == "Enter")
+                                                handleComment();
+                                        }}
+                                        type="text"
+                                        placeholder="Add a comment..."
+                                        className="w-full px-4 py-2.5 rounded-full border border-gray-200 
+                                        text-sm focus:outline-none focus:border-gray-400 bg-gray-50"/>
+                                </div>
                             </div>
-
                         </div>
                     </div>
                 </div>

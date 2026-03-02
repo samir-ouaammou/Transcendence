@@ -7,6 +7,17 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId    String
+  pin       Pin      @relation(fields: [pinId], references: [id], onDelete: Cascade)
+  pinId     String
+}
+
 model Like {
   id        String   @id @default(cuid())
   createdAt DateTime @default(now())
@@ -31,6 +42,7 @@ model Pin {
   user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   likes       Like[]
+  comments    Comment[]
 }
 
 model Conversation {
@@ -121,7 +133,8 @@ model User {
   friendshipsB             Friendship[] @relation("FriendB")
   pins                     Pin[]
   likes                    Like[]
-
+  comments                 Comment[]
+  
   @@map("users")
 }
 
