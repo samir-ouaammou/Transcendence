@@ -26,11 +26,19 @@ export default async function FeedPage() {
           userId: userId
         }
       } : false,
-      comments: userId? {
-        where: {
-          userId: userId
+      comments: {
+        include: {
+          user: {
+            select: {
+              username: true,
+              image: true,
+            }
+          }
+        },
+        orderBy: {
+          createdAt: 'desc'
         }
-      } : false
+      }
     }
   });
   return <PinGrid pins={users} />;

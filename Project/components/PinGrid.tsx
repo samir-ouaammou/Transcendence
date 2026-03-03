@@ -1,8 +1,19 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, act } from "react";
 import { Heart, MessageCircle, SendHorizontal } from 'lucide-react';
 import { getUserId } from "@/app/utils/auth";
+import { _custom } from "zod/v4/core";
+
+interface comment {
+    id: string;
+    content: string;
+    createdAt: Date;
+    user: {
+        username: string | null;
+        image: string | null;
+    };
+}
 
 interface Pin {
     id: string;
@@ -19,7 +30,7 @@ interface Pin {
         comments: number;
     };
     likes?: any[];
-    comments?: any[];
+    comments?: comment[];
 }
 
 export default function PinGrid({ pins }: { pins: Pin[] }) {
@@ -29,6 +40,10 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     const [commentText, setCommentText] = useState("");
     // const [liked, setlike] = useState(false);
     // const [likeCount, setLikeCount] = useState(0);
+
+    const user = JSON.parse(localStorage.getItem("user") || "{}");
+    const username = user.username || "";
+    const image = user.image || "";
 
     useEffect(() => {
         setAllPin(pins);
@@ -48,8 +63,33 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                 })
             });
             const res = await response.json();
-            if (res === '200')
-                console.log("SUCCESS")
+            if (res.status === 200)
+            {
+                const newComment: comment = {
+                    id: Date.now().toString(),
+                    content: commentText,
+                    createdAt: new Date(),
+                    user: {
+                        username: username,
+                        image: image
+                    }
+                };
+                setActivePin( prev => {
+                    if (!prev) return null;
+                    const updateComment = {
+                        ...prev,
+                        comments: [newComment, ...(prev?.comments || [])],
+                        _count: {
+                            ...prev?._count,
+                            likes: prev?._count?.likes || 0,
+                            comments: (prev?._count?.comments || 0) + 1
+                        }
+                    } as Pin;
+                    setAllPin(curr => curr.map(p => p.id === updateComment.id ? updateComment : p))
+                    return updateComment;
+                });
+                setCommentText("");
+            }
         }
         catch (error) {
             console.error("error in the response '/api/comment' : ", error)
@@ -69,7 +109,6 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
             });
             const data = await response.json();
             if (data.action === 'like') {
-                console.log("is liked!!!!!!!!!!")
                 // setlike(true);
                 // setLikeCount(prev => prev + 1);
                 setActivePin(prev => {
@@ -109,15 +148,6 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
         }
     };
 
-    // useEffect(() => {
-    //     if (activePin) {
-    //         setLikeCount(activePin._count?.likes || 0);
-    //         const hasLiked = (activePin.likes?.length || 0) > 0;
-    //         setlike(hasLiked);
-    //     }
-    //     else return
-    // }, [activePin?.id, activePin?.likes]);
-
     return (
         <div className="relative min-h-screen w-full">
             <div className=" columns-6 gap-4">
@@ -155,9 +185,9 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         </div>
 
                         {/* Right info panel */}
-                        <div className="flex flex-col h-full flex-1 min-w-0 border-l border-gray-100">
+                        <div className="flex flex-col h-full flex-1 min-w-0 border-l border-gray-100 overflow-hidden">
 
-                            <div className="flex-1 overflow-y-auto p-6">
+                            <div className="flex-1 p-6 flex flex-col overflow-hidden">
 
                                 <div className="flex items-center justify-between mb-5">
 
@@ -205,7 +235,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                     ))}
                                 </div>
 
-                                <hr className="border-gray-100 mb-5 mt-5" />
+                                <hr className="border-gray-100" />
 
                                 <div className="flex gap-3 my-3">
                                     <button className="bg-gray-100 gap-1 px-5 py-2.5 
@@ -227,15 +257,35 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                     </button>
                                 </div>
 
-                                <hr className="border-gray-100 mb-5 mt-5" />
-                                <div>
-                                    <div>
-                                        <img src={activePin.user?.image || ""} alt="Avatar user" />
-                                        <div>
-                                            <span> {activePin.user?.username} </span>
-                                            <p> { } </p>
-                                        </div>
-                                    </div>
+                                <hr className="border-gray-100 " />
+
+                                <div className="flex-1 overflow-y-auto mt-3">
+                                    {activePin.comments && activePin.comments.length > 0 ?
+                                        (activePin.comments.map((value, index) => (
+                                            <div
+                                                key={value.id || index}
+                                                className="relative flex gap-3 mb-4 group">
+                                                <img
+                                                    className="w-8 h-8 rounded-full object-cover"
+                                                    src={value.user.image || ""} alt="Avatar user" />
+                                                <div
+                                                    className="flex flex-col bg-gray-100 max-w-[85%] rounded-2xl px-4 py-2">
+                                                    <span
+                                                        className="font-semibold text-sm text-gray-900">
+                                                        {value.user.username}
+                                                    </span>
+                                                    <p className="whitespace-pre-wrap text-sm text-gray-700 break-words">
+                                                        {value.content}
+                                                    </p>
+                                                    
+                                                </div>
+                                            </div>
+                                        ))
+                                        ) : (
+                                            <div>
+                                                <h1>No comments</h1>
+                                            </div>
+                                        )}
                                 </div>
 
                             </div>
@@ -246,7 +296,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                         value={commentText}
                                         onChange={(e) => setCommentText(e.target.value)}
                                         onKeyDown={(e) => {
-                                            if (e.key == "Enter")
+                                            if (e.key === "Enter" && commentText.trim().length > 0 )
                                                 handleComment();
                                         }}
                                         type="text"
