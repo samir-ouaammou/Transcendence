@@ -1,0 +1,180 @@
+"use client";
+
+import React, { useState } from "react";
+import Image from "next/image";
+import img from "@/public/default.png";
+import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
+import { toast } from "react-toastify";
+import axios from "axios";
+
+type UpdateData = {
+  username?: string;
+  about?: string;
+  website?: string;
+  image?: string;
+};
+
+type EditProfileFormProps = {
+  user: UpdateData;
+};
+
+export default function EditProfileForm({ user }: EditProfileFormProps) {
+  const [username, setUsername] = useState(user.username);
+  const [about, setAbout] = useState(user.about);
+  const [website, setWebsite] = useState(user.website);
+
+  const avatarSrc = user.image || img;
+  const isUiAvatarSvg =
+    typeof user.image === "string" && user.image.includes("ui-avatars.com");
+
+  const formSubmitHandler = async (event: React.FormEvent) => {
+    event.preventDefault();
+
+    const normalizedUsername = (username ?? "").trim();
+    const normalizedAbout = (about ?? "").trim();
+    const normalizedWebsite = (website ?? "").trim();
+
+    if (
+      normalizedUsername === (user.username ?? "") &&
+      normalizedAbout === (user.about ?? "") &&
+      normalizedWebsite === (user.website ?? "")
+    ) {
+      toast.info("No changes detected. Nothing to save.");
+      setUsername(user.username);
+      setAbout(user.about);
+      setWebsite(user.website);
+      return;
+    }
+
+    const validation = updateUserInfoSchema.safeParse({
+      username: normalizedUsername,
+      about: normalizedAbout,
+      website: normalizedWebsite,
+    });
+
+    if (!validation.success) {
+      toast.error(validation.error.issues[0]?.message ?? "Invalid input");
+      return;
+    }
+
+    try {
+      const response = await axios.post("/api/user/update", {
+        username: normalizedUsername,
+        about: normalizedAbout,
+        website: normalizedWebsite,
+      });
+
+      if (response.data.success) {
+        toast.success(response.data.message);
+        setUsername(response.data.data.username);
+        setAbout(response.data.data.about);
+        setWebsite(response.data.data.website);
+      } else {
+        toast.error(response.data.message);
+      }
+    } catch (error: any) {
+      toast.error(error?.response?.data?.message ?? "Update failed");
+    }
+  };
+
+  const resetInfo = () => {
+    if (
+      username != (user.username ?? "") ||
+      about != (user.about ?? "") ||
+      website != (user.website ?? "")
+    ) {
+      setUsername(user.username ?? "");
+      setAbout(user.about ?? "");
+      setWebsite(user.website ?? "");
+      toast.success("All fields have been reset to their original values.");
+    }
+  };
+
+  return (
+    <>
+      <div className="flex flex-col gap-6">
+        <h1 className="font-bold text-3xl">Edit Profile</h1>
+        <p>
+          Update your profile information and customize how others see you on
+          <span className="text-[#de3b40] font-bold"> PinSpace</span>
+        </p>
+        <hr className="text-slate-400" />
+      </div>
+
+      <div className="flex items-center gap-10">
+        <Image
+          className="rounded-full"
+          src={avatarSrc}
+          alt="profile page"
+          width={80}
+          height={80}
+          unoptimized={isUiAvatarSvg}
+        />
+        <button
+          type="button"
+          className="py-1 px-2 text-white rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer"
+        >
+          Change
+        </button>
+      </div>
+
+      <form onSubmit={formSubmitHandler} className="flex flex-col gap-6">
+        <div className="flex flex-col">
+          <label htmlFor="username" className="p-1 font-bold text-slate-700">
+            Username
+          </label>
+          <input
+            type="username"
+            id="username"
+            value={username}
+            onChange={(event) => setUsername(event.target.value)}
+            placeholder="Your username"
+            className="border border-slate-500 rounded-md px-2 py-1"
+          />
+        </div>
+
+        <div className="flex flex-col">
+          <label htmlFor="about" className="p-1 font-bold text-slate-700">
+            About
+          </label>
+          <textarea
+            id="about"
+            value={about}
+            onChange={(event) => setAbout(event.target.value)}
+            placeholder="Your about"
+            className="border border-slate-500 rounded-md px-2 py-1"
+          />
+        </div>
+
+        <div className="flex flex-col">
+          <label htmlFor="website" className="p-1 font-bold text-slate-700">
+            Website
+          </label>
+          <input
+            type="website"
+            id="website"
+            value={website}
+            onChange={(event) => setWebsite(event.target.value)}
+            placeholder="Your website"
+            className="border border-slate-500 rounded-md px-2 py-1"
+          />
+        </div>
+        <div className="flex justify-end items-center mt-5 gap-10">
+          <button
+            className="py-2 px-4 text-white font-bold rounded-md bg-slate-900 hover:bg-slate-800 cursor-pointer"
+            type="button"
+            onClick={resetInfo}
+          >
+            Reset
+          </button>
+          <button
+            type="submit"
+            className="py-2 px-4 text-white font-bold rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer"
+          >
+            Save
+          </button>
+        </div>
+      </form>
+    </>
+  );
+}
