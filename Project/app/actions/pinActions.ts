@@ -13,6 +13,13 @@ export async function createPin(formData: FormData) {
     const description = formData.get("description") as string;
 
     try {
+        // console.log("imageUrl:", imageUrl);
+        // console.log("typeof imageUrl:", typeof imageUrl);
+        // console.log("imageUrl instanceof File:", imageUrl instanceof File);
+        // if (!imageUrl || typeof imageUrl !== "object" || !("name" in imageUrl)) {
+        //     throw new Error("No valid file uploaded. imageUrl is not a File object.");
+        // }
+        // console.log("name url is: ", imageUrl.name);
         const blob = await put(imageUrl.name, imageUrl, {
             access: "public",
             token: process.env.BLOB_READ_WRITE_TOKEN,
@@ -33,15 +40,15 @@ export async function createPin(formData: FormData) {
         revalidatePath("/");
         return { success: true };
     } catch (error: any) {
-    // 1. Log the full error to your terminal for debugging
-    console.error("Detailed Pin Creation Error:", error);
+        // 1. Log the full error to your terminal for debugging
+        console.error("Detailed Pin Creation Error:", error);
 
-    // 2. Return the specific message to the frontend
-    return { 
-        success: false, 
-        error: error.message || "An unexpected error occurred" 
-    };
-}
+        // 2. Return the specific message to the frontend
+        return {
+            success: false,
+            error: error.message || "An unexpected error occurred"
+        };
+    }
     // } catch (error) {
     //     return { success: false, error: "Failed to create pin" };
     // }

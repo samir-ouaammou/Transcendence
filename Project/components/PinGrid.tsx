@@ -40,10 +40,15 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     const [commentText, setCommentText] = useState("");
     // const [liked, setlike] = useState(false);
     // const [likeCount, setLikeCount] = useState(0);
+    const [username, setUsername] = useState<string | null>(null);
+    const [image, setImage] = useState<string | null>(null);
 
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    const username = user.username || "";
-    const image = user.image || "";
+    
+    useEffect(() => {
+            const user = JSON.parse(localStorage.getItem("user") || "{}");
+            setUsername(user.name);
+            setImage(user.image);
+    }, []);
 
     useEffect(() => {
         setAllPin(pins);
@@ -63,8 +68,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                 })
             });
             const res = await response.json();
-            if (res.status === 200)
-            {
+            if (res.status === 200) {
                 const newComment: comment = {
                     id: Date.now().toString(),
                     content: commentText,
@@ -74,7 +78,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         image: image
                     }
                 };
-                setActivePin( prev => {
+                setActivePin(prev => {
                     if (!prev) return null;
                     const updateComment = {
                         ...prev,
@@ -277,13 +281,15 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                                     <p className="whitespace-pre-wrap text-sm text-gray-700 break-words">
                                                         {value.content}
                                                     </p>
-                                                    
+
                                                 </div>
                                             </div>
                                         ))
                                         ) : (
-                                            <div>
-                                                <h1>No comments</h1>
+                                            <div className="flex flex-col items-center justify-center py-8">
+                                                <MessageCircle size={32} className="text-gray-300 mb-2" />
+                                                <h1 className="text-gray-400 text-lg font-semibold">No comments yet</h1>
+                                                <p className="text-gray-300 text-sm">Be the first to comment!</p>
                                             </div>
                                         )}
                                 </div>
@@ -296,7 +302,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                         value={commentText}
                                         onChange={(e) => setCommentText(e.target.value)}
                                         onKeyDown={(e) => {
-                                            if (e.key === "Enter" && commentText.trim().length > 0 )
+                                            if (e.key === "Enter" && commentText.trim().length > 0)
                                                 handleComment();
                                         }}
                                         type="text"
