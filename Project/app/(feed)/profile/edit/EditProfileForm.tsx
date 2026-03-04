@@ -22,6 +22,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
   const [username, setUsername] = useState(user.username);
   const [about, setAbout] = useState(user.about);
   const [website, setWebsite] = useState(user.website);
+  const [image, setImage] = useState<string | null>(null);
 
   const avatarSrc = user.image || img;
   const isUiAvatarSvg =
@@ -83,11 +84,19 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
       about != (user.about ?? "") ||
       website != (user.website ?? "")
     ) {
+      setImage(avatarSrc as string);
       setUsername(user.username ?? "");
       setAbout(user.about ?? "");
       setWebsite(user.website ?? "");
       toast.success("All fields have been reset to their original values.");
     }
+  };
+
+  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    if (!event.target.files || event.target.files.length === 0) return;
+
+    const file = event.target.files[0];
+    setImage(URL.createObjectURL(file));
   };
 
   return (
@@ -103,19 +112,26 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
 
       <div className="flex items-center gap-10">
         <Image
-          className="rounded-full"
-          src={avatarSrc}
-          alt="profile page"
-          width={80}
-          height={80}
+          className="w-25 h-25 object-cover rounded-full border-5 border-white"
+          src={image || avatarSrc}
+          alt="avatar"
+          width={100}
+          height={100}
           unoptimized={isUiAvatarSvg}
         />
-        <button
-          type="button"
-          className="py-1 px-2 text-white rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer"
+        <label
+          htmlFor="avatar-upload"
+          className="py-1 px-2 text-white rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer flex justify-center"
         >
-          Change
-        </button>
+          Change my avatar
+        </label>
+        <input
+          id="avatar-upload"
+          type="file"
+          accept="image/*"
+          className="hidden"
+          onChange={handleImageChange}
+        />
       </div>
 
       <form onSubmit={formSubmitHandler} className="flex flex-col gap-6">
