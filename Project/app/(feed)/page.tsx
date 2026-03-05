@@ -26,6 +26,7 @@ export default async function FeedPage() {
           userId: userId
         }
       } : false,
+
       comments: {
         include: {
           user: {
@@ -33,6 +34,9 @@ export default async function FeedPage() {
               username: true,
               image: true,
             }
+          },
+          _count: {
+            select: { likeComments: true }
           }
         },
         orderBy: {
