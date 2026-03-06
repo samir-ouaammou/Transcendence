@@ -12,24 +12,16 @@ export async function POST(req: Request) {
         );
     }
 
-        // await prisma.like.create({
-        //     data: {
-        //         userId: userId,
-        //         pinId: pinId
-        //     }
-        // });
-        // return NextResponse.json({ action: 'like' });
-
     try
     {
-        await prisma.comment.create({
+        const createdComment = await prisma.comment.create({
             data: {
                 content: content,
                 userId: userId,
                 pinId: pinId
             }
         })
-        return NextResponse.json({ status: 200 })
+        return NextResponse.json({ status: 200, Comment: createdComment })
     }
     catch (error) {
         console.log("error while creating comment section: ", error)

@@ -74,7 +74,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
             const res = await response.json();
             if (res.status === 200) {
                 const newComment: comment = {
-                    id: Date.now().toString(),
+                    id: res.Comment.id,
                     content: commentText,
                     createdAt: new Date(),
                     user: {
@@ -103,8 +103,10 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
             console.error("error in the response '/api/comment' : ", error)
         }
     }
-    const handleLikeComment = async (commentId: string) => {
+    const handleLikeComment = async (commentId: string, likes?: { userid: string }[] ) => {
         try {
+            likes?.map( res => console.log("userid in likes: ", res.userid))
+            console.log("the curr userID: ", getUserId())
             const response = await fetch('/api/likeComment', {
                 method: 'POST',
                 headers: {
@@ -364,11 +366,14 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                                     <div className="flex gap-3 mt-2 ml-0.5">
                                                         
                                                         <button 
-                                                            onClick={() => handleLikeComment(value.id)}
+                                                            onClick={() => handleLikeComment(value.id, value.likes)}
                                                             className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                                             <Heart 
                                                                 size={12}
-                                                                className={`text-[10px] font-bold transition-colors ${(value._count?.likeComments || 0) > 0 ? `fill-red-500 text-red-500` : `text-gray-600`}`}/>
+                                                                className={`text-[10px] font-bold transition-colors ${(
+                                                                    value.likes?.some( curr => curr.userid === getUserId())) 
+                                                                    ? `fill-red-500 text-red-500` 
+                                                                    : `text-gray-600`}`}/>
                                                             <span
                                                                 className="text-[10px] font-bold text-gray-900">
                                                                 {value._count?.likeComments}

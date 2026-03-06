@@ -37,6 +37,15 @@ export default async function FeedPage() {
           },
           _count: {
             select: { likeComments: true }
+          },
+          likeComments: {
+            select: {
+              user: {
+                select: {
+                  id: true,
+                }
+              }
+            }
           }
         },
         orderBy: {

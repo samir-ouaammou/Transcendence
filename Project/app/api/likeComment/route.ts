@@ -12,12 +12,12 @@ export async function POST(req: Request) {
         );
     }
 
-    const CheckCommentLike = await prisma.likeComment.findUnique({
-        where: {
-            userId_commentId: {userId, commentId}
-        }
-    });
     try {
+        const CheckCommentLike = await prisma.likeComment.findUnique({
+            where: {
+                userId_commentId: {userId, commentId},
+            }
+        });
         if (CheckCommentLike == null)
         {
             await prisma.likeComment.create({
@@ -35,7 +35,14 @@ export async function POST(req: Request) {
             return NextResponse.json({ action: 'unliked' });
         }
     }
-    catch (err) {
-        console.log("error in like/unlike comment operation: ", err)
+    catch (err: any) {
+        console.error("error in like/unlike comment operation:", err?.message || err);
+        return NextResponse.json(
+            { error: err?.message || "Internal server error" },
+            { status: 500 }
+        );
     }
+    // catch (err) {
+    //     console.error("error in like/unlike comment operation: ", err)
+    // }
 }

@@ -83,15 +83,16 @@ export default function PinPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen justify-center items-center bg-white">
+    <div className="flex flex-col">
       <Toaster />
-      <div className="flex items-center justify-center w-full" style={{ minHeight: '80vh' }}>
-        <div className="flex bg-white rounded-2xl shadow-lg p-10 gap-10 max-w-3xl w-full justify-center items-center">
+      <h1 className="text-center">Upload pin</h1>
+      <div className="flex bg-white h-screen">
+        <div className="border border-dashed border-gray-300 flex flex-1">
           <label htmlFor="pin-upload"
-            className="flex flex-col items-center justify-center w-1/2 min-h-[400px] bg-gray-100 rounded-2xl shadow overflow-hidden">
+            className="flex-1 flex items-center justify-center flex-col ">
 
             {imagePreview ?
-              (<img src={imagePreview} alt="Preview" className="w-full h-full object-cover " />)
+              (<img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />)
               :
               (<span>Drag and Drop</span>)
             }
@@ -105,8 +106,6 @@ export default function PinPage() {
           </label>
         </div>
         <form className="flex-1 flex flex-col p-10 gap-10">
-          <h1 className="text-center">Upload pin</h1>
-
           <div className="flex flex-col gap-6">
             <div className="flex flex-col gap-1">
               <label htmlFor="pin-title">title</label>
