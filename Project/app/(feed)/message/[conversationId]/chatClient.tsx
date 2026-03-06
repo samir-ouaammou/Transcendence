@@ -93,14 +93,7 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 			throw new Error("Failed to send message");
 
 		const newMessage = await res.json();
-
-		if (socket)
-		{
-			console.log("socket is not undefined or null");
-			console.log(`conversationId  : ${conversationId}`);
-			console.log(`message to emit : ${newMessage}`);
-		}
-	
+			
 		socket?.emit("sendMessage", {
 			conversationId,
 			message: newMessage,

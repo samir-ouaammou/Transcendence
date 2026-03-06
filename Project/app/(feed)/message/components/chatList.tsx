@@ -193,9 +193,6 @@ function useSidebarData(activeConversationId:string | null)
 
 		const handleReceive = (data: any) =>
 		{
-			console.error(`data.conversationId : ${data.conversationId}`);
-			console.error(`activeConversationId: ${activeConversationIdRef.current}`);
-			console.error("we're hereeeeeeee\n");
 
 				setChats((prev) => prev.map((chat) => { 
 
