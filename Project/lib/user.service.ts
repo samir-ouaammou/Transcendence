@@ -3,6 +3,7 @@ import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
 import { z } from "zod";
+import bcrypt from "bcryptjs";
 
 export async function getUserIdFromCookies(): Promise<string | null> {
   try {
@@ -131,6 +132,57 @@ export async function updateUserEmail(userId: string, newEmail: string) {
     return {
       success: false,
       message: "Something went wrong while updating email",
+    };
+  }
+}
+
+export async function updateUserPassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string,
+) {
+  try {
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+    });
+    if (!user) {
+      return {
+        success: false,
+        message: "User not found",
+      };
+    }
+
+    if (currentPassword === newPassword) {
+      return {
+        success: false,
+        message: "New password must be different from current password",
+      };
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.password);
+    if (!isMatch) {
+      return {
+        success: false,
+        message: "Current password is incorrect",
+      };
+    }
+
+    const hashedPassword = await bcrypt.hash(newPassword, 10);
+    await prisma.user.update({
+      where: { id: userId },
+      data: { password: hashedPassword },
+    });
+
+    return {
+      success: true,
+      message: "Password updated successfully",
+    };
+  } catch (error) {
+    console.error("Update password error:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong while updating password",
     };
   }
 }
