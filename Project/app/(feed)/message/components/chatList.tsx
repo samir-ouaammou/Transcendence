@@ -375,6 +375,3 @@ export function SideChat()
 		</div>
 	);
 }
-
-
-

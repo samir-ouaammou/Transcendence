@@ -13,7 +13,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
 
     return (
         <div className="relative min-h-screen w-full">
-            <div className=" columns-4 gap-4">
+            <div className=" columns-6 gap-4">
                 {pins.map((value) => (
                     <div key={value.id} 
                         onClick={() => {
