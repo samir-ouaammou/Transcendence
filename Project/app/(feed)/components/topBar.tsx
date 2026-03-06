@@ -43,7 +43,7 @@ function GetProfile() {
     async function loadUser() {
       const res = await fetch("/api/auth/me");
       const user = await res.json();
-      setAvatar(user.avatar);
+      setAvatar(user.image);
     }
 
     loadUser();
