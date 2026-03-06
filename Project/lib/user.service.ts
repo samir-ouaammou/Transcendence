@@ -102,3 +102,35 @@ export async function updateUserInfo(userId: string, data: UpdateData) {
     };
   }
 }
+
+export async function updateUserEmail(userId: string, newEmail: string) {
+  try {
+    const existingUser = await prisma.user.findUnique({
+      where: { email: newEmail },
+    });
+
+    if (existingUser) {
+      return {
+        success: false,
+        message: "Email already in use",
+      };
+    }
+
+    await prisma.user.update({
+      where: { id: userId },
+      data: { email: newEmail },
+    });
+
+    return {
+      success: true,
+      message: "Email updated successfully",
+    };
+  } catch (error) {
+    console.error("Update email error:", error);
+
+    return {
+      success: false,
+      message: "Something went wrong while updating email",
+    };
+  }
+}
