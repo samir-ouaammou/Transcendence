@@ -15,12 +15,12 @@ export default function FrontendLayout({
       </div>
 
       <div className="flex flex-1">
-        <div className="hidden sm:block">
+        <div className="hidden md:block">
           <Sidebar />
         </div>
 
         <ToastContainer theme="colored" position="top-center" />
-        <main className="flex-1 p-6">{children}</main>
+        <main className="flex-1 md:ml-64 pt-18 p-6">{children}</main>
       </div>
     </div>
   );
