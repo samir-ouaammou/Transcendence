@@ -6,9 +6,11 @@ import img from "@/public/default.png";
 import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
 import { toast } from "react-toastify";
 import axios from "axios";
+import Link from "next/link";
 
 type UpdateData = {
   username?: string;
+  email?: string;
   about?: string;
   website?: string;
   image?: string;
@@ -79,17 +81,11 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
   };
 
   const resetInfo = () => {
-    if (
-      username != (user.username ?? "") ||
-      about != (user.about ?? "") ||
-      website != (user.website ?? "")
-    ) {
-      setImage(avatarSrc as string);
-      setUsername(user.username ?? "");
-      setAbout(user.about ?? "");
-      setWebsite(user.website ?? "");
-      toast.success("All fields have been reset to their original values.");
-    }
+    setImage(avatarSrc as string);
+    setUsername(user.username ?? "");
+    setAbout(user.about ?? "");
+    setWebsite(user.website ?? "");
+    toast.success("All fields have been reset to their original values.");
   };
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -121,7 +117,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         />
         <label
           htmlFor="avatar-upload"
-          className="py-1 px-2 text-white rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer flex justify-center"
+          className="py-1 px-2 flex justify-center rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
         >
           Change my avatar
         </label>
@@ -134,7 +130,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         />
       </div>
 
-      <form onSubmit={formSubmitHandler} className="flex flex-col gap-6">
+      <form onSubmit={formSubmitHandler} className="flex flex-col gap-3">
         <div className="flex flex-col">
           <label htmlFor="username" className="p-1 font-bold text-slate-700">
             Username
@@ -175,6 +171,37 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
             className="border border-slate-500 rounded-md px-2 py-1"
           />
         </div>
+
+        <div className="p-3 rounded-md border border-slate-500 flex flex-col gap-2 mt-5">
+          <h3 className="font-bold text-2xl">Account Security</h3>
+          <p className="pb-5">Manage your email and password settings</p>
+          <div>
+            <p className="font-bold text-slate-700">Email Address</p>
+            <div className="flex justify-between items-center">
+              <p className="break-all">{user.email}</p>
+              <Link
+                className="ml-3 py-1 px-2 rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
+                href="/settings/profile/change-email"
+              >
+                Change
+              </Link>
+            </div>
+          </div>
+          <hr className="text-slate-400" />
+          <div>
+            <p className="font-bold text-slate-700">Password</p>
+            <div className="flex justify-between items-center">
+              <p>**********</p>
+              <Link
+                className="py-1 px-2 rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
+                href={"/settings/profile/change-password"}
+              >
+                Change
+              </Link>
+            </div>
+          </div>
+        </div>
+
         <div className="flex justify-end items-center mt-5 gap-10">
           <button
             className="py-2 px-4 text-white font-bold rounded-md bg-slate-900 hover:bg-slate-800 cursor-pointer"

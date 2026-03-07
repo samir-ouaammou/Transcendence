@@ -106,3 +106,40 @@ export const updateUserInfoSchema = z.object({
     .optional()
     .or(z.literal("")),
 });
+
+export const updatePasswordSchema = z
+  .object({
+    currentPassword: z
+      .string()
+      .min(6, { message: "Password must be at least 6 characters long" })
+      .refine((val) => /[A-Za-z]/.test(val), {
+        message: "Password must contain at least one letter",
+      })
+      .refine((val) => /[0-9]/.test(val), {
+        message: "Password must contain at least one number",
+      }),
+
+    newPassword: z
+      .string()
+      .min(6, { message: "Password must be at least 6 characters long" })
+      .refine((val) => /[A-Za-z]/.test(val), {
+        message: "Password must contain at least one letter",
+      })
+      .refine((val) => /[0-9]/.test(val), {
+        message: "Password must contain at least one number",
+      }),
+
+    confirmPassword: z
+      .string()
+      .min(6, { message: "Password must be at least 6 characters long" })
+      .refine((val) => /[A-Za-z]/.test(val), {
+        message: "Password must contain at least one letter",
+      })
+      .refine((val) => /[0-9]/.test(val), {
+        message: "Password must contain at least one number",
+      }),
+  })
+  .refine((data) => data.newPassword === data.confirmPassword, {
+    message: "The passwords you entered don't match. Please try again",
+    path: ["confirmPassword"],
+  });
