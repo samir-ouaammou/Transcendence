@@ -13,7 +13,7 @@ interface comment {
         username: string | null;
         image: string | null;
     };
-    likes?: { userid: string }[];
+    likeComments?: { userId: string }[];
     _count?: { likeComments: number };
 }
 
@@ -96,17 +96,18 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                     setAllPin(curr => curr.map(p => p.id === updateComment.id ? updateComment : p))
                     return updateComment;
                 });
+                console.log("REA");
                 setCommentText("");
+                console.log("CH", commentText);
             }
         }
         catch (error) {
             console.error("error in the response '/api/comment' : ", error)
         }
     }
-    const handleLikeComment = async (commentId: string, likes?: { userid: string }[] ) => {
+    
+    const handleLikeComment = async (commentId: string) => {
         try {
-            likes?.map( res => console.log("userid in likes: ", res.userid))
-            console.log("the curr userID: ", getUserId())
             const response = await fetch('/api/likeComment', {
                 method: 'POST',
                 headers: {
@@ -127,6 +128,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         {
                             return {
                                 ...comm,
+                                likeComments: [ ...(comm.likeComments || []), { userId: getUserId() }],
                                 _count: {
                                     ...comm._count,
                                     likeComments: (comm._count?.likeComments || 0) + 1
@@ -152,6 +154,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         {
                             return {
                                 ...comm,
+                                likeComments: (comm.likeComments || []).filter( like => like.userId !== getUserId() ),
                                 _count: {
                                     ...comm._count,
                                     likeComments:  Math.max(0, (comm._count?.likeComments || 0) - 1)
@@ -166,7 +169,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                     };
                     setAllPin( tmp => tmp.map( currPin => currPin.id === updatePin.id ? updatePin : currPin))
                     return updatePin;
-                })
+                });
             }
         }
         catch (err) {
@@ -366,12 +369,12 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                                     <div className="flex gap-3 mt-2 ml-0.5">
                                                         
                                                         <button 
-                                                            onClick={() => handleLikeComment(value.id, value.likes)}
+                                                            onClick={() => handleLikeComment(value.id)}
                                                             className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                                                             <Heart 
                                                                 size={12}
                                                                 className={`text-[10px] font-bold transition-colors ${(
-                                                                    value.likes?.some( curr => curr.userid === getUserId())) 
+                                                                    value.likeComments?.some( curr => curr.userId === getUserId()))
                                                                     ? `fill-red-500 text-red-500` 
                                                                     : `text-gray-600`}`}/>
                                                             <span
@@ -398,6 +401,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                             <div className="border-t border-gray-100 p-2 bg-white">
                                 <div className="relative flex item-center">
                                     <input
+                                        value={commentText}
                                         onChange={(e) => setCommentText(e.target.value)}
                                         onKeyDown={(e) => {
                                             if (e.key === "Enter" && commentText.trim().length > 0)

@@ -39,13 +39,7 @@ export default async function FeedPage() {
             select: { likeComments: true }
           },
           likeComments: {
-            select: {
-              user: {
-                select: {
-                  id: true,
-                }
-              }
-            }
+            select: { userId: true }
           }
         },
         orderBy: {
