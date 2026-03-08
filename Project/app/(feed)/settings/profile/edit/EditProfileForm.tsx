@@ -7,6 +7,7 @@ import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
 import { toast } from "react-toastify";
 import axios from "axios";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 type UpdateData = {
   username?: string;
@@ -25,6 +26,8 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
   const [about, setAbout] = useState(user.about);
   const [website, setWebsite] = useState(user.website);
   const [image, setImage] = useState<string | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const router = useRouter();
 
   const avatarSrc = user.image || img;
   const isUiAvatarSvg =
@@ -95,6 +98,24 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
     setImage(URL.createObjectURL(file));
   };
 
+  const handleDelete = async () => {
+    try {
+      const res = await axios.delete("/api/user/delete-account");
+      if (res.data.success) {
+        toast.success(res.data.message);
+        setTimeout(() => {
+          router.push("/login");
+        }, 2000);
+      } else {
+        toast.success(res.data.message);
+        setConfirmDelete(false);
+      }
+    } catch (error: any) {
+      toast.error(error?.res?.data?.message ?? "Delete account failed");
+      setConfirmDelete(false);
+    }
+  };
+
   return (
     <>
       <div className="flex flex-col gap-6">
@@ -106,28 +127,68 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         <hr className="text-slate-400" />
       </div>
 
-      <div className="flex items-center gap-10">
-        <Image
-          className="w-25 h-25 object-cover rounded-full border-5 border-white"
-          src={image || avatarSrc}
-          alt="avatar"
-          width={100}
-          height={100}
-          unoptimized={isUiAvatarSvg}
-        />
-        <label
-          htmlFor="avatar-upload"
-          className="py-1 px-2 flex justify-center rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
-        >
-          Change my avatar
-        </label>
-        <input
-          id="avatar-upload"
-          type="file"
-          accept="image/*"
-          className="hidden"
-          onChange={handleImageChange}
-        />
+      <div className="flex justify-between items-center">
+        <div className="flex items-center gap-10">
+          <Image
+            className="w-25 h-25 object-cover rounded-full border-5 border-white"
+            src={image || avatarSrc}
+            alt="avatar"
+            width={100}
+            height={100}
+            unoptimized={isUiAvatarSvg}
+          />
+          <label
+            htmlFor="avatar-upload"
+            className="py-1 px-2 flex justify-center rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
+          >
+            Change my avatar
+          </label>
+          <input
+            id="avatar-upload"
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleImageChange}
+          />
+        </div>
+
+        <div>
+          <button
+            onClick={() => setConfirmDelete(true)}
+            className="bg-[#de3b40] text-white px-4 py-2 rounded hover:bg-[#f93d43] cursor-pointer"
+          >
+            Delete Account
+          </button>
+
+          {confirmDelete && (
+            <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50">
+              <div className="bg-white p-6 rounded-lg shadow-lg w-[400px]">
+                <h2 className="text-lg font-semibold mb-2">Delete Account</h2>
+
+                <p className="text-sm text-gray-500 mb-4">
+                  Are you sure you want to delete your account? This action
+                  cannot be undone.
+                </p>
+
+                <div className="flex justify-around gap-3">
+                  <button
+                    onClick={() => setConfirmDelete(false)}
+                    className="py-1 px-2 rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
+                  >
+                    Cancel
+                  </button>
+
+                  <button
+                    onClick={handleDelete}
+                    className="px-4 py-2 bg-[#de3b40] text-white rounded hover:bg-[#f93d43] cursor-pointer cursor-pointer"
+                  >
+                    Yes, Delete
+                  </button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
       </div>
 
       <form onSubmit={formSubmitHandler} className="flex flex-col gap-3">
