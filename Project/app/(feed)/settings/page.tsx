@@ -23,28 +23,32 @@ export default function SettingsPage() {
   };
 
   return (
-    <section className="w-full h-full p-5 bg-gray-100 rounded-md flex flex-col gap-10">
-      <div className="flex flex-col gap-8">
-        <Link
-          className="w-1/1 text-center py-2 px-4 text-white font-bold rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer"
-          href={"/settings/account/edit"}
-        >
-          Edit Profile
-        </Link>
+    <section className="w-full h-full p-5 bg-gray-100 flex justify-center items-center">
+      <div className="flex flex-col gap-6 max-w-md w-full bg-white p-8 rounded-xl shadow">
+        <h1 className="text-2xl font-bold text-center">Account Settings</h1>
 
-        <Link
-          className="w-1/1 text-center py-2 px-4 text-white font-bold rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer"
-          href={"/settings/account-management"}
-        >
-          Account management
-        </Link>
+        <div className="flex flex-col gap-4">
+          <Link
+            href="/settings/account/edit"
+            className="w-full py-3 px-4 rounded-md border border-gray-200 hover:bg-gray-100 transition font-medium text-gray-700 text-center"
+          >
+            Edit Profile
+          </Link>
 
-        <button
-          onClick={handleLogout}
-          className="w-1/1 text-center py-2 px-4 text-white font-bold rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer"
-        >
-          Logout
-        </button>
+          <Link
+            href="/settings/account-management"
+            className="w-full py-3 px-4 rounded-md border border-gray-200 hover:bg-gray-100 transition font-medium text-gray-700 text-center"
+          >
+            Account Management
+          </Link>
+
+          <button
+            onClick={handleLogout}
+            className="w-full py-3 px-4 rounded-md bg-[#de3b40] hover:bg-[#f93d43] transition text-white font-bold cursor-pointer"
+          >
+            Logout
+          </button>
+        </div>
       </div>
     </section>
   );
