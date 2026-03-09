@@ -6,6 +6,8 @@ import { Search } from "lucide-react";
 import FriendItem from "./FriendItem";
 import useSocket from "@/lib/socket";
 import {GetChatsProps , Friend , Chat , GetFriendsProps , SidebarContentProps , searchProps } from "@/lib/types"
+import {useRouter} from 'next/navigation';
+
 
 export function EmptyChatState()
 {
@@ -115,7 +117,7 @@ function ChatsContent({ chats, loading, activeConversationId, setActiveConversat
 	);
 }
 
-function FriendsContent({ friends, loading, currentUserId}: { friends: Friend[]; loading: boolean; currentUserId:string}) {
+function FriendsContent({ friends, loading, currentUserId, onFriendClick }: { friends: Friend[]; loading: boolean; currentUserId:string; onFriendClick: () => void }) {
 
 	const [activeFriendId, setActiveFriendId] = useState<string | null>(null);
 	if (loading) {
@@ -136,7 +138,10 @@ function FriendsContent({ friends, loading, currentUserId}: { friends: Friend[];
         <FriendItem key={friend.id}
         friend={friend}
         isActive={activeFriendId === friend.id}
-        onClick={() => setActiveFriendId(friend.id)}
+		onClick={() => {
+			setActiveFriendId(friend.id);
+			onFriendClick();
+		}}
         currentUserId={currentUserId}
         />
     	))}
@@ -144,17 +149,20 @@ function FriendsContent({ friends, loading, currentUserId}: { friends: Friend[];
 	);
 }
 
-export function SidebarContent({ mode, friends, chats, loading, activeConversationId, setActiveConversationId, resetUnread, currentUserId }: SidebarContentProps  & {
+
+export function SidebarContent({ mode, friends, chats, loading, activeConversationId, setActiveConversationId, resetUnread, currentUserId, onFriendClick }: SidebarContentProps  & {
 	activeConversationId: string | null;
 	setActiveConversationId: (id: string) => void;
 	resetUnread: (id: string) => void;
+	onFriendClick: () => void;
 	}) {
+
 		return (
 		<div className="flex flex-col gap-4 px-4 py-2 min-h-0">
-			{mode === "chats" ? (
+			{ mode === "chats" ? (
 			<ChatsContent chats={chats} loading={loading} activeConversationId={activeConversationId} setActiveConversationId={setActiveConversationId} resetUnread={resetUnread} currentUserId={currentUserId}  />
 		) : (
-			<FriendsContent friends={friends} loading={loading} currentUserId={currentUserId} />
+			<FriendsContent friends={friends} loading={loading} currentUserId={currentUserId} onFriendClick={onFriendClick} />
 			)}
 		</div>
 		);
@@ -167,6 +175,7 @@ function useSidebarData(activeConversationId:string | null)
 	const [loading, setLoading] = useState(true);
 	const activeConversationIdRef = useRef(activeConversationId);
 	const [currentUser, setCurrentUser] = useState<string | undefined>(undefined);
+
 
 	useEffect(() => {
 		const fetchUser = async () => {
@@ -193,7 +202,6 @@ function useSidebarData(activeConversationId:string | null)
 
 		const handleReceive = (data: any) =>
 		{
-
 				setChats((prev) => prev.map((chat) => { 
 
 					if (chat.id === data.conversationId)
@@ -217,6 +225,51 @@ function useSidebarData(activeConversationId:string | null)
 
 	}, [socket]);
 
+	useEffect(() => {
+		if (!socket)
+			return;
+
+		const handleUserOnline = (onlineUserId: string) => {
+			setFriends((prev) =>
+				prev.map((friend) =>
+					friend.id === onlineUserId ? { ...friend, isOnline: true } : friend
+				)
+			);
+
+			setChats((prev) =>
+				prev.map((chat) =>
+					chat.user.id === onlineUserId
+						? { ...chat, user: { ...chat.user, isOnline: true } }
+						: chat
+				)
+			);
+		};
+
+		const handleUserOffline = (offlineUserId: string) => {
+			setFriends((prev) =>
+				prev.map((friend) =>
+					friend.id === offlineUserId ? { ...friend, isOnline: false } : friend
+				)
+			);
+
+			setChats((prev) =>
+				prev.map((chat) =>
+					chat.user.id === offlineUserId
+						? { ...chat, user: { ...chat.user, isOnline: false } }
+						: chat
+				)
+			);
+		};
+
+		socket.on("UserOnline", handleUserOnline);
+		socket.on("UserOffline", handleUserOffline);
+
+		return () => {
+			socket.off("UserOnline", handleUserOnline);
+			socket.off("UserOffline", handleUserOffline);
+		};
+	}, [socket]);
+
 	function resetUnread(conversationId: string) {
 		setChats(prev => prev.map(chat => chat.id === conversationId
 				? { ...chat, unreadCount: 0 }
@@ -224,48 +277,6 @@ function useSidebarData(activeConversationId:string | null)
 		)
 		);
 	}
-
-	useEffect(() => {
-        if (!socket)
-			return;
-
-        const handleUserOnline = (userId: string) =>{
-            setFriends((prev) => prev.map((friend) =>
-                friend.id === userId
-                    ? { ...friend, isOnline: true }
-                    : friend
-            ));
-
-            setChats((prev) => prev.map((chat) =>
-                chat.user.id === userId
-                    ? { ...chat, user: { ...chat.user, isOnline: true } }
-                    : chat
-            ));
-        };
-
-        const handleUserOffline = (userId: string) => {
-            setFriends((prev) => prev.map((friend) =>
-                friend.id === userId
-                    ? { ...friend, isOnline: false }
-                    : friend
-            ));
-
-            setChats((prev) => prev.map((chat) =>
-                chat.user.id === userId
-                    ? { ...chat, user: { ...chat.user, isOnline: false } }
-                    : chat
-            ));
-        };
-
-        socket.on("UserOnline", handleUserOnline);
-        socket.on("UserOffline", handleUserOffline);
-
-        return () => {
-            socket.off("UserOnline", handleUserOnline);
-            socket.off("UserOffline", handleUserOffline);
-        };
-    }, [socket]);
-
 
 	useEffect(() => {
     	async function fetchData() {
@@ -306,6 +317,7 @@ function useSidebarData(activeConversationId:string | null)
 	return { friends, chats, loading, resetUnread};
 }
 
+
 export function SideChat()
 {
 	const [mode, setMode] = useState<"chats" | "friends">("chats");
@@ -339,7 +351,8 @@ export function SideChat()
 		chat.user.username.toLowerCase().includes(search.toLowerCase())
 		);
 	}, [chats, search]);
-	
+
+	const router = useRouter();
 	return (
     <div className="border-2 border-gray-100 rounded-xl h-full m-5 bg-white flex flex-col mt-0">
 		<div className="h-[7.5%] w-full flex justify-center items-center border-b-2 border-b-[#dee1e6] shadow-sm">
@@ -355,7 +368,9 @@ export function SideChat()
 			<GetFriends
 			active={mode === "friends" && hovered !== "chats"}
 			hovered={hovered === "friends"}
-			onClick={() => setMode("friends")}
+			onClick={() => {setMode("friends") ;
+							setActiveConversationId(null);
+							router.push("/message")}}
 			onMouseEnter={() => setHovered("friends")}
 			onMouseLeave={() => setHovered(null)}
 			/>
@@ -367,8 +382,22 @@ export function SideChat()
 		</div>
 		<div className="flex flex-col flex-1 min-h-0 overflow-y-auto">
 			<SidebarContent mode={mode} friends={filteredFriends} chats={filteredChats} loading={loading} 
-			activeConversationId={activeConversationId} setActiveConversationId={setActiveConversationId} resetUnread={resetUnread} currentUserId={currentUser || ""}/>
+			activeConversationId={activeConversationId} setActiveConversationId={setActiveConversationId} resetUnread={resetUnread} currentUserId={currentUser || ""}
+			onFriendClick={() => {
+				setMode("chats");
+				setHovered("chats");
+			}}/>
 		</div>
 		</div>
 	);
 }
+
+
+
+
+
+
+
+
+
+

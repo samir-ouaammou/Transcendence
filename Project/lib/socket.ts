@@ -30,3 +30,4 @@ export default function useSocket(currentUserId?: string) {
 
     return socket;
 }
+

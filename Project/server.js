@@ -15,6 +15,7 @@ app.prepare().then(() => {
 		console.log(" New user connected:", socket.id);
 		
 		const userId = socket.handshake.auth.userId;
+
 		if (userId)
 		{
 			io.emit("UserOnline", userId);
@@ -50,8 +51,13 @@ app.prepare().then(() => {
 			io.to(conversationId).emit("messagesRead", conversationId);
 		});
 
-		socket.on("disconnect", () => {
-			io.emit("UserOffline", userId);
+		socket.on("disconnect", () =>
+		{
+			if (userId)
+			{
+				console.log(`user ${userId} has been disconnect`);
+				io.emit("UserOffline", userId);
+			}
 		});
 	});
 
