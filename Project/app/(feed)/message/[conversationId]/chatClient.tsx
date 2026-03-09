@@ -21,7 +21,8 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 	useEffect(() => {
 		const fetchUser = async () => {
 			const res = await fetch("/api/auth/me");
-			if (!res.ok) return;
+			if (!res.ok)
+				return;
 
 			const { id } = await res.json();
 			setCurrentUser(id);
@@ -45,7 +46,6 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 			const data = await res.json();
 			setMessages(data.messages ?? []);
 			setConversation({ participants: [{ user: data.friend }] });
-			scrollToBottom();
 		} catch (err)
 		{
 			console.error(err);
@@ -53,6 +53,10 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
     }
 	loadConversation();
 	}, [conversationId]);
+
+	useEffect(() => {
+		scrollToBottom();
+	}, [messages]);
 
     useEffect(() => {
     if (!socket || !conversationId)
@@ -63,7 +67,6 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
     const onReceiveMessage = (data:any) => {
     	if (data.message?.sender) {
 			setMessages((prev) => [...prev, data.message]);
-			scrollToBottom();
 	    }
     };
 
@@ -93,21 +96,13 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 			throw new Error("Failed to send message");
 
 		const newMessage = await res.json();
-
-		if (socket)
-		{
-			console.log("socket is not undefined or null");
-			console.log(`conversationId  : ${conversationId}`);
-			console.log(`message to emit : ${newMessage}`);
-		}
-	
+			
 		socket?.emit("sendMessage", {
 			conversationId,
 			message: newMessage,
 			senderId: currentUserId,
 			receiverId: friend?.id,
 		});
-		scrollToBottom();
     } catch (err) {
     	console.error(err);
     }
@@ -125,20 +120,20 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 		<div className="flex-1 overflow-y-auto p-4 !space-y-2">
 			{messages.map((msg) => {
 			const isMine = msg.sender.id === currentUserId;
-
 			return (
 				<div
-				key={msg.id}
-				className={`px-3 py-2 rounded-lg w-fit max-w-[70%] ${
-					isMine
-					? "!ml-auto bg-[#DC2E4E] text-white"
-					: "bg-gray-200"
-				}`}
-				>
-				<p className="text-sm">{msg.content}</p>
+					key={msg.id}
+					className={`px-3 py-2 rounded-lg w-fit max-w-[70%] ${
+						isMine
+						? "!ml-auto bg-[#DC2E4E] text-white"
+						: "bg-gray-200"
+					}`}
+					>
+					<p className="text-sm">{msg.content}</p>
 				</div>
 			);
 			})}
+			<div ref={messagesEndRef} />
 		</div>
 
 		<div className="border-t-2 border-t-[#dee1e6] shadow-sm p-4 flex items-center gap-2">

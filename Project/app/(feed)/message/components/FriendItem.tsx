@@ -22,18 +22,19 @@ async function getConversId(FrienId:string)
     }
 }
 
-
 export default function FriendItem({ friend, subtitle, unreadCount, showStatus = true, isActive, onClick}: FriendItemProps) {
 	
 	const router = useRouter();
 	const [src, setSrc] = useState(friend.avatar ? `/${friend.avatar}` : `/default.png`);
-
-	async function handleClick()
+	
+    async function handleClick()
 	{
 		onClick();
 		const convId = await getConversId(friend.id);
 		router.push(`/message/${convId}`)
 	}	
+
+
 
 return (
     <div className= {

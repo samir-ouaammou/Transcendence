@@ -51,6 +51,5 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                 </div>
             )}
         </div>
-
     );
 }
