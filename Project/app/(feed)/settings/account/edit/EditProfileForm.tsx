@@ -6,6 +6,7 @@ import img from "@/public/default.png";
 import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
 import { toast } from "react-toastify";
 import axios from "axios";
+import { useRouter } from "next/navigation";
 
 type UpdateData = {
   username?: string;
@@ -24,6 +25,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
   const [about, setAbout] = useState(user.about);
   const [website, setWebsite] = useState(user.website);
   const [image, setImage] = useState<string | null>(null);
+  const router = useRouter();
 
   const avatarSrc = user.image || img;
   const isUiAvatarSvg =
@@ -71,6 +73,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         setUsername(response.data.data.username);
         setAbout(response.data.data.about);
         setWebsite(response.data.data.website);
+        router.refresh();
       } else {
         toast.error(response.data.message);
       }
