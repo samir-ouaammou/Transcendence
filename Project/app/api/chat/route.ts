@@ -1,12 +1,12 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth";
 
-
-export async function GET()
-{
+export async function GET() {
   const currentUser = await getCurrentUser();
-
+  if (!currentUser?.id) {
+    return new NextResponse("Unauthorized", { status: 401 });
+  }
   const conversations = await prisma.conversation.findMany({
     where: {
       participants: {
@@ -23,7 +23,7 @@ export async function GET()
         select: {
           messages: {
             where: {
-              // readAt: null,
+              readAt: null,
               senderId: { not: currentUser.id },
             },
           },
@@ -35,7 +35,7 @@ export async function GET()
     },
   });
 
-  const chats = conversations.map((conv) => {
+  const chats = conversations.map((conv: any) => {
     const other = conv.participants.find(
       (p) => p.userId !== currentUser.id
     );

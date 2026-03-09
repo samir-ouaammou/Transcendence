@@ -21,14 +21,10 @@ function LeftLogo() {
       </Link>
 
       <Link href="/" className="hidden sm:block">
-        <Image
+        <img
           src="/logo3.png"
           alt="Transcendence logo"
-          width={0}
-          height={0}
-          sizes="(max-width: 640px) 64px, (max-width: 1024px) 80px, 110px"
-          className="h-[80%] w-auto object-contain"
-          priority
+          className="h-10 w-auto object-contain"
         />
       </Link>
     </div>
@@ -62,7 +58,7 @@ function GetProfile() {
       className="w-8 h-8 sm:w-9 sm:h-9 bg-gray-200 rounded-full flex items-center justify-center cursor-pointer overflow-hidden hover:opacity-90 transition"
     >
       <img
-        src={avatar ? `/${avatar}` : "/default.png"}
+        src={avatar ?? "/default.png"}
         alt="User avatar"
         className="w-full h-full object-cover"
       />

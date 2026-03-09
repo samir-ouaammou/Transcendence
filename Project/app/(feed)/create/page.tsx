@@ -71,7 +71,7 @@ export default function PinPage() {
   };
 
   return (
-    <div className="flex flex-col flex-1">
+    <div className="flex flex-col">
       <h1 className="text-center">Upload pin</h1>
       <div className="flex bg-white h-screen">
         <div className="border border-dashed border-gray-300 flex flex-1">
