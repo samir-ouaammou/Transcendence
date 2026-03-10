@@ -1,33 +1,26 @@
-"use client";
+import { TopBar } from "./components/topBar";
+import { Sidebar } from "./components/Sidebar";
+import { ToastContainer } from "react-toastify";
 
-import { TopBar } from './components/topBar';
-import { Sidebar } from './components/Sidebar';
-import SocketProvider from './providers/SocketProvider';
-// import { useEffect , useState , useRef } from "react" ;
-// import useSocket from "@/lib/socket";
-
-
-export default function FrontendLayout({ children }: { children: React.ReactNode })
-{
+export default function FrontendLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
-      <SocketProvider>
-      <div className="flex flex-col h-screen border-2 border-black">
-    
-        <div className="flex-none items-center justify-between">
-          <TopBar/>
+    <div className="flex flex-col min-h-screen">
+      <div className="flex items-center justify-between">
+        <TopBar />
+      </div>
+
+      <div className="flex flex-1">
+        <div className="hidden md:block">
+          <Sidebar />
         </div>
 
-        <div className="flex flex-1 overflow-hidden">
-          <div className='hidden sm:block'>
-            <Sidebar />
-          </div>
-
-        <main className="flex flex-1 p-6 overflow-auto">
-          {children}
-        </main>
-      
-        </div>
+        <ToastContainer theme="colored" position="top-center" />
+        <main className="flex-1 md:ml-64 pt-18 p-6">{children}</main>
+      </div>
     </div>
-      </SocketProvider>
-  );  
+  );
 }

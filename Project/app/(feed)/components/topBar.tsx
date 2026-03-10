@@ -7,6 +7,7 @@ import { FiMenu } from 'react-icons/fi';
 import Link from 'next/link';
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
+import logo from '@/public/logo3.png'
 
 
 function LeftLogo() {
@@ -15,14 +16,14 @@ function LeftLogo() {
       <Link
         href="/menu"
         aria-label="Open menu"
-        className="sm:hidden flex items-center justify-center"
+        className="md:hidden flex items-center justify-center"
       >
         <FiMenu size={24} className="text-gray-800" />
       </Link>
 
-      <Link href="/" className="hidden sm:block">
+      <Link href="/" className="hidden md:block">
         <Image
-          src="/logo3.png"
+          src={logo}
           alt="Transcendence logo"
           width={0}
           height={0}
@@ -79,7 +80,7 @@ export function TopBar() {
   }
 
   return (
-    <div className="grid w-full h-14 border-b border-gray-200 grid-cols-[20%_60%_20%] items-center">
+    <div className="fixed top-0 left-0 right-0 h-14 bg-white border-b z-50 grid w-full h-14 border-b border-gray-200 grid-cols-[20%_60%_20%] items-center">
       
       <div className="flex items-center gap-4 min-w-0">
         <LeftLogo />

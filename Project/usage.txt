@@ -1,7 +1,0 @@
-sees the database: npx prisma studio
-
-run :
-npx prisma generate
-
-npx prisma db push
-
