@@ -4,11 +4,11 @@ const prisma = new PrismaClient();
 
 async function main() {
   const alice = await prisma.user.findFirst({
-    where: { name: "Alice" },
+    where: { username: "Alice" },
   });
 
   const bob = await prisma.user.findFirst({
-    where: { name: "Bob" },
+    where: { username: "Bob" },
   });
 
   if (!alice || !bob) {

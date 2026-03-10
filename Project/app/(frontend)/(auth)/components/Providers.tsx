@@ -24,7 +24,7 @@ export default function Providers() {
         onClick={() => loginHandler("github")}
         className="border bg-[#fef6f6] hover:bg-[#ffe9e9] rounded px-4 py-1 cursor-pointer w-1/2 flex justify-center items-center"
       >
-        <FaGithub className="text-4xl" />
+      <FaGithub className="text-4xl" />
       </div>
     </div>
   );

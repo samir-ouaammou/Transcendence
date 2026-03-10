@@ -1,21 +1,44 @@
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 
-const DEV_USER_ID = "cmlaz4xgv0000ugshfsyzs5fc";
-// const DEV_USER_ID = "cmlaz4xql0001ugshdjpauh5a";
+type AuthTokenPayload = {
+  id: string;
+  email?: string;
+  username?: string | null;
+  iat?: number;
+  exp?: number;
+};
 
+export async function getCurrentUser()
+{
+  const cookieStore = await cookies();
 
+  const token =
+    cookieStore.get("jwtToken")?.value ?? cookieStore.get("tmpToken")?.value;
 
-export async function getCurrentUser() {
+  if (!token) {
+    throw new Error("Not authenticated");
+  }
+
+  let payload: AuthTokenPayload;
+  try {
+    payload = jwt.verify(token, process.env.JWT_SECRET!) as AuthTokenPayload;
+  } catch {
+    throw new Error("Invalid or expired token");
+  }
+
+  if (!payload.id) {
+    throw new Error("Token payload missing user id");
+  }
+
   const user = await prisma.user.findUnique({
-    where: { id: DEV_USER_ID },
+    where: { id: payload.id },
   });
 
   if (!user) {
-    throw new Error("DEV_USER_ID is invalid or user not found");
+    throw new Error("User not found");
   }
 
   return user;
 }
-
-// this is only a fake user, must be replaced latr with real auth
-

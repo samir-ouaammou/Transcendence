@@ -170,7 +170,6 @@ export const authOptions: AuthOptions = {
           return false;
         }
       }
-
       return true;
     },
   },
