@@ -42,6 +42,13 @@ export default function SettingsPage() {
             Account Management
           </Link>
 
+          <Link
+            href="/settings/privacy-policy"
+            className="w-full py-3 px-4 rounded-md border border-gray-200 hover:bg-gray-100 transition font-medium text-gray-700 text-center"
+          >
+            Privacy Policy
+          </Link>
+
           <button
             onClick={handleLogout}
             className="w-full py-3 px-4 rounded-md bg-[#de3b40] hover:bg-[#f93d43] transition text-white font-bold cursor-pointer"
