@@ -4,6 +4,7 @@ import { useState, useEffect, act } from "react";
 import { Heart, MessageCircle, Edit } from 'lucide-react';
 import { getUserId } from "@/app/utils/auth";
 import { _custom } from "zod/v4/core";
+import { useSearchParams } from "next/navigation";
 
 interface comment {
     id: string;
@@ -40,14 +41,20 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     const [allPin, setAllPin] = useState<Pin[]>(pins);
     const [activePin, setActivePin] = useState<Pin | null>(null);
     const [commentText, setCommentText] = useState("");
-    // const [boolEdit, setBoolEdit] = useState(false);
-    // const [liked, setlike] = useState(false);
-    // const [likeCount, setLikeCount] = useState(0);
+
+    const query = useSearchParams().get('query') || "";
+
+    const filterPins = pins.filter(pin => {
+        return (
+            pin.title?.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ||
+            pin.tags.some(tag => tag.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+        )
+    })
+    const displayPins = query ? filterPins : pins;
 
     let username = "";
     let image = "";
-    if (typeof window !== "undefined")
-    {
+    if (typeof window !== "undefined") {
 
         const user = JSON.parse(localStorage.getItem("user") || "{}");
         username = user.username || "";
@@ -105,7 +112,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
             console.error("error in the response '/api/comment' : ", error)
         }
     }
-    
+
     const handleLikeComment = async (commentId: string) => {
         try {
             const response = await fetch('/api/likeComment', {
@@ -119,16 +126,14 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                 })
             });
             const data = await response.json();
-            if (data.action === 'like')
-            {
-                setActivePin( prev => {
+            if (data.action === 'like') {
+                setActivePin(prev => {
                     if (!prev) return null;
-                    const updateComment = prev?.comments?.map( comm => {
-                        if (comm.id == commentId)
-                        {
+                    const updateComment = prev?.comments?.map(comm => {
+                        if (comm.id == commentId) {
                             return {
                                 ...comm,
-                                likeComments: [ ...(comm.likeComments || []), { userId: getUserId() }],
+                                likeComments: [...(comm.likeComments || []), { userId: getUserId() }],
                                 _count: {
                                     ...comm._count,
                                     likeComments: (comm._count?.likeComments || 0) + 1
@@ -141,23 +146,21 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         ...prev,
                         comments: updateComment
                     };
-                    setAllPin( tmp => tmp.map( currPin => currPin.id === updatePin.id ? updatePin : currPin))
+                    setAllPin(tmp => tmp.map(currPin => currPin.id === updatePin.id ? updatePin : currPin))
                     return updatePin;
                 })
             }
-            else
-            {
-                setActivePin( prev => {
+            else {
+                setActivePin(prev => {
                     if (!prev) return null;
-                    const updateComment = prev?.comments?.map( comm => {
-                        if (comm.id == commentId)
-                        {
+                    const updateComment = prev?.comments?.map(comm => {
+                        if (comm.id == commentId) {
                             return {
                                 ...comm,
-                                likeComments: (comm.likeComments || []).filter( like => like.userId !== getUserId() ),
+                                likeComments: (comm.likeComments || []).filter(like => like.userId !== getUserId()),
                                 _count: {
                                     ...comm._count,
-                                    likeComments:  Math.max(0, (comm._count?.likeComments || 0) - 1)
+                                    likeComments: Math.max(0, (comm._count?.likeComments || 0) - 1)
                                 }
                             };
                         }
@@ -167,7 +170,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         ...prev,
                         comments: updateComment
                     };
-                    setAllPin( tmp => tmp.map( currPin => currPin.id === updatePin.id ? updatePin : currPin))
+                    setAllPin(tmp => tmp.map(currPin => currPin.id === updatePin.id ? updatePin : currPin))
                     return updatePin;
                 });
             }
@@ -237,7 +240,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     return (
         <div className="relative min-h-screen w-full">
             <div className=" columns-6 gap-4">
-                {allPin.map((value) => (
+                {displayPins.map((value) => (
                     <div key={value.id}
                         onClick={() => setActivePin(value)}
                         className="group relative mb-4 break-inside-avoid cursor-pointer">
@@ -253,6 +256,13 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         </div>
                     </div>
                 ))}
+                {query && displayPins.length === 0 && (
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+                        <p className="text-gray-500 font-medium text-lg whitespace-nowrap">
+                            No pins found for this search
+                        </p>
+                    </div>
+                )}
             </div>
             {activePin && (
                 <div className="fixed inset-0 z-20 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
@@ -262,7 +272,6 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                   overflow-hidden rounded-[24px] shadow-2xl"
                         onClick={(e) => e.stopPropagation()}>
 
-                        {/* Left image panel */}
                         <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center">
                             <img
                                 src={activePin.imageUrl}
@@ -270,7 +279,6 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                 className="max-w-full max-h-full object-contain p-4 " />
                         </div>
 
-                        {/* Right info panel */}
                         <div className="flex flex-col h-full flex-1 min-w-0 border-l border-gray-100 overflow-hidden">
 
                             <div className="flex-1 p-6 flex flex-col overflow-hidden">
@@ -367,16 +375,16 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
 
                                                     </div>
                                                     <div className="flex gap-3 mt-2 ml-0.5">
-                                                        
-                                                        <button 
+
+                                                        <button
                                                             onClick={() => handleLikeComment(value.id)}
                                                             className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                            <Heart 
+                                                            <Heart
                                                                 size={12}
                                                                 className={`text-[10px] font-bold transition-colors ${(
-                                                                    value.likeComments?.some( curr => curr.userId === getUserId()))
-                                                                    ? `fill-red-500 text-red-500` 
-                                                                    : `text-gray-600`}`}/>
+                                                                    value.likeComments?.some(curr => curr.userId === getUserId()))
+                                                                    ? `fill-red-500 text-red-500`
+                                                                    : `text-gray-600`}`} />
                                                             <span
                                                                 className="text-[10px] font-bold text-gray-900">
                                                                 {value._count?.likeComments}
