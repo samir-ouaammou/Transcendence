@@ -4,7 +4,7 @@ import { useState, useEffect, act } from "react";
 import { Heart, MessageCircle, Edit } from 'lucide-react';
 import { getUserId } from "@/app/utils/auth";
 import { _custom } from "zod/v4/core";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter, usePathname } from "next/navigation";
 
 interface comment {
     id: string;
@@ -237,6 +237,18 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
         }
     };
 
+    const pathName = usePathname();
+    const searchPath = useSearchParams();
+
+    const handleTags = (value: string) => {
+        const param = new URLSearchParams(searchPath);
+        if (value.trim())
+            param.set('query', value);
+        else
+            param.delete('query');
+        window.location.href = `${pathName}?${param.toString()}`;
+    }
+
     return (
         <div className="relative min-h-screen w-full">
             <div className=" columns-6 gap-4">
@@ -320,12 +332,14 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
 
                                 <div className="flex flex-wrap gap-2 mb-4">
                                     {activePin.tags.map((value) => (
-                                        <span key={value}
+                                        <button
+                                            onClick={() => handleTags(value)}
+                                            key={value}
                                             className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200
                                             text-gray-700 text-xs font-semibold rounded-full
                                             cursor-pointer transition-colors">
                                             {value}
-                                        </span>
+                                        </button>
                                     ))}
                                 </div>
 
