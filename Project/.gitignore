@@ -14,4 +14,4 @@ prisma/follow.ts
 prisma/freinds.ts
 prisma/pinsexport.ts
 
-public/covers/
+public/covers

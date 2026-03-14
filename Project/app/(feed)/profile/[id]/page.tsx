@@ -1,7 +1,8 @@
 "use client";
 
 import ProfileHeader from "../component/header";
-import ProfileTabs from "../component/boottom";
+// import ProfileTabs from "../component/boottom";
+import BoardsGrid from "@/app/(feed)/my_boards/components/boardGrid";
 
 import { useParams } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -23,6 +24,7 @@ export default function BoardsPage() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id;
 
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [activeTab, setActiveTab] = useState<"boards" | "pins">("boards");
 
   useEffect(() => {
     if (!id) return;
@@ -30,7 +32,6 @@ export default function BoardsPage() {
     const fetchProfile = async () => {
       try {
         const res = await fetch(`/api/users/${id}`);
-
         if (!res.ok) throw new Error("Failed to fetch user");
 
         const data = await res.json();
@@ -43,12 +44,13 @@ export default function BoardsPage() {
     fetchProfile();
   }, [id]);
 
-  if (!profile) return <div>Loading...</div>;
+  if (!profile) return <div> Loading...</div>;
 
   return (
-    <div className="flex flex-col h-full gap-1 outline outline-1 outline-pink-600 rounded-xl p-3">
+    <div className="flex flex-col h-full gap-1 outline outline-1 outline-pink-600 rounded-xl p-3 ">
         <div className="w-full ">
             <ProfileHeader
+                profileId={profile.id}
                 coverImage={profile.coverImage}
                 avatar={profile.image}
                 name={profile.name}
@@ -56,8 +58,9 @@ export default function BoardsPage() {
                 pins={profile.pinsCount}
                 followers={profile.followersCount}
                 following={profile.followingCount}
+                activeTab={activeTab}
+                setActiveTab={setActiveTab}
                 />
-            {/* <ProfileTabs/> */}
         </div>
     </div>
   );

@@ -46,7 +46,7 @@ function GetProfile() {
   }, []);
 
   function goToBoard() {
-    router.push("/boards");
+    router.push("/profile/me");
   }
 
   return (

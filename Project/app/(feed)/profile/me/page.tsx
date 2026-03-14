@@ -7,6 +7,5 @@ export default async function Page() {
   if (!user) {
     redirect("/login");
   }
-
-  redirect(`/boards/${user.id}`);
+  redirect(`/profile/${user.id}`);
 }

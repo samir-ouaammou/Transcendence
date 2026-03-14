@@ -215,13 +215,13 @@ function useSidebarData() {
           fetch("/api/friends"),
           fetch("/api/chat"),
         ]);
-
+        
         const friendsData = await friendsRes.json();
         const chatsRaw = await chatsRes.json();
 
         const normalizedChats = chatsRaw.map((chat: any) => ({
           id: chat.id,
-          user: chat.user.user,
+          user: chat.user,
           lastMessageText: chat.lastMessageText,
           // lastMessageAt: chat.lastMessageAt,
           unreadCount: chat.unreadCount,
