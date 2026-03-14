@@ -83,50 +83,75 @@ export default function PinPage() {
   };
 
   return (
-    <div className="flex flex-col">
+    <div className="flex flex-col min-h-screen items-center justify-center p-4">
       <Toaster />
-      <h1 className="text-center">Upload pin</h1>
-      <div className="flex bg-white h-screen">
-        <div className="border border-dashed border-gray-300 flex flex-1">
-          <label htmlFor="pin-upload"
-            className="flex-1 flex items-center justify-center flex-col ">
+      <div className="flex bg-white w-full max-w-5xl rounded-3xl shadow-xl overflow-hidden min-h-[600px]">
 
-            {imagePreview ?
-              (<img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />)
-              :
-              (<span>Drag and Drop</span>)
-            }
+        <div className="w-3/5 border-2 border-dashed border-gray-200 bg-gray-50 rounded-2xl flex items-center justify-center overflow-hidden hover:bg-gray-100 transition-colors">
+          <label htmlFor="pin-upload" className="w-full h-full flex items-center justify-center flex-col cursor-pointer">
+
+            {imagePreview ? (
+              <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
+            ) : (
+              <div className="flex flex-col items-center justify-center text-center p-6">
+                <div className="mb-4 text-gray-400">
+                  <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={2} stroke="currentColor" className="w-10 h-10">
+                    <path strokeLinecap="round" strokeLinejoin="round" 
+                    d="M12 16.5V9.75m0 0l3 3m-3-3l-3 3M6.75 19.5a4.5 4.5 0 01-1.41-8.775 5.25 5.25 0 0110.233-2.33 3 3 0 013.758 3.848A3.752 3.752 0 0118 19.5H6.75z" />
+                  </svg>
+                </div>
+
+                <p className="text-sm font-bold text-gray-700">
+                  Click to upload or drag and drop
+                </p>
+
+                <p className="mt-8 text-xs text-gray-400 max-w-[220px] leading-relaxed">
+                  Recommendation: Use high-quality .jpg files less than 20MB.
+                </p>
+              </div>
+            )}
 
             <input
               id="pin-upload"
               name="image"
               type="file"
               onChange={handleImageChange}
-              className="sr-only" />
+              className="sr-only"
+            />
           </label>
         </div>
-        <form className="flex-1 flex flex-col p-10 gap-10">
+
+        <form className="w-2/5 flex flex-col justify-center  p-10 gap-6">
           <div className="flex flex-col gap-6">
+            <h1 className="text-center text-3xl font-bold">Upload pin</h1>
             <div className="flex flex-col gap-1">
-              <label htmlFor="pin-title">title</label>
+              <label htmlFor="pin-title"
+                className='text-[10px] uppercase font-bold '>
+                title</label>
               <input name='title' value={formData.title} onChange={handleChange}
                 id="pin-title" type="text" placeholder="give your pin a good title! (min. 5 characters)"
                 className="border p-3 rounded-lg" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="pin-Link">Link</label>
+              <label htmlFor="pin-Link"
+                className='text-[10px] uppercase font-bold '>
+                Link</label>
               <input name='link' id="pin-Link" value={formData.link} onChange={handleChange}
                 type="text" placeholder="add a link, e.g, 'htts://example.com'"
                 className="border p-3 rounded-lg" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="pin-Tags">Tags</label>
+              <label htmlFor="pin-Tags"
+                className='text-[10px] uppercase font-bold '>
+                Tags</label>
               <input name='tags' id="pin-Tags" value={formData.tags} onChange={handleChange}
                 type="text" placeholder="add tags, e.g, cat, travel, nature (comma-separated)"
                 className="border p-3 rounded-lg" />
             </div>
             <div className="flex flex-col gap-1">
-              <label htmlFor="pin-Description">Description</label>
+              <label htmlFor="pin-Description"
+                className='text-[10px] uppercase font-bold '>
+                Description</label>
               <input name='description' id="pin-sescription" value={formData.description} onChange={handleChange}
                 type="text" placeholder="Tell everyone what your Pin is about..."
                 className="border p-3 rounded-lg" />
@@ -136,11 +161,11 @@ export default function PinPage() {
             <button type="button"
               onClick={() => setFormData(
                 { title: "", link: "", tags: "", userId: "", description: "" })}
-              className="px-6 py-2 bg-gray-100 font-bold">
+              className="px-6 py-2 bg-gray-100 font-bold rounded-full">
               Cancel
             </button>
             <button disabled={!isFormValid} type="button" onClick={handleSubmit}
-              className={`px-6 py-2 font-bold rounded-lg transition-colors 
+              className={`px-6 py-2 font-bold rounded-full transition-colors 
               ${isFormValid ?
                   "bg-red-600 text-white cursor-pointer hover:bg-red-700" :
                   "bg-gray-300 text-gray-500 cursor-not-allowed"}`}>

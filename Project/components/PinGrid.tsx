@@ -293,7 +293,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
 
                         <div className="flex flex-col h-full flex-1 min-w-0 border-l border-gray-100 overflow-hidden">
 
-                            <div className="flex-1 p-6 flex flex-col overflow-hidden">
+                            <div className="flex-1 p-6 flex flex-col overflow-y-auto custom-scrollbar">
 
                                 <div className="flex items-center justify-between mb-5">
 
@@ -325,8 +325,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                                 <h1 className="text-2xl font-bold text-gray-900 mb-2 break-words leading-tight">
                                     {activePin.title}
                                 </h1>
-
-                                <p className="text-sm text-gray-600 leading-relaxed mb-5">
+                                <p className="max-h-[125px] text-sm text-gray-600 leading-relaxed mb-5 overflow-y-auto custom-scrollbar">
                                     {activePin.description}
                                 </p>
 
@@ -367,7 +366,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
 
                                 <hr className="border-gray-100 " />
 
-                                <div className="flex-1 overflow-y-auto custom-scrollbar mt-3 ">
+                                <div className="flex-1  overflow-y-auto custom-scrollbar mt-3 ">
                                     {activePin.comments && activePin.comments.length > 0 ?
                                         (activePin.comments.map((value, index) => (
                                             <div
