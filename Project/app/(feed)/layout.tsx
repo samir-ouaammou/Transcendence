@@ -19,7 +19,7 @@ export default function FrontendLayout({
         </div>
 
         <ToastContainer theme="colored" position="top-center" />
-        <main className="flex-1 md:ml-64 pt-18 p-6">{children}</main>
+        <main className="flex-1 md:ml-64 pt-18 p-4">{children}</main>
       </div>
     </div>
   );

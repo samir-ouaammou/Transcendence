@@ -6,13 +6,70 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model Board {
+  id        String   @id @default(cuid())
+  title     String
+  userId    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  pins      Pin[]
+}
+
+model LikeComment {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  userId    String
+  commentId String
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  comment Comment @relation(fields: [commentId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, commentId])
+}
+
+model Comment {
+  id        String   @id @default(cuid())
+  content   String
+  createdAt DateTime @default(now())
+
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId       String
+  pin          Pin           @relation(fields: [pinId], references: [id], onDelete: Cascade)
+  pinId        String
+  likeComments LikeComment[]
+
+}
+
+model Like {
+  id        String   @id @default(cuid())
+  createdAt DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  pin    Pin    @relation(fields: [pinId], references: [id], onDelete: Cascade)
+  pinId  String
+
+  @@unique([userId, pinId])
+}
+
 model Pin {
-  id          String   @id @default(cuid())
+  id          String    @id @default(cuid())
+  userId      String
   title       String
   description String?
   link        String?
   imageUrl    String
-  createdAt   DateTime @default(now())
+  createdAt   DateTime  @default(now())
+  tags        String[]
+
+  boardId     String
+  board       Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  likes       Like[]
+  comments    Comment[]
 }
 
 model Conversation {
@@ -48,21 +105,35 @@ model ConversationParticipant {
   @@id([conversationId, userId])
 }
 
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+  follower    User     @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+  @@index([followerId])
+}
+
 model Friendship {
+  id        String           @id @default(cuid())
+
   userAId   String
   userBId   String
+  requestedById String
   status    FriendshipStatus @default(PENDING)
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
+
   userA     User             @relation("FriendA", fields: [userAId], references: [id], onDelete: Cascade)
   userB     User             @relation("FriendB", fields: [userBId], references: [id], onDelete: Cascade)
+  requestedBy   User @relation("FriendRequester", fields: [requestedById], references: [id], onDelete: Cascade)
 
-  @@id([userAId, userBId])
-}
-
-enum FriendshipStatus {
-  PENDING
-  ACCEPTED
+  @@unique([userAId, userBId])
+  @@index([userAId])
+  @@index([userBId])
 }
 
 model Account {
@@ -70,7 +141,7 @@ model Account {
   userId            String
   type              String
   provider          String
-  providerAccountId String
+  providerAccountId String?
   refreshToken      String?
   access_token      String?
   expires_at        Int?
@@ -94,17 +165,28 @@ model User {
   image                    String?
   about                    String?
   website                  String?
+  bio                      String?
+  isOnline                 Boolean                   @default(false)
+  coverImage               String?
   isAdmin                  Boolean                   @default(false)
   createdAt                DateTime                  @default(now())
   updatedAt                DateTime                  @updatedAt
-  isOnline                 Boolean                   @default(false)
+  boards                   Board[]
+  comments                 Comment[]
+  conversationParticipants ConversationParticipant[]
+  following                Follow[]                  @relation("Followers")
+  followers                Follow[]                  @relation("Following")
+  friendshipsA             Friendship[]              @relation("FriendA")
+  friendshipsB             Friendship[]              @relation("FriendB")
+  friendRequestsSent       Friendship[] @relation("FriendRequester")
+
+  messagesSent             Message[]
+  likes                    Like[]
   lastSeenAt               DateTime?                 @updatedAt
   accounts                 Account[]
   sessions                 Session[]
-  messagesSent             Message[]
-  conversationParticipants ConversationParticipant[]
-  friendshipsA             Friendship[]              @relation("FriendA")
-  friendshipsB             Friendship[]              @relation("FriendB")
+  likeComments             LikeComment[]
+  pins                     Pin[]
 
   @@map("users")
 }
@@ -158,4 +240,9 @@ model ResetPasswordToken {
   createdAt DateTime @default(now())
 
   @@map("reset_password_token")
+}
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
 }

@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
@@ -29,8 +30,9 @@ export function GetChats({ active, hovered, onClick, onMouseEnter, onMouseLeave 
 		onClick={onClick}
 		onMouseEnter={onMouseEnter}
 		onMouseLeave={onMouseLeave}
-		className={`text-xl text-left font-semibold w-full  h-[60%]  cursor-pointer flex justify-center
-        ${highlighted ? "border-b-4 border-b-[#C084FC] text-black" : "text-[#6B7280]"}`} >
+		className={`flex-1 py-3 text-center font-medium
+        border-b-2 transition  cursor-pointer
+        ${highlighted ? "border-rose-600 text-rose-600 text-black" : "border-transparent text-gray-500 hover:text-gray-700"}`} >
     Chats
     </button>
 );
@@ -43,8 +45,8 @@ export function GetFriends({ active, hovered, onClick, onMouseEnter, onMouseLeav
 		onClick={onClick}
 		onMouseEnter={onMouseEnter}
 		onMouseLeave={onMouseLeave}
-		className={`text-xl text-left font-semibold w-full h-[60%]  cursor-pointer flex justify-center
-        ${highlighted ? "border-b-4 border-b-[#C084FC] text-black" : "text-[#6B7280]"}`} >
+		className={`flex-1 py-3 text-center font-medium border-b-2 transition cursor-pointer
+        ${highlighted ? "border-rose-600 text-rose-600 text-black" : "border-transparent text-gray-500 hover:text-gray-700"}`} >
 		Friends
     </button>
 	);
@@ -354,8 +356,8 @@ export function SideChat()
 
 	const router = useRouter();
 	return (
-    <div className="border-2 border-gray-100 rounded-xl h-full m-5 bg-white flex flex-col mt-0">
-		<div className="h-[7.5%] w-full flex justify-center items-center border-b-2 border-b-[#dee1e6] shadow-sm">
+    <div className="w-full h-full bg-white border-2 border-gray-100 rounded-xl flex flex-col">
+		<div className="flex h-12">
 
 			<GetChats
 			active={mode === "chats" && hovered !== "friends"}
@@ -391,13 +393,4 @@ export function SideChat()
 		</div>
 	);
 }
-
-
-
-
-
-
-
-
-
 

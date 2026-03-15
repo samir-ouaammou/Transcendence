@@ -19,7 +19,8 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', icon: Home, path: '/' },
-  { id: 'boards', label: 'Boards', icon: BoardIcon, path: '/boards' },
+  { id: 'myboards', label: 'My Boards', icon: BoardIcon, path: '/my_boards' },
+  { id: 'profile', label: 'Profile', icon: BoardIcon, path: '/profile/me' },
   { id: 'create', label: 'Create', icon: CreateIcon, path: '/create' },
   { id: 'notifications', label: 'Notifications', icon: NotifIcon, path: '/notifications' },
   { id: 'message', label: 'Message', icon: MessageSquare, path: '/message' },
