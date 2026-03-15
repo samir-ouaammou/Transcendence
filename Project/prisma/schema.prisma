@@ -110,24 +110,29 @@ model Follow {
   followerId  String
   followingId String
   createdAt   DateTime @default(now())
-  follower    User     @relation("UserFollowing", fields: [followerId], references: [id], onDelete: Cascade)
-  following   User     @relation("UserFollowers", fields: [followingId], references: [id], onDelete: Cascade)
+  follower    User     @relation("Following", fields: [followerId], references: [id], onDelete: Cascade)
+  following   User     @relation("Followers", fields: [followingId], references: [id], onDelete: Cascade)
 
   @@id([followerId, followingId])
   @@index([followingId])
+  @@index([followerId])
 }
 
 model Friendship {
   id        String           @id @default(cuid())
-  pairKey   String           @unique
+
   userAId   String
   userBId   String
+  requestedById String
   status    FriendshipStatus @default(PENDING)
   createdAt DateTime         @default(now())
   updatedAt DateTime         @updatedAt
+
   userA     User             @relation("FriendA", fields: [userAId], references: [id], onDelete: Cascade)
   userB     User             @relation("FriendB", fields: [userBId], references: [id], onDelete: Cascade)
+  requestedBy   User @relation("FriendRequester", fields: [requestedById], references: [id], onDelete: Cascade)
 
+  @@unique([userAId, userBId])
   @@index([userAId])
   @@index([userBId])
 }
@@ -137,7 +142,7 @@ model Account {
   userId            String
   type              String
   provider          String
-  providerAccountId String
+  providerAccountId String?
   refreshToken      String?
   access_token      String?
   expires_at        Int?
@@ -168,10 +173,12 @@ model User {
   boards                   Board[]
   comments                 Comment[]
   conversationParticipants ConversationParticipant[]
-  following                Follow[]                  @relation("UserFollowing")
-  followers                Follow[]                  @relation("UserFollowers")
+  following                Follow[]                  @relation("Followers")
+  followers                Follow[]                  @relation("Following")
   friendshipsA             Friendship[]              @relation("FriendA")
   friendshipsB             Friendship[]              @relation("FriendB")
+  friendRequestsSent       Friendship[] @relation("FriendRequester")
+
   messagesSent             Message[]
   likes                    Like[]
   lastSeenAt               DateTime?                 @updatedAt

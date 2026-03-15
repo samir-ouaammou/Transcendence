@@ -8,8 +8,6 @@ export async function GET(
   const params = await context.params;
   const userId = params.id;
 
-  console.log("user id:", userId); 
-
   const boards = await prisma.board.findMany({
     where: {
       userId: userId,
@@ -29,8 +27,6 @@ export async function GET(
       },
     },
   });
-
-  console.log("boards count:", boards.length);
 
   return NextResponse.json(boards);
 }

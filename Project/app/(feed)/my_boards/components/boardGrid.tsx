@@ -20,9 +20,7 @@ export default function BoardsGrid({ userId }: { userId: string }) {
     async function fetchBoards() {
       try {
         const res = await fetch(`/api/users/${userId}/boards`);
-
         if (!res.ok) throw new Error("Failed to load boards");
-
         const data = await res.json();
         setBoards(data);
       } catch {
@@ -31,7 +29,6 @@ export default function BoardsGrid({ userId }: { userId: string }) {
         setLoading(false);
       }
     }
-
     fetchBoards();
   }, [userId]);
 

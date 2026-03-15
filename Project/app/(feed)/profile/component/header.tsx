@@ -1,9 +1,11 @@
 "use client"
 
-
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { Pins, GetTabs } from "./boottom";
+import FriendFollow from "./relation"
+import BoardsGrid from "@/app/(feed)/my_boards/components/boardGrid";
 
 export function GetImage({ coverImage }: { coverImage: string }) {
     return (
@@ -50,6 +52,7 @@ export function GetBio({ bio }: { bio: string }) {
     );
 }
 
+
 export function GetStats({ pins, followers, following }: { pins: number, followers: number, following: number }) {
     return (
         <div className="flex gap-10 mt-6 text-center">
@@ -71,6 +74,7 @@ export function GetStats({ pins, followers, following }: { pins: number, followe
     );
 }
 
+
 export function EditProfile() {
     return (
         <div className="mt-14">
@@ -82,35 +86,6 @@ export function EditProfile() {
         </div>
     );
 }
-
-export function FriendFollow({ profileId }: { profileId: string }) {
-    const [status, setStatus] = useState<"none" | "pending">("none")
-    const [following, setFollowing] = useState(false)
-
-    async function handleFriendRequest() {
-    }
-
-    async function handleFollow() {
-    }
-    
-    return (
-        <div className="flex gap-10 mt-10 text-center">
-            <button
-                className="border border-gray-100 rounded-xl bg-gray-100 w-32 h-8 flex items-center justify-center">
-                {following ? "Following" : "Follow"}
-            </button>
-
-            <button
-                className="border border-gray-100 rounded-xl bg-gray-100 w-32 h-8 flex items-center justify-center">
-                {status === "pending" ? "Pending" : "Add friend"}
-            </button>
-        </div>
-    );
-}
-
-import { Pins, GetTabs } from "./boottom";
-import BoardsGrid from "@/app/(feed)/my_boards/components/boardGrid";
-
 
 export default function ProfileHeader({
         profileId,
@@ -145,8 +120,12 @@ export default function ProfileHeader({
             const data = await res.json();
             setCurrentUser(data);
         }
-        setLoadingUser(false);}
-    fetchMe();}, []);
+
+        setLoadingUser(false);
+    }
+
+    fetchMe();
+    }, []);
 
     return (
     <div className="rounded-xl h-full pt-6 px-10 border border-gray-200 p-2">

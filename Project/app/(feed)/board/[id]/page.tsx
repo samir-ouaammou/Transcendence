@@ -2,7 +2,12 @@ import { prisma } from "@/lib/prisma"
 import Image from "next/image"
 import Link from "next/link"
 
-export default async function BoardPage({params,}: {params: Promise<{ id: string }>}) {
+export default async function BoardPage({
+  params,
+}: {
+  params: Promise<{ id: string }>
+}) {
+
   const { id } = await params
 
   const board = await prisma.board.findUnique({

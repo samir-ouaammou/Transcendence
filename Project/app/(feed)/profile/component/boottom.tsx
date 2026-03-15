@@ -55,16 +55,19 @@ export function Pins({ userId }: { userId: string }) {
     async function fetchPins() {
       const res = await fetch(`/api/users/${userId}/pins`)
       if (!res.ok) return
+
       const data = await res.json()
       setPins(data)
       setLoading(false)
     }
+
     fetchPins()
   }, [userId])
 
   if (loading) {
     return <div className="text-gray-500 text-center">Loading pins...</div>
   }
+
   if (pins.length === 0) {
     return <div className="text-gray-500 text-center">No pins yet</div>
   }

@@ -32,6 +32,7 @@ export default function BoardsPage() {
     const fetchProfile = async () => {
       try {
         const res = await fetch(`/api/users/${id}`);
+
         if (!res.ok) throw new Error("Failed to fetch user");
 
         const data = await res.json();

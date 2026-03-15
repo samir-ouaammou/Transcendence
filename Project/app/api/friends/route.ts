@@ -48,7 +48,6 @@ export async function GET() {
 
     return Response.json(friends);
   } catch (error) {
-    console.error("Friends API Error:", error);
     return new Response("Internal Server Error", { status: 500 });
   }
 }
