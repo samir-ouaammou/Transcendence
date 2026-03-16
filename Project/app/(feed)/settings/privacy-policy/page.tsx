@@ -2,7 +2,7 @@ import Image from "next/image";
 
 export default function PrivacyPolicyPage() {
   return (
-    <section className="w-full h-full p-5 bg-gray-100 flex justify-center items-center">
+    <section className="w-full h-full p-5 bg-gray-100 flex justify-center items-center mt-8">
       <div className="w-full bg-white m-2 p-8 rounded-md shadow-md flex flex-col gap-10">
         <h1 className="text-[#f93d43] text-3xl font-bold mb-6">
           Privacy Policy for PinSpace

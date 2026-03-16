@@ -1,62 +1,58 @@
-"use client";
 
-import Link from "next/link";
-import axios from "axios";
-import { toast } from "react-toastify";
-import { useRouter } from "next/navigation";
 
-export default function SettingsPage() {
-  const router = useRouter();
+                              // hadshi li kan hna ri hawalto l Project/app/(feed)/components/Sidebar.tsx
+                                  
 
-  const handleLogout = async () => {
-    try {
-      const response = await axios.post("/api/user/logout");
-      if (response.data.success) {
-        toast.success(response.data.message);
-        router.push("/login");
-      } else {
-        toast.error(response.data.message);
-      }
-    } catch (error: any) {
-      toast.error(error?.response?.data?.message ?? "Logout account failed");
-    }
-  };
+// "use client";
+// import Link from "next/link";
+// import axios from "axios";
+// import { toast } from "react-toastify";
+// import { useRouter } from "next/navigation";
 
-  return (
-    <section className="w-full h-full p-5 bg-gray-100 flex justify-center items-center">
-      <div className="flex flex-col gap-6 max-w-md w-full bg-white p-8 rounded-xl shadow">
-        <h1 className="text-2xl font-bold text-center">Account Settings</h1>
+// export const handleLogout = async () => {
+//     const router = useRouter();
+//     try {
+//       const response = await axios.post("/api/user/logout");
+//       if (response.data.success) {
+//         toast.success(response.data.message);
+//         router.push("/login");
+//       } else {
+//         toast.error(response.data.message);
+//       }
+//     } catch (error: any) {
+//       toast.error(error?.response?.data?.message ?? "Logout account failed");
+//     }
+// };
 
-        <div className="flex flex-col gap-4">
-          <Link
-            href="/settings/account/edit"
-            className="w-full py-3 px-4 rounded-md border border-gray-200 hover:bg-gray-100 transition font-medium text-gray-700 text-center"
-          >
-            Edit Profile
-          </Link>
 
-          <Link
-            href="/settings/account-management"
-            className="w-full py-3 px-4 rounded-md border border-gray-200 hover:bg-gray-100 transition font-medium text-gray-700 text-center"
-          >
-            Account Management
-          </Link>
+// export default function SettingsPage() {
 
-          <Link
-            href="/settings/privacy-policy"
-            className="w-full py-3 px-4 rounded-md border border-gray-200 hover:bg-gray-100 transition font-medium text-gray-700 text-center"
-          >
-            Privacy Policy
-          </Link>
+//   return (
+//     <section className="w-[18%] absolute bottom-[44%] left-[16%] rounded-xl shadow-lg/30">
+//       <div className="flex flex-col h-[180px] max-w-md w-full rounded-xl shadow-md/30 border bg-white">
 
-          <button
-            onClick={handleLogout}
-            className="w-full py-3 px-4 rounded-md bg-[#de3b40] hover:bg-[#f93d43] transition text-white font-bold cursor-pointer"
-          >
-            Logout
-          </button>
-        </div>
-      </div>
-    </section>
-  );
-}
+//         <div className="flex flex-col gap-1 mt-2 m-2 rounded-md">
+//           <Link
+//             href="/settings/account/edit"
+//             className=" pt-2 pl-4 h-[50px] hover:bg-[#ffe5e5] transition font-semibold text-black rounded-md">
+//             Edit Profile
+//           </Link>
+
+//           <Link
+//             href="/settings/account-management"
+//             className=" pt-2 pl-4 h-[50px] hover:bg-[#ffe5e5] transition font-semibold text-black rounded-md"
+//           >
+//             Account Management
+//           </Link>
+
+//           <Link
+//             href="/settings/privacy-policy"
+//             className=" pt-2 pl-4 h-[50px] hover:bg-[#ffe5e5] transition font-semibold text-black  rounded-md">
+//             Privacy Policy
+//           </Link>
+
+//         </div>
+//       </div>
+//     </section>
+//   );
+// }

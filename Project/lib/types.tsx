@@ -1,3 +1,5 @@
+import type { IconType } from 'react-icons';
+
 export type GetChatsProps = {
     onClick: () => void;
     active: boolean;
@@ -84,10 +86,23 @@ export interface searchProps
     setSearch: (value: string) => void;
 }
 
-// export type data = 
-// {
-// 	conversationId: string,
-// 	message 	  : string,
-// 	senderId      : string,
-// 	receiverId    : string
-// }
+export type User = {
+	userName:string
+	userImage:string
+	userEmail:string
+	userState:Boolean
+}
+
+export interface NavItem {
+  id: string;
+  label: string;
+  icon: IconType;
+  path: string;
+}
+
+
+export type UserSideProps = {
+	display: string;
+	onMouseEnter?: () => void;
+	onMouseLeave?: () => void;
+};
