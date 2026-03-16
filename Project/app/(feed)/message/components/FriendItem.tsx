@@ -25,7 +25,7 @@ async function getConversId(FrienId:string)
 export default function FriendItem({ friend, subtitle, unreadCount, showStatus = true, isActive, onClick}: FriendItemProps) {
 	
 	const router = useRouter();
-	const [src, setSrc] = useState(friend.avatar ? `/${friend.avatar}` : `/default.png`);
+	const [src, setSrc] = useState(friend.image || "/default.png");
 	
     async function handleClick()
 	{

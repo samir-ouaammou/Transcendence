@@ -35,7 +35,8 @@ export type Chat = {
 export type Friend = {
     id: string;
     username: string;
-    avatar?: string | null;
+    name: string;
+    image?: string | null;
     isOnline: boolean;
     onClick?: () => void;
 };

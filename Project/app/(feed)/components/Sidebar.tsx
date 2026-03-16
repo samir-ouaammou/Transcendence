@@ -10,12 +10,14 @@ import { IoMdClose as CloseIcon} from "react-icons/io";
 import { User , NavItem , UserSideProps }from "@/lib/types"
 import { useRouter } from "next/navigation";
 import { IoLogOutOutline as LogoutIcon} from "react-icons/io5";
+import { MdOutlineDashboard as BoardIcon } from 'react-icons/md';
+
 
 
 const NAV_ITEMS: NavItem[] = [
-  { id: 'home', label: 'Home', icon: Home, path: '/'  },
-  { id: 'boards', label: 'Boards', icon: LayoutDashboard, path: '/boards' },
-  { id: 'create', label: 'Create', icon: ImagePlus, path: '/create' },
+	{ id: 'home', label: 'Home', icon: Home, path: '/'  },
+	{ id: 'boards', label: 'Boards', icon: LayoutDashboard, path: '/boards' },
+	{ id: 'create', label: 'Create', icon: ImagePlus, path: '/create' },
 ];
 
 const Insights_Item: NavItem[] = [
@@ -115,7 +117,7 @@ function UserSide({ display, onMouseEnter, onMouseLeave }: UserSideProps)
 		<div className="flex flex-row gap-2" onMouseEnter={onMouseEnter} onMouseLeave={onMouseLeave}>
 			<div className="relative">
 				<img src={user.userImage} alt="image" className="w-[35px] h-[35px] rounded-full hover:cursor-pointer"
-						onClick={()=> router.push("/boards")}/>
+						onClick={()=> router.push("/profile/me")}/>
 				<span
 				className={`absolute bottom-5.5 -right-0 w-2.5 h-2.5 rounded-full border-2 border-white ${
 					user.userState ? "bg-green-500" : "bg-gray-400"

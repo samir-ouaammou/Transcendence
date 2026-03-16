@@ -46,7 +46,7 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-@tailwind base;
+/* @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
@@ -128,5 +128,12 @@
   }
   html {
     @apply font-sans;
-  }
+  } */
+
+  .custom-scrollbar::-webkit-scrollbar {
+  display: none !important;
+}
+.custom-scrollbar {
+  -ms-overflow-style: none !important;
+  scrollbar-width: none !important;
 }

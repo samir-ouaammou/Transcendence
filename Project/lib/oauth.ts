@@ -48,7 +48,7 @@ export const authOptions: AuthOptions = {
     }),
   ],
 
-  secret: process.env.AUTH_SECRET,
+  secret: process.env.NEXTAUTH_SECRET,
 
   session: {
     strategy: "jwt",
@@ -120,7 +120,7 @@ export const authOptions: AuthOptions = {
             dbUser = await prisma.user.create({
               data: {
                 email: user.email!,
-                username: user.name,
+                username: user.name?.trim().split(" ")[0] || user.email?.split("@")[0],
                 image: user.image,
               },
             });
@@ -170,6 +170,7 @@ export const authOptions: AuthOptions = {
           return false;
         }
       }
+
       return true;
     },
   },
