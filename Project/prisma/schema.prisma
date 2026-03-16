@@ -60,15 +60,15 @@ model Pin {
   description String?
   link        String?
   imageUrl    String
-  createdAt   DateTime  @default(now())
+  createdAt   DateTime @default(now())
   tags        String[]
 
-  boardId     String
-  board       Board     @relation(fields: [boardId], references: [id], onDelete: Cascade)
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  boardId String
+  board   Board  @relation(fields: [boardId], references: [id], onDelete: Cascade)
+  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  likes       Like[]
-  comments    Comment[]
+  likes    Like[]
+  comments Comment[]
 }
 
 model Conversation {
@@ -117,18 +117,18 @@ model Follow {
 }
 
 model Friendship {
-  id        String           @id @default(cuid())
+  id String @id @default(cuid())
 
-  userAId   String
-  userBId   String
+  userAId       String
+  userBId       String
   requestedById String
-  status    FriendshipStatus @default(PENDING)
-  createdAt DateTime         @default(now())
-  updatedAt DateTime         @updatedAt
+  status        FriendshipStatus @default(PENDING)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
 
-  userA     User             @relation("FriendA", fields: [userAId], references: [id], onDelete: Cascade)
-  userB     User             @relation("FriendB", fields: [userBId], references: [id], onDelete: Cascade)
-  requestedBy   User @relation("FriendRequester", fields: [requestedById], references: [id], onDelete: Cascade)
+  userA       User @relation("FriendA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB       User @relation("FriendB", fields: [userBId], references: [id], onDelete: Cascade)
+  requestedBy User @relation("FriendRequester", fields: [requestedById], references: [id], onDelete: Cascade)
 
   @@unique([userAId, userBId])
   @@index([userAId])
@@ -165,13 +165,13 @@ model User {
   isAdmin                  Boolean                   @default(false)
   createdAt                DateTime                  @default(now())
   updatedAt                DateTime                  @updatedAt
-  accounts                 Account[]
-  sessions                 Session[]
   about                    String?
   website                  String?
   bio                      String?
   isOnline                 Boolean                   @default(false)
   coverImage               String?
+  accounts                 Account[]
+  sessions                 Session[]
   boards                   Board[]
   comments                 Comment[]
   conversationParticipants ConversationParticipant[]
@@ -179,8 +179,7 @@ model User {
   followers                Follow[]                  @relation("Following")
   friendshipsA             Friendship[]              @relation("FriendA")
   friendshipsB             Friendship[]              @relation("FriendB")
-  friendRequestsSent       Friendship[] @relation("FriendRequester")
-
+  friendRequestsSent       Friendship[]              @relation("FriendRequester")
   messagesSent             Message[]
   likes                    Like[]
   lastSeenAt               DateTime?                 @updatedAt
@@ -189,27 +188,6 @@ model User {
 
   @@map("users")
 }
-
-// model User {
-//   id            String    @id @default(cuid())
-//   name          String?
-//   username      String?
-//   email         String    @unique
-//   emailVerified DateTime?
-//   password      String?
-//   image         String?
-//   isAdmin       Boolean   @default(false)
-//   createdAt     DateTime  @default(now())
-//   updatedAt     DateTime  @updatedAt
-//   accounts      Account[]
-//   sessions      Session[]
-//   conversationParticipants ConversationParticipant[]
-//   messagesSent             Message[]
-//   friendshipsA             Friendship[] @relation("FriendA")
-//   friendshipsB             Friendship[] @relation("FriendB")
-
-//   @@map("users")
-// }
 
 model Session {
   id           String   @id @default(cuid())

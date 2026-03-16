@@ -7,7 +7,7 @@ export default function ChatLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex h-full w-full gap-2 ">
+    <div className="flex h-[101%] w-full gap-2 -mt-4">
 
       <aside className="
           w-full
