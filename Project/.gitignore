@@ -3,3 +3,15 @@
 node_modules
 .vscode
 /generated/prisma
+
+prisma/seed.ts
+prisma/bio.ts
+prisma/boards.ts
+prisma/convo.ts
+prisma/coverImage.ts
+prisma/isonline.ts
+prisma/follow.ts
+prisma/freinds.ts
+prisma/pinsexport.ts
+
+public/covers

@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
 
-export async function GET() {
+
+export async function GET()
+{
   const currentUser = await getCurrentUser();
 
   const conversations = await prisma.conversation.findMany({
@@ -21,7 +23,7 @@ export async function GET() {
         select: {
           messages: {
             where: {
-              readAt: null,
+              // readAt: null,
               senderId: { not: currentUser.id },
             },
           },

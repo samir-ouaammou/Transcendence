@@ -19,7 +19,8 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', icon: Home, path: '/' },
-  { id: 'boards', label: 'Boards', icon: BoardIcon, path: '/boards' },
+  { id: 'myboards', label: 'My Boards', icon: BoardIcon, path: '/my_boards' },
+  { id: 'profile', label: 'Profile', icon: BoardIcon, path: '/profile/me' },
   { id: 'create', label: 'Create', icon: CreateIcon, path: '/create' },
   { id: 'notifications', label: 'Notifications', icon: NotifIcon, path: '/notifications' },
   { id: 'message', label: 'Message', icon: MessageSquare, path: '/message' },
@@ -47,7 +48,7 @@ const NavItemComponent = ({ item }: { item: NavItem }) =>
     transition-colors text-sm
     ${isActive
       ? 'bg-white text-rose-600 font-medium'
-      : ' text-gray-700 hover:bg-gray-100'}
+      : ' text-gray-700 hover:bg-white'}
   `}
 >
 
@@ -59,7 +60,7 @@ const NavItemComponent = ({ item }: { item: NavItem }) =>
 
 export const Sidebar = () => {
   return (
-    <aside className="min-w-[220px] max-w-[280px] w-[20vw] h-[100%] bg-gray-100 flex flex-col pl-5 pt-5">
+    <aside className="fixed left-0 top-0 h-[calc(100vh-60px)] w-64 bg-gray-100 mt-14 bg-gray-100 flex flex-col pl-3">
       <nav className="flex-1 space-y-1 !mt-6 " aria-label="Main navigation">
         {NAV_ITEMS.map((item) => (
           <NavItemComponent key={item.id} item={item} />

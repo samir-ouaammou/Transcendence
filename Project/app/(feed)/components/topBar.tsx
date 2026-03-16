@@ -7,8 +7,7 @@ import { FiMenu } from 'react-icons/fi';
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { setCookie } from "@/app/api/auth/utils/generateToken";
-import { convertServerPatchToFullTree } from "next/dist/client/components/segment-cache/navigation";
+import logo from '@/public/logo3.png'
 
 
 function LeftLogo() {
@@ -17,20 +16,16 @@ function LeftLogo() {
       <Link
         href="/menu"
         aria-label="Open menu"
-        className="sm:hidden flex items-center justify-center"
+        className="md:hidden flex items-center justify-center"
       >
         <FiMenu size={24} className="text-gray-800" />
       </Link>
 
       <Link href="/" className="hidden sm:block">
-        <Image
+        <img
           src="/logo3.png"
           alt="Transcendence logo"
-          width={0}
-          height={0}
-          sizes="(max-width: 640px) 64px, (max-width: 1024px) 80px, 110px"
-          className="h-[80%] w-auto object-contain"
-          priority
+          className="h-10 w-auto object-contain"
         />
       </Link>
     </div>
@@ -45,14 +40,14 @@ function GetProfile() {
     async function loadUser() {
       const res = await fetch("/api/auth/me");
       const user = await res.json();
-      setAvatar(user.avatar);
+      setAvatar(user.image);
     }
 
     loadUser();
   }, []);
 
   function goToBoard() {
-    router.push("/boards");
+    router.push("/profile/me");
   }
 
   return (
@@ -64,7 +59,7 @@ function GetProfile() {
       className="w-8 h-8 sm:w-9 sm:h-9 bg-gray-200 rounded-full flex items-center justify-center cursor-pointer overflow-hidden hover:opacity-90 transition"
     >
       <img
-        src={avatar ? `/${avatar}` : "/default.png"}
+        src={avatar ?? "/default.png"}
         alt="User avatar"
         className="w-full h-full object-cover"
       />
@@ -98,8 +93,8 @@ export function TopBar() {
   }
 
   return (
-    <div className="grid w-full h-14 border-b border-gray-200 grid-cols-[20%_60%_20%] items-center">
-
+    <div className="fixed top-0 left-0 right-0 h-14 bg-white border-b z-50 grid w-full h-14 border-b border-gray-200 grid-cols-[20%_60%_20%] items-center">
+      
       <div className="flex items-center gap-4 min-w-0">
         <LeftLogo />
       </div>
@@ -138,4 +133,3 @@ export function TopBar() {
     </div>
   );
 }
-

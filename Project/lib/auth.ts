@@ -1,21 +1,32 @@
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/oauth";
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
 import { prisma } from "@/lib/prisma";
 
-const DEV_USER_ID = "cmlaz4xgv0000ugshfsyzs5fc";
-// const DEV_USER_ID = "cmlaz4xql0001ugshdjpauh5a";
-
-
-
 export async function getCurrentUser() {
-  const user = await prisma.user.findUnique({
-    where: { id: DEV_USER_ID },
-  });
+  const session = await getServerSession(authOptions);
 
-  if (!user) {
-    throw new Error("DEV_USER_ID is invalid or user not found");
+  if (session?.user?.id) {
+    return session.user;
   }
 
-  return user;
+  
+  const cookieStore = await cookies();
+  const token = cookieStore.get("jwtToken")?.value;
+  
+  if (!token) return null;
+  
+  try {
+    const decoded = jwt.verify(token, process.env.JWT_SECRET!) as any;
+
+
+    const user = await prisma.user.findUnique({
+      where: { id: decoded.id },
+    });
+
+    return user;
+  } catch (error) {
+    return null;
+  }
 }
-
-// this is only a fake user, must be replaced latr with real auth
-
