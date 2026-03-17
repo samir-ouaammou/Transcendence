@@ -42,6 +42,15 @@ function SearchBar() {
 		</div>)
 }
 
+function Filter()
+{
+	return (
+		<div>
+			<h1>Filter</h1>
+		</div>
+	)
+}
+
 export default function FrontendLayout({ children }: { children: React.ReactNode }) {
 	return (
 		<SocketProvider>
@@ -54,6 +63,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
 				<div className="flex flex-col flex-1 ">
 					<div className="flex flex-row">
 						<SearchBar />
+						<Filter />
 						<Link
 							href={'/create'}
 							className="flex items-center mt-4 ml-[13.2px] bg-[#e53e4f] w-[43px] h-[40px]  justify-center rounded-[10px] hover:cursor-pointer"
