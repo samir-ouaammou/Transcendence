@@ -346,7 +346,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
 
                                 <div className="flex gap-3 my-3">
                                     <button className="bg-gray-100 gap-1 px-5 py-2.5 
-                                            rounded-full hover:bg-gray-200 flex items-center"
+                                            rounded-full hover:bg-gray-200 flex items-center cursor-pointer "
                                         onClick={handleLike}>
                                         <Heart
                                             size={18}
