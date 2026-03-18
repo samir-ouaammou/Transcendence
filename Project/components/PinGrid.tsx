@@ -42,14 +42,16 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     const [activePin, setActivePin] = useState<Pin | null>(null);
     const [commentText, setCommentText] = useState("");
 
-    const query = useSearchParams().get('query') || "";
+    const query = useSearchParams().get('query')?.toLocaleLowerCase() || "";
+    const tag = useSearchParams().get('tag')?.toLocaleLowerCase() || "";
 
     const filterPins = pins.filter(pin => {
-        return (
-            pin.title?.toLocaleLowerCase().includes(query.toLocaleLowerCase()) ||
-            pin.tags.some(tag => tag.toLocaleLowerCase().includes(query.toLocaleLowerCase()))
-        )
+        const matchQuery = !query || pin.title?.toLowerCase().includes(query)
+                            || pin.tags?.some(t => t.toLowerCase().includes(query));
+        const matchPin = !tag || pin.tags.some(t => t.toLocaleLowerCase() === tag);
+        return matchQuery && matchPin;
     })
+
     const displayPins = query ? filterPins : pins;
 
     let username = "";
@@ -180,10 +182,6 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
         }
     }
 
-    // const editComment = async (commentId: string) => {
-
-    // }
-
     const handleLike = async () => {
         try {
             const response = await fetch('/api/like', {
@@ -198,8 +196,6 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
             });
             const data = await response.json();
             if (data.action === 'like') {
-                // setlike(true);
-                // setLikeCount(prev => prev + 1);
                 setActivePin(prev => {
                     if (!prev) return null;
                     const updated = {
@@ -243,10 +239,10 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     const handleTags = (value: string) => {
         const param = new URLSearchParams(searchPath);
         if (value.trim())
-            param.set('query', value);
+            param.set('tag', value);
         else
-            param.delete('query');
-        window.location.href = `${pathName}?${param.toString()}`;
+            param.delete('tag');
+        window.location.href = (`${pathName}?${param.toString()}`);
     }
 
     return (
@@ -271,7 +267,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                 {query && displayPins.length === 0 && (
                     <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                         <p className="text-gray-500 font-medium text-lg whitespace-nowrap">
-                            No pins found for this search
+                            No pins found for this search (will be reseted)
                         </p>
                     </div>
                 )}

@@ -3,7 +3,7 @@
 import { Sidebar } from "./components/Sidebar";
 import { ToastContainer } from "react-toastify";
 import SocketProvider from './providers/SocketProvider';
-import { Search } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { HiOutlinePlusSm } from "react-icons/hi";
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
@@ -42,12 +42,12 @@ function SearchBar() {
 		</div>)
 }
 
-function Filter()
-{
+function Filter() {
 	return (
-		<div>
-			<h1>Filter</h1>
-		</div>
+		<button className="flex items-center gap-2 px-4 py-2 transition cursor-pointer">
+			<SlidersHorizontal size={20} className="text-gray-600" />
+			<span className="text-sm font-medium">Filters</span>
+		</button>
 	)
 }
 
