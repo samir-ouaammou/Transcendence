@@ -5,6 +5,7 @@ import { Heart, MessageCircle, Edit } from 'lucide-react';
 import { getUserId } from "@/app/utils/auth";
 import { _custom } from "zod/v4/core";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
+import { bigint } from "zod";
 
 interface comment {
     id: string;
@@ -24,6 +25,7 @@ interface Pin {
     title?: string | null;
     tags: string[];
     description?: string | null;
+    createdAt: Date | string;
     user?: {      // remove '?' after 
         username: string | null;
         image?: string | null;
@@ -44,15 +46,32 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
 
     const query = useSearchParams().get('query')?.toLocaleLowerCase() || "";
     const tag = useSearchParams().get('tag')?.toLocaleLowerCase() || "";
+    const sort = useSearchParams().get('sort') || "";
 
     const filterPins = pins.filter(pin => {
         const matchQuery = !query || pin.title?.toLowerCase().includes(query)
-                            || pin.tags?.some(t => t.toLowerCase().includes(query));
+            || pin.tags?.some(t => t.toLowerCase().includes(query));
         const matchPin = !tag || pin.tags.some(t => t.toLocaleLowerCase() === tag);
         return matchQuery && matchPin;
+    }).sort((a, b) => {
+        if (sort && sort !== 'liked')
+        {
+            const dateA = new Date(a.createdAt).getTime();
+            const dateB = new Date(b.createdAt).getTime();
+    
+            if (sort === 'old') return dateA - dateB;
+            if (sort === 'new') return dateB - dateA;
+    
+            return 0;
+        }
+        else if (sort && sort === 'liked')
+        {
+            const likeA = a._count?.likes ?? 0;
+            const likeB = b._count?.likes ?? 0;
+            return likeB - likeA;
+        }
+        return 0;
     })
-
-    const displayPins = query ? filterPins : pins;
 
     let username = "";
     let image = "";
@@ -248,7 +267,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     return (
         <div className="relative min-h-screen w-full">
             <div className=" columns-6 gap-4">
-                {displayPins.map((value) => (
+                {filterPins.map((value) => (
                     <div key={value.id}
                         onClick={() => setActivePin(value)}
                         className="group relative mb-4 break-inside-avoid cursor-pointer">
@@ -264,7 +283,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                         </div>
                     </div>
                 ))}
-                {query && displayPins.length === 0 && (
+                {query && filterPins.length === 0 && (
                     <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
                         <p className="text-gray-500 font-medium text-lg whitespace-nowrap">
                             No pins found for this search (will be reseted)

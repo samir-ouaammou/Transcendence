@@ -8,6 +8,9 @@ export default async function FeedPage() {
   const userId = cookieStore.get('userId')?.value;
   const users = await prisma.pin.findMany(
   {
+    orderBy: {
+      createdAt: 'desc'
+    },
     include: {
       user: {      
         select: {

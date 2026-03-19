@@ -3,10 +3,12 @@
 import { Sidebar } from "./components/Sidebar";
 import { ToastContainer } from "react-toastify";
 import SocketProvider from './providers/SocketProvider';
-import { Search, SlidersHorizontal } from "lucide-react";
+import { Search, SlidersHorizontal, Check } from "lucide-react";
 import { HiOutlinePlusSm } from "react-icons/hi";
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useState } from "react";
+import { escape } from "querystring";
 
 
 function SearchBar() {
@@ -43,11 +45,98 @@ function SearchBar() {
 }
 
 function Filter() {
+	const [clickLiked, setClickLiked] = useState(false);
+	const [clickOld, setClickOld] = useState(false);
+	const [clickNew, setClickNew] = useState(false);
+	const [open, isOpen] = useState(false);
+
+	const router = useRouter();
+	const searchParam = useSearchParams();
+	const pathname = usePathname();
+
+	const advancedSearch = (str: string, check: boolean) => {
+		const params = new URLSearchParams(searchParam);
+		
+		if (check)
+			params.set('sort', str.trim());
+		else {
+			params.delete('sort');
+			params.delete('query');
+			params.delete('tag');
+		}
+		if (pathname !== '/') {
+			router.push(`/?${params.toString()}`);
+			return;
+		}
+		router.replace(`${pathname}?${params.toString()}`)
+	}
+
+	const handleClicks = (option: string) => {
+		if (option === "liked" && clickLiked)
+			setClickLiked(false), advancedSearch('liked', false);
+		else if (option === "liked" && !clickLiked)
+			setClickLiked(true), setClickNew(false),
+				setClickOld(false), advancedSearch('liked', true);
+
+		if (option === "old" && clickOld)
+			setClickOld(false), advancedSearch('old', false);
+		else if (option === "old" && !clickOld)
+			setClickLiked(false), setClickNew(false),
+				setClickOld(true), advancedSearch('old', true);
+
+		if (option === "new" && clickNew)
+			setClickNew(false), advancedSearch('new', false);
+		else if (option === "new" && !clickNew)
+			setClickLiked(false), setClickNew(true),
+				setClickOld(false), advancedSearch('new', true);
+
+		if (option === "clear")
+			advancedSearch('idk', false), setClickLiked(false),
+				setClickNew(false), setClickOld(false);
+	}
+
 	return (
-		<button className="flex items-center gap-2 px-4 py-2 transition cursor-pointer">
-			<SlidersHorizontal size={20} className="text-gray-600" />
-			<span className="text-sm font-medium">Filters</span>
-		</button>
+		<div className="relative h-16 px-4">
+			<div className="flex items-center h-full mt-1">
+				<button className="flex items-center transition cursor-pointer gap-1 "
+					onClick={() => isOpen(!open)}>
+					<SlidersHorizontal size={20} className="text-gray-600" />
+					<span className="text-sm font-medium">Filters</span>
+				</button>
+			</div>
+			{open &&
+				<div className="bg-white absolute z-50 top-full w-30 left-1/2 -translate-x-1/2 h-auto flex flex-col items-start border-1 border-gray-300">
+					<button className="w-full flex justify-between items-center px-2 pt-2 cursor-pointer"
+						onClick={() => handleClicks("liked")}>
+						<span className="text-sm font-medium">
+							Most liked
+						</span>
+						<div className={`w-3 h-3 rounded-full border-1 border-black
+							${clickLiked ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}></div>
+					</button>
+					<button className="w-full flex justify-between items-center px-2 py-2 cursor-pointer"
+						onClick={() => handleClicks("old")}>
+						<span className="text-sm font-medium">
+							Oldest
+						</span>
+						<div className={`w-3 h-3 rounded-full border-1 border-black
+							${clickOld ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}></div>
+					</button>
+					<button className="w-full flex justify-between items-center px-2 pb-2 cursor-pointer"
+						onClick={() => handleClicks("new")}>
+						<span className="text-sm font-medium">
+							Newest
+						</span>
+						<div className={`w-3 h-3 rounded-full border-1 border-black
+							${clickNew ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}></div>
+					</button>
+					<button className="w-full  rouded-lg py-1 text-sm font-medium  hover:bg-red-300"
+						onClick={() => handleClicks("clear")}>
+						Clear all
+					</button>
+				</div>
+			}
+		</div>
 	)
 }
 
