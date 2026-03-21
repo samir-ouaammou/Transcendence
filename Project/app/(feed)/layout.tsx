@@ -155,7 +155,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
 						<Filter />
 						<Link
 							href={'/create'}
-							className="flex items-center mt-4 ml-[13.2px] bg-[#e53e4f] w-[43px] h-[40px]  justify-center rounded-[10px] hover:cursor-pointer"
+							className="flex items-center mt-4 ml-[13.2px] mr-5 bg-[#e53e4f] w-[43px] h-[40px]  justify-center rounded-[10px] hover:cursor-pointer"
 						>
 							<HiOutlinePlusSm size={30} color="white" />
 						</Link>

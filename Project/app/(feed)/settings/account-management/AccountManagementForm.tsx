@@ -69,7 +69,7 @@ export default function AccountManagementForm({ user }: EditProfileFormProps) {
       <div className="fixed bottom-12 right-12">
         <button
           onClick={() => setConfirmDelete(true)}
-          className="bg-[#de3b40] text-white px-4 py-2 rounded hover:bg-[#f93d43] cursor-pointer"
+          className="bg-[#de3b40] text-white px-4 py-2 rounded-md hover:bg-[#f93d43] cursor-pointer"
         >
           Delete Account
         </button>
@@ -94,7 +94,7 @@ export default function AccountManagementForm({ user }: EditProfileFormProps) {
 
                 <button
                   onClick={handleDelete}
-                  className="px-4 py-2 bg-[#de3b40] text-white rounded hover:bg-[#f93d43] cursor-pointer"
+                  className="px-4 py-2 bg-[#de3b40] text-white rounded-md hover:bg-[#f93d43] cursor-pointer"
                 >
                   Yes, Delete
                 </button>

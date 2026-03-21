@@ -111,7 +111,7 @@ export default function ChangePasswordPage() {
 
         <button
           disabled={loading}
-          className="bg-[#de3b40] hover:bg-[#f93d43] font-bold text-white p-2 rounded mt-2 cursor-pointer disabled:opacity-50"
+          className="bg-[#de3b40] hover:bg-[#f93d43] font-bold text-white p-2 rounded-md mt-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? "Updating..." : "Change Password"}
         </button>
