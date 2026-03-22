@@ -309,7 +309,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
     return (
         <div className="relative w-full">
-            <div className=" columns-2 gap-4">
+            <div className=" columns-4 gap-4">
                 {filterPins.map((value) => (
                     <div key={value.id}
                         onClick={() => setActivePin(value)}
