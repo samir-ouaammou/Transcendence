@@ -106,7 +106,7 @@ export default function PinPage() {
                 </p>
 
                 <p className="mt-8 text-xs text-gray-400 max-w-[220px] leading-relaxed">
-                  Recommendation: Use high-quality .jpg files less than 20MB.
+                  Recommendation: Use high-quality .jpg files less than 50MB.
                 </p>
               </div>
             )}
