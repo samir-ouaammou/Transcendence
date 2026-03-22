@@ -1,11 +1,13 @@
 'use client';
 
-import { useState, useEffect, act } from "react";
+import { useState, useEffect, act, useRef } from "react";
 import { Heart, MessageCircle, Edit } from 'lucide-react';
 import { getUserId } from "@/app/utils/auth";
 import { _custom } from "zod/v4/core";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import { bigint } from "zod";
+import { Oooh_Baby } from "next/font/google";
+import { dmmfToRuntimeDataModel } from "@prisma/client/runtime/client";
 
 interface comment {
     id: string;
@@ -38,34 +40,75 @@ interface Pin {
     comments?: comment[];
 }
 
-export default function PinGrid({ pins }: { pins: Pin[] }) {
+export default function PinGrid({ userId }: { userId: string | undefined }) {
 
-    const [allPin, setAllPin] = useState<Pin[]>(pins);
+    const [allPin, setAllPin] = useState<Pin[]>([]);
+    // const [isLoading, setIsLoading] = useState(false);
+    const [hasMore , sethasMore] = useState(true);
+    const [page, setPage] = useState(1);
+    const loadingRef = useRef(false);
+
+    useEffect(() => {
+        const load = async () => {
+            if (loadingRef.current || !hasMore) return;
+            
+            loadingRef.current = true;
+            // setIsLoading(true);
+            try {
+                const response = await fetch(`/api/pins?userId=${userId}&page=${page}`);
+                const dataPins = await response.json();
+
+                if (dataPins.length == 0)
+                {
+                    sethasMore(false);
+                    return;
+                }
+                setAllPin( (prev) => [...prev, ...dataPins]);
+            }
+            finally { 
+                // setIsLoading(false);
+                loadingRef.current = false;
+            }
+        };
+        load();
+    }, [userId, page]);
+
     const [activePin, setActivePin] = useState<Pin | null>(null);
     const [commentText, setCommentText] = useState("");
+    const myRef = useRef(null);
+
+    const handleIntersect = (entries: IntersectionObserverEntry[]) => {
+        const entry = entries[0];
+        if (entry.isIntersecting && !loadingRef.current && hasMore)
+            setPage(prev => prev + 1);
+    }
+
+    useEffect(() => {
+        const observer = new IntersectionObserver(handleIntersect);
+        if (myRef.current) observer.observe(myRef.current);
+        return () => observer.disconnect();
+    }, [handleIntersect]);
 
     const query = useSearchParams().get('query')?.toLocaleLowerCase() || "";
     const tag = useSearchParams().get('tag')?.toLocaleLowerCase() || "";
     const sort = useSearchParams().get('sort') || "";
 
-    const filterPins = pins.filter(pin => {
+    const filterPins = allPin.filter(pin => {
         const matchQuery = !query || pin.title?.toLowerCase().includes(query)
             || pin.tags?.some(t => t.toLowerCase().includes(query));
         const matchPin = !tag || pin.tags.some(t => t.toLocaleLowerCase() === tag);
         return matchQuery && matchPin;
     }).sort((a, b) => {
-        if (sort && sort !== 'liked')
-        {
+        if (sort && sort !== 'liked') {
             const dateA = new Date(a.createdAt).getTime();
             const dateB = new Date(b.createdAt).getTime();
-    
+
             if (sort === 'old') return dateA - dateB;
             if (sort === 'new') return dateB - dateA;
-    
+
             return 0;
         }
-        else if (sort && sort === 'liked')
-        {
+        else if (sort && sort === 'liked') {
             const likeA = a._count?.likes ?? 0;
             const likeB = b._count?.likes ?? 0;
             return likeB - likeA;
@@ -83,8 +126,8 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     }
 
     useEffect(() => {
-        setAllPin(pins);
-    }, [pins]);
+        setAllPin(allPin);
+    }, [allPin]);
 
     const handleComment = async () => {
         try {
@@ -265,8 +308,8 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
     }
 
     return (
-        <div className="relative min-h-screen w-full">
-            <div className=" columns-6 gap-4">
+        <div className="relative w-full">
+            <div className=" columns-2 gap-4">
                 {filterPins.map((value) => (
                     <div key={value.id}
                         onClick={() => setActivePin(value)}
@@ -453,6 +496,7 @@ export default function PinGrid({ pins }: { pins: Pin[] }) {
                     </div>
                 </div>
             )}
+            <div ref={myRef}></div>
         </div>
     );
 }
