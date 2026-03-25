@@ -9,6 +9,14 @@ import { bigint } from "zod";
 import { Oooh_Baby } from "next/font/google";
 import { dmmfToRuntimeDataModel } from "@prisma/client/runtime/client";
 
+interface LikeComment {
+    id: string;
+    createdAt: Date;
+    userId: string;
+    commentId: string;
+    comment?: Comment;
+}
+
 interface comment {
     id: string;
     content: string;
@@ -33,49 +41,154 @@ interface Pin {
         image?: string | null;
     };
     _count?: {
-        likes: number;
-        comments: number;
+        likes?: number;
+        comments?: number;
     };
     likes?: any[];
     comments?: comment[];
 }
 
+import { pusherClient } from "@/lib/pusher";
 export default function PinGrid({ userId }: { userId: string | undefined }) {
 
     const [allPin, setAllPin] = useState<Pin[]>([]);
     // const [isLoading, setIsLoading] = useState(false);
-    const [hasMore , sethasMore] = useState(true);
+    const [hasMore, sethasMore] = useState(true);
+    const [activePin, setActivePin] = useState<Pin | null>(null);
+    const [commentText, setCommentText] = useState("");
     const [page, setPage] = useState(1);
     const loadingRef = useRef(false);
+    const myRef = useRef(null);
+
+    useEffect(() => {
+        const channel = pusherClient.subscribe('pin-interaction');
+
+        channel.bind("pin-like&unlike", (data: { pinId: string, 
+                    newLikeCount: number, userId: string }) => {
+            if (data.userId === getUserId()) return;
+
+            setAllPin(curr => curr.map(p =>
+                p.id === data.pinId 
+                ? { 
+                    ...p,
+                    _count: { ...p._count, likes: data.newLikeCount }
+                }
+                : p 
+            ));
+
+            setActivePin(prev => {
+                if (!prev) return null;
+                if (prev.id !== data.pinId) return prev;
+                return {
+                    ...prev,
+                    _count: { ...prev._count, likes: data.newLikeCount },
+                    likes: prev.likes
+                }
+            });
+        })
+
+        channel.bind('pin-like&unlikeComment', (data: {
+            pinId: string, userId: string, commentId: string, comment: comment, currUser: boolean}) => {
+                if (data.userId === getUserId()) return;
+
+                setAllPin(curr => curr.map(c => {
+                    return {
+                        ...c,
+                        comments: (c.comments || []).map(prev => {
+                            if (prev.id !== data.commentId) return prev;
+                            return {
+                                ...prev,
+                                likeComments: data.currUser 
+                                ? [{userId: data.userId}] 
+                                : prev.likeComments,
+                                _count: {
+                                    ...prev._count,
+                                    likeComments: data.comment._count?.likeComments ?? 0
+                                }
+                            }
+                        })
+                    };
+                }));
+
+                setActivePin(prev => {
+                    if (!prev || prev.id !== data.pinId) return prev;
+                    if (!prev) return null;
+                    return {
+                        ...prev,
+                        comments: (prev.comments || []).map(c => {
+                            if (c.id !== data.commentId) return c;
+                            return {
+                                ...c,
+                                likeComments: data.currUser
+                                ? [{userId: data.userId}]
+                                : c.likeComments,
+                                _count: {
+                                    ...c._count,
+                                    likeComments: data.comment._count?.likeComments ?? 0
+                                }
+                            }
+                        })
+                    }
+                })
+        })
+        channel.bind('pin-Comment', 
+            (data: { pinId: string, newLikeCount: number, comment: comment, userId: string}) => {
+
+            if (data.userId === getUserId()) return;
+
+            setAllPin(curr => curr.map(p => 
+                p.id === data.pinId
+                ? {
+                    ...p,
+                    comments: [data.comment, ...(p?.comments || [])],
+                    _count: { ...p._count, comments: data.newLikeCount }
+                }
+                : p
+            ));
+
+            setActivePin(prev => {
+                if (!prev) return null;
+                if (prev.id !== data.pinId) return prev;
+                return {
+                    ...prev,
+                    comments: [data.comment, ...(prev.comments || [])],
+                    _count: {
+                        ...prev._count,
+                        comments: data.newLikeCount
+                    }
+                }
+            });
+        })
+
+        return () => {
+            channel.unbind_all();
+            pusherClient.unsubscribe('pin-interaction');
+        };
+    }, [])
 
     useEffect(() => {
         const load = async () => {
             if (loadingRef.current || !hasMore) return;
-            
+
             loadingRef.current = true;
             // setIsLoading(true);
             try {
                 const response = await fetch(`/api/pins?userId=${userId}&page=${page}`);
                 const dataPins = await response.json();
 
-                if (dataPins.length == 0)
-                {
+                if (dataPins.length == 0) {
                     sethasMore(false);
                     return;
                 }
-                setAllPin( (prev) => [...prev, ...dataPins]);
+                setAllPin((prev) => [...prev, ...dataPins]);
             }
-            finally { 
+            finally {
                 // setIsLoading(false);
                 loadingRef.current = false;
             }
         };
         load();
     }, [userId, page]);
-
-    const [activePin, setActivePin] = useState<Pin | null>(null);
-    const [commentText, setCommentText] = useState("");
-    const myRef = useRef(null);
 
     const handleIntersect = (entries: IntersectionObserverEntry[]) => {
         const entry = entries[0];
@@ -125,9 +238,9 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
         image = user.image || "";
     }
 
-    useEffect(() => {
-        setAllPin(allPin);
-    }, [allPin]);
+    // useEffect(() => {
+    //     setAllPin(allPin);
+    // }, [allPin]);
 
     const handleComment = async () => {
         try {
@@ -159,17 +272,16 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                         ...prev,
                         comments: [newComment, ...(prev?.comments || [])],
                         _count: {
-                            ...prev?._count,
-                            likes: prev?._count?.likes || 0,
-                            comments: (prev?._count?.comments || 0) + 1
+                            ...prev._count,
+                            comments: res.allLike
                         }
                     } as Pin;
                     setAllPin(curr => curr.map(p => p.id === updateComment.id ? updateComment : p))
                     return updateComment;
                 });
-                console.log("REA");
+                // console.log("REA");
                 setCommentText("");
-                console.log("CH", commentText);
+                // console.log("CH", commentText);
             }
         }
         catch (error) {
@@ -186,7 +298,8 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                 },
                 body: JSON.stringify({
                     userId: getUserId(),
-                    commentId: commentId
+                    commentId: commentId,
+                    pinId: activePin?.id
                 })
             });
             const data = await response.json();
@@ -264,7 +377,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                         ...prev,
                         _count: {
                             ...prev._count,
-                            likes: (prev._count?.likes || 0) + 1
+                            likes: data.newLikeCount
                         },
                         likes: [{ userId: getUserId() }]
                     } as Pin;
@@ -281,7 +394,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                         ...prev,
                         _count: {
                             ...prev._count,
-                            likes: Math.max(0, (prev._count?.likes || 0) - 1)
+                            likes: data.newLikeCount
                         },
                         likes: []
                     } as Pin;
@@ -408,7 +521,8 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                         onClick={handleLike}>
                                         <Heart
                                             size={18}
-                                            className={`transition-colors ${(activePin.likes?.length || 0) > 0 ? `fill-red-500 text-red-500` : `text-gray-600`}`} />
+                                            className={`transition-colors ${(activePin.likes?.length || 0) > 0
+                                                ? `fill-red-500 text-red-500` : `text-gray-600`}`} />
                                         <span className="font-bold text-sm text-gray-900">
                                             {activePin._count?.likes || 0}
                                         </span>

@@ -6,7 +6,7 @@ export async function GET(req: Request) {
     const userId = searchParams.get('userId');
     const pageParam = searchParams.get('page');
     const page = pageParam ? parseInt(pageParam, 10) : 1;
-    const take = 1;
+    const take = 10;
     const skip = (page - 1) * take;
     try {
         const pins = await prisma.pin.findMany(

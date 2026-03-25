@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getUserId } from "@/app/utils/auth";
 import { NextResponse } from "next/server";
+import { pusherServer } from "@/lib/pusher";
 
 export async function POST(req: Request) {
     const { pinId, userId } = await req.json();
@@ -25,7 +26,16 @@ export async function POST(req: Request) {
                 pinId: pinId
             }
         });
-        return NextResponse.json({ action: 'like' });
+
+        const allLike = await prisma.like.count({ where: {pinId: pinId} });
+
+        pusherServer.trigger('pin-interaction' , 'pin-like&unlike', {
+            "pinId": pinId,
+            "newLikeCount": allLike,
+            "userId": userId
+        })
+
+        return NextResponse.json({ action: 'like', newLikeCount: allLike });
     }
     else
     {
@@ -37,7 +47,16 @@ export async function POST(req: Request) {
                 }
             }
         });
-        return NextResponse.json({ action: 'unliked' })
+
+        const allLike = await prisma.like.count({ where: {pinId: pinId} });
+
+        pusherServer.trigger('pin-interaction' , 'pin-like&unlike', {
+            "pinId": pinId,
+            "newLikeCount": allLike,
+            "userId": userId
+        })
+
+        return NextResponse.json({ action: 'unliked', newLikeCount: allLike })
     }
 }
 
