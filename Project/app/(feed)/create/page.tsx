@@ -71,11 +71,11 @@ export default function PinPage() {
         router.refresh();
       }
       else {
-        toast.error("Error: " + response.error);
+        toast.error("Error: creating a pin!");
       }
     }
     catch (err) {
-      toast.error("Error: " + err);
+      toast.error("Error: creating a pin!");
     }
     finally {
       setLoading(false);

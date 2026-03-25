@@ -1,8 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
+import { pusherServer } from "@/lib/pusher";
 
 export async function POST(req: Request) {
-    const { userId, commentId } = await req.json();
+    const { userId, commentId, pinId } = await req.json();
 
     if (!userId) {
         return NextResponse.json(
@@ -25,23 +26,57 @@ export async function POST(req: Request) {
                     commentId: commentId
                 }
             });
+            const updateComment = await prisma.comment.findUnique({
+                where: {id: commentId},
+                select: {
+                    likeComments: { 
+                        where: { userId: userId },
+                        select: { userId: true }
+                    },
+                    _count: { 
+                        select: { likeComments: true }
+                    }
+                }
+            })
+            const currUser = updateComment?.likeComments.some(like => like.userId === userId);
+            pusherServer.trigger(`pin-interaction`, 'pin-like&unlikeComment', {
+                "pinId": pinId,
+                "userId": userId,
+                "commentId": commentId,
+                "comment": updateComment,
+                "currUser": currUser
+            })
             return NextResponse.json({ action: 'like' });
         }
         else {
             await prisma.likeComment.delete({
                 where: { userId_commentId: {userId, commentId} }
             });
+
+             const updateComment = await prisma.comment.findUnique({
+                where: {id: commentId},
+                select: {
+                    likeComments: { 
+                        where: { userId: userId },
+                        select: { userId: true }
+                    },
+                    _count: { 
+                        select: { likeComments: true }
+                    }
+                }
+            })
+            const currUser = updateComment?.likeComments.some(like => like.userId === userId);
+            pusherServer.trigger(`pin-interaction`, 'pin-like&unlikeComment', {
+                "pinId": pinId,
+                "userId": userId,
+                "commentId": commentId,
+                "comment": updateComment,
+                "currUser": currUser
+            })
             return NextResponse.json({ action: 'unliked' });
         }
     }
-    catch (err: any) {
-        console.error("error in like/unlike comment operation:", err?.message || err);
-        return NextResponse.json(
-            { error: err?.message || "Internal server error" },
-            { status: 500 }
-        );
+    catch (err) {
+        console.error("error in like/unlike comment operation: ", err)
     }
-    // catch (err) {
-    //     console.error("error in like/unlike comment operation: ", err)
-    // }
 }
