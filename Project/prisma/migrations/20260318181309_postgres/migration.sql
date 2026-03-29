@@ -145,7 +145,7 @@ CREATE TABLE "users" (
     "website" TEXT,
     "bio" TEXT,
     "twoFASecret" TEXT,
-    "twoFAEnabled" BOOLEAN NOT NULL DEFAULT true,
+    "twoFAEnabled" BOOLEAN NOT NULL DEFAULT false,
     "isOnline" BOOLEAN NOT NULL DEFAULT false,
     "coverImage" TEXT,
     "lastSeenAt" TIMESTAMP(3),

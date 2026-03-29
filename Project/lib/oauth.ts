@@ -162,6 +162,11 @@ export const authOptions: AuthOptions = {
               maxAge: 30 * 24 * 60 * 60,
               path: "/",
             });
+            cookieStore.set("User", jwtToken, {
+              httpOnly: true,
+              maxAge: 30 * 24 * 60 * 60,
+              path: "/",
+            });
           }
 
           return true;

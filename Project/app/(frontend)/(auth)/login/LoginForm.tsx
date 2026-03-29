@@ -29,6 +29,11 @@ export default function LoginForm() {
     try {
       const response = await axios.post("/api/auth/login", { email, password });
 
+      if (response.data.requires2FA) {
+        router.push(`/login/2fa?userId=${response.data.userId}`);
+        return;
+      }
+
       if (response.data.success) {
         setClientError(response.data.message);
         setEmail("");
@@ -38,9 +43,8 @@ export default function LoginForm() {
         router.refresh();
         setlouding(true);
         localStorage.setItem("user", JSON.stringify(response.data.data));
-        // dont touch this 
+        // dont touch this
         document.cookie = `userId=${response.data.data.id}; path=/; max-age=${60 * 60 * 24 * 7}; SameSite=Strict`;
-
       } else {
         setClientError(response.data.message);
         setSuccess(false);

@@ -31,6 +31,7 @@ export async function POST(request: NextRequest) {
         password: true,
         image: true,
         isAdmin: true,
+        twoFAEnabled: true,
         emailVerified: true,
         createdAt: true,
         updatedAt: true,
@@ -78,6 +79,13 @@ export async function POST(request: NextRequest) {
     //     { status: 403 },
     //   );
     // }
+
+    if (user.twoFAEnabled) {
+      return Response.json(
+        { requires2FA: true, userId: user.id },
+        { status: 200 },
+      );
+    }
 
     const { password, ...safeUser } = user;
 

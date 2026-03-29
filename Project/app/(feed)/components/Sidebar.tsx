@@ -295,8 +295,8 @@ export const Sidebar = () => {
 
 						{params &&
 						(
-							<section className="absolute left-[100%] -top-16 ml-2 z-30 rounded-xl shadow-lg/30">
-								<div className="flex flex-col h-[180px] w-[250px] rounded-xl shadow-md opacity-[90%] bg-white">
+							<section className="absolute left-[100%] -top-16 ml-2 z-30 rounded-xl shadow-md">
+								<div className="flex flex-col h-[230px] w-[250px] rounded-xl shadow-md opacity-[90%] bg-white">
 
 								<div className="flex flex-col gap-1 mt-2 m-2 rounded-md">
 								<Link
@@ -310,6 +310,13 @@ export const Sidebar = () => {
 									className=" pt-2 pl-4 h-[50px] hover:bg-[#ffe5e5] transition font-semibold text-black rounded-md"
 								>
 									Account Management
+								</Link>
+
+								<Link
+									href="/settings/2fa"
+									className=" pt-2 pl-4 h-[50px] hover:bg-[#ffe5e5] transition font-semibold text-black rounded-md"
+								>
+									Two-Factor Authentication
 								</Link>
 
 								<Link

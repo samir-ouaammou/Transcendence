@@ -8,7 +8,7 @@ import bcrypt from "bcryptjs";
 export async function getUserIdFromCookies(): Promise<string | null> {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("jwtToken")?.value;
+    const token = cookieStore.get("User")?.value;
     if (!token) return null;
 
     const secret = process.env.JWT_SECRET;
@@ -26,24 +26,11 @@ export async function getUserById(id: string): Promise<object | null> {
   try {
     if (!id) return null;
 
-    const user = await prisma.user.findUnique({
-      where: { id },
-      select: {
-        id: true,
-        username: true,
-        email: true,
-        about: true,
-        website: true,
-        image: true,
-        isAdmin: true,
-        emailVerified: true,
-        createdAt: true,
-        updatedAt: true,
-      },
-    });
+    const user = await prisma.user.findUnique({ where: { id } });
     if (!user) return null;
 
-    return user;
+    const { password, ...safeUser } = user;
+    return safeUser;
   } catch (error) {
     console.error("Error fetching user by id: ", error);
     return null;
