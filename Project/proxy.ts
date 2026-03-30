@@ -7,6 +7,7 @@ const publicRoutes = [
   "/forgot-password",
   "/reset-password",
   "/verify",
+  "/login/2fa",
 ];
 
 export function proxy(request: NextRequest) {

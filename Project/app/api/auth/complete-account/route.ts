@@ -63,6 +63,11 @@ export async function POST(req: NextRequest) {
     maxAge: 30 * 24 * 60 * 60,
     path: "/",
   });
+  cookieStore.set("User", jwtToken, {
+    httpOnly: true,
+    maxAge: 30 * 24 * 60 * 60,
+    path: "/",
+  });
   cookieStore.delete("tmpToken");
 
   return NextResponse.json(

@@ -13,7 +13,6 @@ model Board {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-
 }
 
 model LikeComment {
@@ -63,7 +62,7 @@ model Pin {
   createdAt   DateTime @default(now())
   tags        String[]
 
-  user    User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   likes    Like[]
   comments Comment[]
@@ -166,6 +165,8 @@ model User {
   about                    String?
   website                  String?
   bio                      String?
+  twoFASecret              String?
+  twoFAEnabled             Boolean                   @default(false)
   isOnline                 Boolean                   @default(false)
   coverImage               String?
   accounts                 Account[]

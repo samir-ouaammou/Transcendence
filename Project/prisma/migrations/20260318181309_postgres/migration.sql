@@ -53,7 +53,6 @@ CREATE TABLE "Pin" (
     "imageUrl" TEXT NOT NULL,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "tags" TEXT[],
-    "boardId" TEXT NOT NULL,
 
     CONSTRAINT "Pin_pkey" PRIMARY KEY ("id")
 );
@@ -145,6 +144,8 @@ CREATE TABLE "users" (
     "about" TEXT,
     "website" TEXT,
     "bio" TEXT,
+    "twoFASecret" TEXT,
+    "twoFAEnabled" BOOLEAN NOT NULL DEFAULT false,
     "isOnline" BOOLEAN NOT NULL DEFAULT false,
     "coverImage" TEXT,
     "lastSeenAt" TIMESTAMP(3),
@@ -240,9 +241,6 @@ ALTER TABLE "Like" ADD CONSTRAINT "Like_userId_fkey" FOREIGN KEY ("userId") REFE
 
 -- AddForeignKey
 ALTER TABLE "Like" ADD CONSTRAINT "Like_pinId_fkey" FOREIGN KEY ("pinId") REFERENCES "Pin"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
--- AddForeignKey
-ALTER TABLE "Pin" ADD CONSTRAINT "Pin_boardId_fkey" FOREIGN KEY ("boardId") REFERENCES "Board"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 -- AddForeignKey
 ALTER TABLE "Pin" ADD CONSTRAINT "Pin_userId_fkey" FOREIGN KEY ("userId") REFERENCES "users"("id") ON DELETE CASCADE ON UPDATE CASCADE;
