@@ -196,7 +196,6 @@ export async function getUserProfile(id: string) {
 
   if (!user) return null;
 
-  // ✅ compute pins count (like your API)
   const pinsCount = await prisma.pin.count({
     where: {
       board: {
@@ -205,7 +204,6 @@ export async function getUserProfile(id: string) {
     },
   });
 
-  // ✅ return SAME shape as API
   return {
     id: user.id,
     name: user.name,
