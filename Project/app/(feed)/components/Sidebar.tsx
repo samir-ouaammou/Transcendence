@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', icon: Home, path: '/' },
-  { id: 'boards', label: 'Boards', icon: LayoutDashboard, path: '/boards' },
+  { id: 'boards', label: 'Boards', icon: LayoutDashboard, path: '/my_boards' },
   { id: 'create', label: 'Create', icon: ImagePlus, path: '/create' },
 ];
 

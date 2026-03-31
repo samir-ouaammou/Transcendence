@@ -8,6 +8,7 @@ import FriendFollow from "./relation"
 import BoardsGrid from "@/app/(feed)/my_boards/components/boardGrid";
 
 export function GetImage({ coverImage }: { coverImage: string }) {
+    if (!coverImage) return null;
     return (
         
         <div className="relative  mx-auto rounded-xl  w-full aspect-[5/1] border border-gray-200">
@@ -79,7 +80,7 @@ export function EditProfile() {
     return (
         <div className="mt-14">
             <Link 
-                href="/edit"////////////////////// link to edit
+                href="/settings/account/edit"////////////////////// link to edit
                 className="px-4 py-2 border border-gray-300 rounded-xl text-sm hover:bg-gray-100 transition ">
                 Edit Profile
             </Link>
@@ -128,7 +129,7 @@ export default function ProfileHeader({
     }, []);
 
     return (
-    <div className="rounded-xl h-full pt-6 px-10 border border-gray-200 p-2">
+    <div className="rounded-xl pt-6 px-10 border border-gray-200 p-2">
         <GetImage coverImage={coverImage} />
         <div className="flex flex-col items-center -mt-12">
             <GetAvatar avatar={avatar} />

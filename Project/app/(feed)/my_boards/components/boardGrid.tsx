@@ -11,6 +11,8 @@ interface Board {
   _count: { pins: number };
 }
 
+
+
 export default function BoardsGrid({ userId }: { userId: string }) {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loading, setLoading] = useState(true);

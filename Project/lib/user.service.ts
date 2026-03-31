@@ -173,3 +173,47 @@ export async function updateUserPassword(
     };
   }
 }
+
+
+
+export async function getUserProfile(id: string) {
+  const user = await prisma.user.findUnique({
+    where: { id },
+    select: {
+      id: true,
+      name: true,
+      bio: true,
+      image: true,
+      coverImage: true,
+      _count: {
+        select: {
+          followers: true,
+          following: true,
+        },
+      },
+    },
+  });
+
+  if (!user) return null;
+
+  // ✅ compute pins count (like your API)
+  const pinsCount = await prisma.pin.count({
+    where: {
+      board: {
+        userId: id,
+      },
+    },
+  });
+
+  // ✅ return SAME shape as API
+  return {
+    id: user.id,
+    name: user.name,
+    bio: user.bio,
+    image: user.image,
+    coverImage: user.coverImage,
+    pinsCount,
+    followersCount: user._count.followers,
+    followingCount: user._count.following,
+  };
+}
