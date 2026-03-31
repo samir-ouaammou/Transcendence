@@ -23,7 +23,7 @@ export default function RootLayout({
     <html lang="en" className={cn("font-sans", geist.variable)}>
       <body>
         <AuthProvider>
-          {children}
+            {children}
         </AuthProvider>
       </body>
     </html>
