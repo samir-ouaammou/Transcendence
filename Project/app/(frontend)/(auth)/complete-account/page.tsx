@@ -54,11 +54,22 @@ export default function SetPasswordPage() {
     }
   };
 
+  const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
+    // Only navigate if clicking on the background itself, not the form
+    if (e.target === e.currentTarget) {
+      router.push("/");
+    }
+  };
+
   return (
-    <div className="flex justify-center items-center min-h-screen bg-white">
+    <div
+      className="flex justify-center items-center min-h-screen bg-white cursor-pointer"
+      onClick={handleBackgroundClick}
+    >
       <form
         onSubmit={handleSubmit}
-        className="shadow-2xl rounded-lg p-10 w-[400] flex flex-col gap-4"
+        className="shadow-2xl rounded-lg p-10 w-[400] flex flex-col gap-4 cursor-default"
+        onClick={(e) => e.stopPropagation()}
       >
         <h1 className="text-2xl font-bold text-center">Set Your Password</h1>
 

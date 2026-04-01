@@ -20,9 +20,19 @@ export default function ResetPasswordPage() {
 
   const [loading, setLoading] = useState(false);
 
+  const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
+    // Only navigate if clicking on the background itself, not the form
+    if (e.target === e.currentTarget) {
+      router.push("/");
+    }
+  };
+
   if (!token) {
     return (
-      <div className="flex justify-center items-center min-h-screen">
+      <div
+        className="flex justify-center items-center min-h-screen cursor-pointer"
+        onClick={handleBackgroundClick}
+      >
         <h2 className="text-[#de3b40] text-xl font-bold">
           Invalid or missing token.
         </h2>
@@ -70,8 +80,14 @@ export default function ResetPasswordPage() {
   };
 
   return (
-    <section className="flex justify-center items-center min-h-screen bg-white">
-      <div className="shadow-2xl rounded-lg p-10 w-[400px]">
+    <section
+      className="flex justify-center items-center min-h-screen bg-white cursor-pointer"
+      onClick={handleBackgroundClick}
+    >
+      <div
+        className="shadow-2xl rounded-lg p-10 w-[400px] cursor-default"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h1 className="text-2xl font-bold text-center mb-6">Reset Password</h1>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4">
