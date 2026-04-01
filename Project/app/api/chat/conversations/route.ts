@@ -1,27 +1,22 @@
-import { prisma } from "@/lib/prisma";import { getCurrentUser } from "@/lib/auth";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/user.service";
 import { NextResponse } from "next/server";
 
-export async function GET(req : Request) 
-{
-    const currentUser = await getCurrentUser();
+export async function GET(req: Request) {
+  const currentUser = await getCurrentUser();
 
-    const conversations = await prisma.conversation.findMany(
-    {
-        where:
-        {
-            participants :
-            {
-                some : {userId: currentUser.id}
-            }
-        },
-        include :
-        {
-            participants :
-            {
-                include :{ user : {select : {id : true, username:true}}}
-            }
-        }
-    });
+  const conversations = await prisma.conversation.findMany({
+    where: {
+      participants: {
+        some: { userId: currentUser.id },
+      },
+    },
+    include: {
+      participants: {
+        include: { user: { select: { id: true, username: true } } },
+      },
+    },
+  });
 
-    return NextResponse.json(conversations);
+  return NextResponse.json(conversations);
 }

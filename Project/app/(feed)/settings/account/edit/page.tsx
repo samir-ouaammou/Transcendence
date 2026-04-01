@@ -1,5 +1,5 @@
 import EditProfileForm from "./EditProfileForm";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/user.service";
 
 export default async function EditProfilePage() {
   const user = await getCurrentUser();

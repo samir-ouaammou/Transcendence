@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/user.service";
 import DeleteBoardButton from "./component/DeleteBoardButton";
 
 export default async function BoardPage({
@@ -82,7 +82,9 @@ export default async function BoardPage({
       </div>
 
       {board.pins.length === 0 && (
-        <p className="text-center text-gray-500 mt-12">This board has no pins yet.</p>
+        <p className="text-center text-gray-500 mt-12">
+          This board has no pins yet.
+        </p>
       )}
     </div>
   );

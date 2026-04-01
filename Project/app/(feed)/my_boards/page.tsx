@@ -1,5 +1,5 @@
 import BoardsGrid from "./components/boardGrid";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/user.service";
 import CreateBoardButton from "./components/CreateBoardButton";
 
 export default async function MyBoardsPage() {

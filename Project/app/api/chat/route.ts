@@ -1,10 +1,8 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/user.service";
 import { prisma } from "@/lib/prisma";
 
-
-export async function GET()
-{
+export async function GET() {
   const currentUser = await getCurrentUser();
 
   const conversations = await prisma.conversation.findMany({
@@ -28,7 +26,7 @@ export async function GET()
             },
           },
         },
-    },
+      },
     },
     orderBy: {
       lastMessageAt: "desc",
@@ -36,9 +34,7 @@ export async function GET()
   });
 
   const chats = conversations.map((conv) => {
-    const other = conv.participants.find(
-      (p) => p.userId !== currentUser.id
-    );
+    const other = conv.participants.find((p) => p.userId !== currentUser.id);
 
     if (!other) return null;
 
@@ -53,4 +49,3 @@ export async function GET()
 
   return NextResponse.json(chats);
 }
-

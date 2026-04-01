@@ -1,12 +1,13 @@
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/user.service";
 
 export async function POST(req: Request) {
   const user = await getCurrentUser();
   if (!user) return new Response("Unauthorized", { status: 401 });
 
   const { userId } = await req.json();
-  if (user.id === userId) return new Response("Cannot friend yourself", { status: 400 });
+  if (user.id === userId)
+    return new Response("Cannot friend yourself", { status: 400 });
 
   const existing = await prisma.friendship.findFirst({
     where: {
@@ -18,11 +19,14 @@ export async function POST(req: Request) {
   });
 
   if (existing) {
-    return new Response(JSON.stringify({
-      friendStatus: "pending",
-      requestType: existing.requestedById === user.id ? "sent" : "received",
-      friendshipId: existing.id
-    }), { status: 200 });
+    return new Response(
+      JSON.stringify({
+        friendStatus: "pending",
+        requestType: existing.requestedById === user.id ? "sent" : "received",
+        friendshipId: existing.id,
+      }),
+      { status: 200 },
+    );
   }
 
   const friendship = await prisma.friendship.create({
@@ -30,17 +34,19 @@ export async function POST(req: Request) {
       userAId: user.id,
       userBId: userId,
       status: "PENDING",
-      requestedById: user.id
-    }
+      requestedById: user.id,
+    },
   });
 
-  return new Response(JSON.stringify({
-    friendStatus: "pending",
-    requestType: "sent",
-    friendshipId: friendship.id
-  }), { status: 200 });
+  return new Response(
+    JSON.stringify({
+      friendStatus: "pending",
+      requestType: "sent",
+      friendshipId: friendship.id,
+    }),
+    { status: 200 },
+  );
 }
-
 
 export async function DELETE(req: Request) {
   const user = await getCurrentUser();
@@ -69,6 +75,6 @@ export async function DELETE(req: Request) {
       requestType: null,
       friendshipId: null,
     }),
-    { status: 200 }
+    { status: 200 },
   );
 }

@@ -1,10 +1,10 @@
-import { NextResponse } from "next/server"
-import { prisma } from "@/lib/prisma"
-import { getCurrentUser } from "@/lib/auth";
+import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/user.service";
 
 export async function GET(
   request: Request,
-  context: { params: Promise<{ id: string }> }
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
     const params = await context.params;
@@ -30,13 +30,10 @@ export async function GET(
           },
         },
       },
-    })
+    });
 
     if (!user) {
-      return NextResponse.json(
-        { error: "User not found" },
-        { status: 404 }
-      )
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     const pinsCount = await prisma.pin.count({
@@ -46,7 +43,7 @@ export async function GET(
         },
       },
     });
-    
+
     let isFollowing = false;
     if (currentUserId && !isOwnProfile) {
       const followRecord = await prisma.follow.findUnique({
@@ -74,12 +71,11 @@ export async function GET(
 
       isFollowing,
       isOwnProfile,
-    })
-
+    });
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch user" },
-      { status: 500 }
-    )
+      { status: 500 },
+    );
   }
 }

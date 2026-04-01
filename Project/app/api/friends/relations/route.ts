@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/user.service";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
@@ -13,7 +13,10 @@ export async function GET(request: Request) {
   const targetId = searchParams.get("targetId");
 
   if (!targetId) {
-    return NextResponse.json({ error: "targetId is required" }, { status: 400 });
+    return NextResponse.json(
+      { error: "targetId is required" },
+      { status: 400 },
+    );
   }
 
   if (currentUser.id === targetId) {
@@ -36,14 +39,14 @@ export async function GET(request: Request) {
     });
 
     const friendship = await prisma.friendship.findFirst({
-    where: {
-      OR: [
-        { userAId: currentUser.id, userBId: targetId },
-        { userAId: targetId, userBId: currentUser.id },
-      ],
-    },
-    select: { id: true, status: true, requestedById: true },
-  });
+      where: {
+        OR: [
+          { userAId: currentUser.id, userBId: targetId },
+          { userAId: targetId, userBId: currentUser.id },
+        ],
+      },
+      select: { id: true, status: true, requestedById: true },
+    });
 
     let friendStatus: "none" | "pending" | "accepted" = "none";
     let requestType: "sent" | "received" | null = null;
@@ -53,7 +56,8 @@ export async function GET(request: Request) {
       friendshipId = friendship.id;
       if (friendship.status === "PENDING") {
         friendStatus = "pending";
-        requestType = friendship.requestedById === currentUser.id ? "sent" : "received";
+        requestType =
+          friendship.requestedById === currentUser.id ? "sent" : "received";
       } else if (friendship.status === "ACCEPTED") {
         friendStatus = "accepted";
         requestType = null;
@@ -68,6 +72,9 @@ export async function GET(request: Request) {
     });
   } catch (error) {
     console.error("Relationship fetch error:", error);
-    return NextResponse.json({ error: "Internal server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Internal server error" },
+      { status: 500 },
+    );
   }
 }

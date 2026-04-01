@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/user.service";
 
 export async function GET() {
   const user = await getCurrentUser();
@@ -11,10 +11,7 @@ export async function GET() {
   const friendships = await prisma.friendship.findMany({
     where: {
       status: "ACCEPTED",
-      OR: [
-        { userAId: user.id },
-        { userBId: user.id },
-      ],
+      OR: [{ userAId: user.id }, { userBId: user.id }],
     },
     include: {
       userA: true,
@@ -23,10 +20,8 @@ export async function GET() {
   });
 
   const friends = friendships.map((f) =>
-    f.userAId === user.id ? f.userB : f.userA
+    f.userAId === user.id ? f.userB : f.userA,
   );
 
   return Response.json(friends);
 }
-
-

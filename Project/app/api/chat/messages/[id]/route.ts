@@ -1,4 +1,4 @@
-import { getCurrentUser } from "@/lib/auth";
+import { getCurrentUser } from "@/lib/user.service";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 
@@ -10,7 +10,7 @@ export async function checkParticipant(userId: string, conversationId: string) {
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
   const { id: conversationId } = await params;
   const currentUser = await getCurrentUser();
@@ -18,8 +18,11 @@ export async function GET(
   const participant = await checkParticipant(currentUser.id, conversationId);
   if (!participant) {
     return NextResponse.json(
-      { error: "Forbidden", message: "Not allowed to enter this conversation." },
-      { status: 403 }
+      {
+        error: "Forbidden",
+        message: "Not allowed to enter this conversation.",
+      },
+      { status: 403 },
     );
   }
 
@@ -35,7 +38,9 @@ export async function GET(
     where: { id: conversationId },
     include: {
       participants: {
-        include: { user: { select: { id: true, username: true, image: true } } },
+        include: {
+          user: { select: { id: true, username: true, image: true } },
+        },
       },
     },
   });
@@ -43,13 +48,13 @@ export async function GET(
   if (!conversation) {
     return NextResponse.json(
       { error: "NotFound", message: "Conversation not found" },
-      { status: 404 }
+      { status: 404 },
     );
   }
 
   // get friend info (the other participant)
   const friend = conversation.participants.find(
-    (p) => p.user.id !== currentUser.id
+    (p) => p.user.id !== currentUser.id,
   );
 
   return NextResponse.json({
@@ -61,7 +66,7 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } }
+  { params }: { params: { id: string } },
 ) {
   const { id: conversationId } = await params;
   const currentUser = await getCurrentUser();
@@ -71,8 +76,11 @@ export async function POST(
   const participant = await checkParticipant(currentUser.id, conversationId);
   if (!participant) {
     return NextResponse.json(
-      { error: "Forbidden", message: "Not allowed to enter this conversation." },
-      { status: 403 }
+      {
+        error: "Forbidden",
+        message: "Not allowed to enter this conversation.",
+      },
+      { status: 403 },
     );
   }
 
