@@ -34,7 +34,8 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
   const formSubmitHandler = async (event: React.FormEvent) => {
     event.preventDefault();
 
-    const normalizedUsername = (username ?? "").trim();
+    let normalizedUsername = (username ?? "").trim();
+    normalizedUsername = normalizedUsername.charAt(0).toUpperCase() + normalizedUsername.slice(1).toLowerCase();
     const normalizedAbout = (about ?? "").trim();
     const normalizedWebsite = (website ?? "").trim();
 
