@@ -1,4 +1,44 @@
+"use client";
+
 import Image from "next/image";
+
+const teamMembers = [
+  {
+    name: "Samir",
+    image:
+      "https://cdn.intra.42.fr/users/194b7f293313a0aa2e30572516c0fc37/souaammo.jpg",
+    github: "https://github.com/samir-ouaammou",
+    linkedin: "https://www.linkedin.com/in/samir-ouaammou-53a1b5333/",
+  },
+  {
+    name: "Abderrahim",
+    image:
+      "https://cdn.intra.42.fr/users/d7d8e0c1a744e2b58075a19758e3b8f4/abahaded.jpg",
+    github: "https://github.com/Ahdad0",
+    linkedin: "https://www.linkedin.com/in/abderrahim-ahaded-25a9b9237/",
+  },
+  {
+    name: "Youssef",
+    image:
+      "https://cdn.intra.42.fr/users/8188cbfac0a6b65c303a47a5ce845104/ytabia.jpg",
+    github: "https://github.com/us3ph",
+    linkedin: "https://www.linkedin.com/in/youssef-tabia/",
+  },
+  {
+    name: "Amal",
+    image:
+      "https://cdn.intra.42.fr/users/aec8ce9480ba51e127875f3dc33b423e/acholo.jpeg",
+    github: "https://github.com/hope-pyy",
+    linkedin: "https://linkedin.com/",
+  },
+  {
+    name: "Samia",
+    image:
+      "https://cdn.intra.42.fr/users/0f8c563d6a5af7139aa60c604ccdb23b/shebaz.jpeg",
+    github: "https://github.com/Samia-Hb",
+    linkedin: "https://www.linkedin.com/in/samia-h-619761315/",
+  },
+];
 
 export default function PrivacyPolicyPage() {
   return (
@@ -8,6 +48,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy for PinSpace
         </h1>
 
+        {/* --- Introduction --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Introduction</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -24,6 +65,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- Information We Collect --- */}
         <div className="space-y-2">
           <h2 className="text-xl font-semibold">Information We Collect</h2>
 
@@ -59,6 +101,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- How We Use Your Information --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">How We Use Your Information</h2>
           <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">
@@ -77,6 +120,7 @@ export default function PrivacyPolicyPage() {
           </ul>
         </div>
 
+        {/* --- Cookies --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">
             Cookies and Tracking Technologies
@@ -94,6 +138,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- Authentication & Security --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Authentication and Security</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -108,6 +153,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- How We Share Your Information --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">
             How We Share Your Information
@@ -124,6 +170,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- Data Retention --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Data Retention</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -133,6 +180,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- User Rights --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">User Rights</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -143,6 +191,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- Account Deletion --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Account Deletion</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -153,6 +202,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- Children's Privacy --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Children's Privacy</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -163,6 +213,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- Changes --- */}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">
             Changes to This Privacy Policy
@@ -175,6 +226,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
+        {/* --- Contact / Team --- */}
         <div className="space-y-5">
           <h2 className="text-xl font-semibold">Contact Us</h2>
 
@@ -185,122 +237,40 @@ export default function PrivacyPolicyPage() {
 
           <h3 className="text-lg font-semibold">Meet the PinSpace Team</h3>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-6">
-            <div className="flex flex-col items-center bg-gray-50 p-4 rounded-md shadow-sm">
-              <Image
-                src="https://cdn.intra.42.fr/users/194b7f293313a0aa2e30572516c0fc37/souaammo.jpg"
-                alt="Samir"
-                width={80}
-                height={80}
-                className="w-20 h-20 rounded-full object-cover mb-3"
-              />
-              <p className="font-semibold">Samir</p>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 mt-6">
+            {teamMembers.map((member, index) => (
+              <div
+                key={index}
+                className="flex flex-col items-center bg-gray-50 p-4 rounded-md shadow-sm"
+              >
+                <Image
+                  src={member.image}
+                  alt={member.name}
+                  width={80}
+                  height={80}
+                  className="w-20 h-20 rounded-full object-cover mb-3"
+                />
+                <p className="font-semibold">{member.name}</p>
 
-              <div className="flex gap-3 mt-2 text-sm">
-                <a
-                  href="https://github.com/samir-ouaammou"
-                  target="_blank"
-                  className="text-blue-600 hover:underline"
-                >
-                  GitHub
-                </a>
+                <div className="flex gap-3 mt-2 text-sm">
+                  <a
+                    href={member.github}
+                    target="_blank"
+                    className="text-blue-600 hover:underline"
+                  >
+                    GitHub
+                  </a>
 
-                <a
-                  href="https://www.linkedin.com/in/samir-ouaammou-53a1b5333/"
-                  target="_blank"
-                  className="text-blue-600 hover:underline"
-                >
-                  LinkedIn
-                </a>
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    className="text-blue-600 hover:underline"
+                  >
+                    LinkedIn
+                  </a>
+                </div>
               </div>
-            </div>
-
-            <div className="flex flex-col items-center bg-gray-50 p-4 rounded-md shadow-sm">
-              <Image
-                src="https://cdn.intra.42.fr/users/d7d8e0c1a744e2b58075a19758e3b8f4/abahaded.jpg"
-                alt="User 2"
-                width={80}
-                height={80}
-                className="w-20 h-20 rounded-full object-cover mb-3"
-              />
-              <p className="font-semibold">Abderrahim</p>
-
-              <div className="flex gap-3 mt-2 text-sm">
-                <a
-                  href="https://github.com/Ahdad0"
-                  target="_blank"
-                  className="text-blue-600 hover:underline"
-                >
-                  GitHub
-                </a>
-
-                <a
-                  href="https://www.linkedin.com/in/abderrahim-ahaded-25a9b9237/"
-                  target="_blank"
-                  className="text-blue-600 hover:underline"
-                >
-                  LinkedIn
-                </a>
-              </div>
-            </div>
-
-            <div className="flex flex-col items-center bg-gray-50 p-4 rounded-md shadow-sm">
-              <Image
-                src="https://cdn.intra.42.fr/users/aec8ce9480ba51e127875f3dc33b423e/acholo.jpeg"
-                alt="User 3"
-                width={80}
-                height={80}
-                className="w-20 h-20 rounded-full object-cover mb-3"
-              />
-              <p className="font-semibold">Amal</p>
-
-              <div className="flex gap-3 mt-2 text-sm">
-                <a
-                  href="https://github.com/hope-pyy"
-                  target="_blank"
-                  className="text-blue-600 hover:underline"
-                >
-                  GitHub
-                </a>
-
-                <a
-                  href="https://linkedin.com/"
-                  target="_blank"
-                  className="text-blue-600 hover:underline"
-                >
-                  LinkedIn
-                </a>
-              </div>
-            </div>
-
-            <div className="flex flex-col items-center bg-gray-50 p-4 rounded-md shadow-sm">
-              <Image
-                src="https://cdn.intra.42.fr/users/0f8c563d6a5af7139aa60c604ccdb23b/shebaz.jpeg"
-                alt="User 4"
-                width={80}
-                height={80}
-                className="w-20 h-20 rounded-full object-cover mb-3"
-              />
-              <p className="font-semibold">Samia</p>
-
-              <div className="flex gap-3 mt-2 text-sm">
-                <a
-                  href="https://github.com/Samia-Hb"
-                  target="_blank"
-                  className="text-blue-600 hover:underline"
-                >
-                  GitHub
-                </a>
-
-                <a
-                  href="https://www.linkedin.com/in/samia-h-619761315/"
-                  target="_blank"
-                  className="text-blue-600 hover:underline"
-                >
-                  LinkedIn
-                </a>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </div>
