@@ -1,10 +1,28 @@
+"use client";
+
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import ForgotPasswordForm from "./ForgotPasswordForm";
 
 export default function ForgotPasswordPage() {
+  const router = useRouter();
+
+  const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
+    // Only navigate if clicking on the background section itself, not the form
+    if (e.target === e.currentTarget) {
+      router.push("/");
+    }
+  };
+
   return (
-    <section className="flex justify-center items-center min-h-screen bg-white">
-      <div className="shadow-2xl rounded-lg p-10 w-[400] flex flex-col gap-4">
+    <section
+      className="flex justify-center items-center min-h-screen bg-white cursor-pointer"
+      onClick={handleBackgroundClick}
+    >
+      <div
+        className="shadow-2xl rounded-lg p-10 w-[400] flex flex-col gap-4 cursor-default"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h1 className="font-bold text-3xl text-slate-800 text-center header">
           Forgot password
         </h1>
