@@ -25,12 +25,23 @@ export default function Login2FA() {
     }
   };
 
+  const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
+    // Only navigate if clicking on the background itself, not the form
+    if (e.target === e.currentTarget) {
+      router.push("/");
+    }
+  };
+
   return (
-    <form
-      onSubmit={handle2FA}
-      className="w-full h-screen p-5 flex justify-center items-center bg-gray-100"
+    <div
+      className="w-full h-screen p-5 flex justify-center items-center bg-gray-100 cursor-pointer"
+      onClick={handleBackgroundClick}
     >
-      <div className="flex flex-col gap-6 max-w-md w-full bg-white p-8 rounded shadow-lg">
+      <form
+        onSubmit={handle2FA}
+        className="flex flex-col gap-6 max-w-md w-full bg-white p-8 rounded shadow-lg cursor-default"
+        onClick={(e) => e.stopPropagation()}
+      >
         <h1 className="text-2xl font-bold text-center text-gray-800">
           Two-Factor Authentication
         </h1>
@@ -55,7 +66,7 @@ export default function Login2FA() {
         >
           Verify
         </button>
-      </div>
-    </form>
+      </form>
+    </div>
   );
 }

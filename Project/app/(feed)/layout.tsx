@@ -56,7 +56,7 @@ function Filter() {
 
 	const advancedSearch = (str: string, check: boolean) => {
 		const params = new URLSearchParams(searchParam);
-		
+
 		if (check)
 			params.set('sort', str.trim());
 		else {
@@ -140,27 +140,35 @@ function Filter() {
 	)
 }
 
+import { useSession } from "next-auth/react";
+
 export default function FrontendLayout({ children }: { children: React.ReactNode }) {
+	const { data: session } = useSession();
+
 	return (
 		<SocketProvider>
 			<div className="flex h-screen">
 
-				<div className='hidden sm:block'>
-					<Sidebar />
-				</div>
+				{session && (
+					<div className='hidden sm:block'>
+						<Sidebar />
+					</div>
+				)}
 
 				<div className="flex flex-col flex-1 ">
-					<div className="flex flex-row">
-						<SearchBar />
-						<Filter />
-						<Link
-							href={'/create'}
-							className="flex items-center mt-4 ml-[13.2px] mr-5 bg-[#e53e4f] w-[43px] h-[40px]  justify-center rounded-[10px] hover:cursor-pointer"
-						>
-							<HiOutlinePlusSm size={30} color="white" />
-						</Link>
-					</div>
-					<main className="flex-1 p-6 overflow-auto">
+					{session && (
+						<div className="flex flex-row">
+							<SearchBar />
+							<Filter />
+							<Link
+								href={'/create'}
+								className="flex items-center mt-4 ml-[13.2px] mr-5 bg-[#e53e4f] w-[43px] h-[40px]  justify-center rounded-[10px] hover:cursor-pointer"
+							>
+								<HiOutlinePlusSm size={30} color="white" />
+							</Link>
+						</div>
+					)}
+					<main className={`flex-1 overflow-auto ${session ? 'p-6' : ''}`}>
 						{children}
 					</main>
 				</div>
