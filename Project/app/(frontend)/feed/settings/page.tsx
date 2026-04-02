@@ -1,4 +1,4 @@
-// hadshi li kan hna ri hawalto l Project/app/feed/components/Sidebar.tsx
+// hadshi li kan hna ri hawalto l Project/app/(frontend)/feed/components/Sidebar.tsx
 
 // "use client";
 // import Link from "next/link";

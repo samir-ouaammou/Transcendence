@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import AuthProvider from "./providers/AuthProvider";
-import { Sidebar } from "@/app/feed/components/Sidebar";
+import { Sidebar } from "@/app/(frontend)/feed/components/Sidebar";
 import { ToastContainer } from "react-toastify";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";

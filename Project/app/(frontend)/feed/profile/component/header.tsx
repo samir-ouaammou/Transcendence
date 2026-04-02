@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { Pins, GetTabs } from "./boottom";
 import FriendFollow from "./relation";
-import BoardsGrid from "@/app/feed/my_boards/components/boardGrid";
+import BoardsGrid from "@/app/(frontend)/feed/my_boards/components/boardGrid";
 
 export function GetImage({ coverImage }: { coverImage: string }) {
   if (!coverImage) return null;
