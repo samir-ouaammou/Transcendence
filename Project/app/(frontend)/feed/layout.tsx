@@ -17,10 +17,6 @@ function SearchBar() {
 	const pathname = usePathname();
 
 	const handleSearch = (str: string) => {
-		if (pathname !== '/') {
-			router.push(`/?query=${str.trim()}`);
-			return;
-		}
 		const params = new URLSearchParams(searchParam);
 		if (str.trim())
 			params.set('query', str.trim());
