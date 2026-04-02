@@ -1,18 +1,53 @@
 "use client";
 
 import toast, { Toaster } from 'react-hot-toast';
-import { getUserId } from '@/app/utils/auth';
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { createPin } from "@/app/actions/pinActions";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+
+interface Board {
+  id: string;
+  title: string;
+}
 
 export default function PinPage() {
 
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const preselectedBoardId = searchParams.get('boardId');
 
   const [loading, setLoading] = useState(false);
+  const [boards, setBoards] = useState<Board[]>([]);
+  const [loadingBoards, setLoadingBoards] = useState(true);
+  const [selectedBoardId, setSelectedBoardId] = useState<string>(preselectedBoardId || "");
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+
+  // Fetch user's boards on mount
+  useEffect(() => {
+    async function fetchBoards() {
+      try {
+        const res = await fetch('/api/auth/me');
+        if (!res.ok) {
+          setLoadingBoards(false);
+          return;
+        }
+        const userData = await res.json();
+        if (userData.id) {
+          const boardsRes = await fetch(`/api/users/${userData.id}/boards`);
+          if (boardsRes.ok) {
+            const boardsData = await boardsRes.json();
+            setBoards(boardsData);
+          }
+        }
+      } catch (error) {
+        console.error("Error fetching boards:", error);
+      } finally {
+        setLoadingBoards(false);
+      }
+    }
+    fetchBoards();
+  }, []);
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -21,9 +56,9 @@ export default function PinPage() {
     }
   };
   const [formData, setFormData] = useState(
-    { title: "", link: "", tags: "", userId: "", description: "" });
+    { title: "", link: "", tags: "", description: "" });
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
@@ -35,13 +70,15 @@ export default function PinPage() {
     setLoading(true);
     e.preventDefault();
 
-    // const currentUserId = getUserId()
-    // console.log("RECEIVING USER ID:", currentUserId);
     const dataToSend = new FormData();
     dataToSend.append("title", formData.title);
     dataToSend.append("link", formData.link);
     dataToSend.append("description", formData.description);
-    dataToSend.append("userId", getUserId());
+    
+    // Add boardId only if a board is selected
+    if (selectedBoardId) {
+      dataToSend.append("boardId", selectedBoardId);
+    }
 
     const tagss = formData.tags
       .split(',')
@@ -61,17 +98,17 @@ export default function PinPage() {
       const response = await createPin(dataToSend);
 
       if (response.success) {
-        setFormData({ title: "", link: "", tags: "", userId: "", description: "" });
+        setFormData({ title: "", link: "", tags: "", description: "" });
         setImagePreview(null);
+        setSelectedBoardId("");
         if (fileInput) fileInput.value = "";
 
-        toast.success("Pin saved!");
+        toast.success(selectedBoardId ? "Pin saved to board!" : "Pin saved!");
 
-        // router.push("/feed"); // check later
         router.refresh();
       }
       else {
-        toast.error("Error: creating a pin!");
+        toast.error(response.error || "Error creating a pin!");
       }
     }
     catch (err) {
@@ -156,11 +193,35 @@ export default function PinPage() {
                 type="text" placeholder="Tell everyone what your Pin is about..."
                 className="border p-3 rounded-lg" />
             </div>
+            <div className="flex flex-col gap-1">
+              <label htmlFor="pin-board"
+                className='text-[10px] uppercase font-bold '>
+                Add to Board (Optional)</label>
+              <select 
+                id="pin-board"
+                value={selectedBoardId}
+                onChange={(e) => setSelectedBoardId(e.target.value)}
+                className="border p-3 rounded-lg bg-white text-gray-700"
+                disabled={loadingBoards}
+              >
+                <option value="">No board - just save the pin</option>
+                {boards.map((board) => (
+                  <option key={board.id} value={board.id}>
+                    {board.title}
+                  </option>
+                ))}
+              </select>
+              <p className="text-xs text-gray-500 mt-1">
+                {loadingBoards ? "Loading your boards..." : 
+                  boards.length === 0 ? "You don't have any boards yet" : 
+                  "Select a board to organize this pin"}
+              </p>
+            </div>
           </div>
           <div className="flex justify-end gap-4">
             <button type="button"
               onClick={() => setFormData(
-                { title: "", link: "", tags: "", userId: "", description: "" })}
+                { title: "", link: "", tags: "", description: "" })}
               className="px-6 py-2 bg-gray-100 font-bold rounded-full">
               Cancel
             </button>

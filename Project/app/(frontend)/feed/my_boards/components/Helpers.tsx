@@ -4,7 +4,7 @@ import Link from "next/link";
 export default function BoardCard({ board }: any) {
   return (
     <Link
-      href={`/board/${board.id}`}
+      href={`/feed/board/${board.id}`}
       className="group block break-inside-avoid"
     >
       <div className="bg-red rounded-2xl overflow-hidden shadow hover:shadow-xl transition">
