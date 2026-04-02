@@ -1,36 +1,34 @@
-import { prisma } from "@/lib/prisma"
-import { getCurrentUser } from "@/lib/auth"
+import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/user.service";
 
 export async function POST(req: Request) {
-
-  const user = await getCurrentUser()
+  const user = await getCurrentUser();
 
   if (!user) {
-    return new Response("Unauthorized", { status: 401 })
+    return new Response("Unauthorized", { status: 401 });
   }
 
-  const { userId } = await req.json()
+  const { userId } = await req.json();
   if (user.id === userId) {
-    return new Response("Can't follow yourself", { status: 400 })
+    return new Response("Can't follow yourself", { status: 400 });
   }
 
   const follow = await prisma.follow.upsert({
     where: {
       followerId_followingId: {
         followerId: user.id,
-        followingId: userId
-      }
+        followingId: userId,
+      },
     },
     update: {},
     create: {
       followerId: user.id,
-      followingId: userId
-    }
-  })
+      followingId: userId,
+    },
+  });
 
-  return Response.json(follow)
+  return Response.json(follow);
 }
-
 
 export async function DELETE(req: Request) {
   const user = await getCurrentUser();
