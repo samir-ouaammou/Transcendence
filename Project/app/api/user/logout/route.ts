@@ -5,6 +5,8 @@ export async function POST() {
   try {
     const cookieStore = await cookies();
     cookieStore.delete("jwtToken");
+    cookieStore.delete("userId");
+    cookieStore.delete("User",);
 
     return NextResponse.json({
       success: true,
