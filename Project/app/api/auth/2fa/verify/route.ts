@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import speakeasy from "speakeasy";
-import { setCookie } from "../../utils/generateToken";
+import { generateToken } from "../../utils/generateToken";
 import { JWTPayload } from "../../utils/types";
 import { getCurrentUser } from "@/lib/user.service";
 
@@ -89,12 +89,23 @@ export async function POST(request: NextRequest) {
       isAdmin: user.isAdmin,
       username: user.username as string,
     };
-    const cookie = setCookie(jwtPayload);
+    const jwtToken = generateToken(jwtPayload);
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       { success: true, message: "Login successful!", data: safeUser },
-      { status: 200, headers: { "Set-Cookie": cookie } },
+      { status: 200 },
     );
+
+    // Set both cookies
+    const cookieOptions = {
+      httpOnly: true,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30,
+    };
+    response.cookies.set("jwtToken", jwtToken, cookieOptions);
+    response.cookies.set("User", jwtToken, cookieOptions);
+
+    return response;
   } catch (error) {
     console.error("2FA verification error:", error);
     return NextResponse.json(

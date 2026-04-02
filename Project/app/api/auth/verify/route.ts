@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { setCookie } from "../utils/generateToken";
+import { generateToken } from "../utils/generateToken";
 
 export async function GET(request: NextRequest) {
   const token = request.nextUrl.searchParams.get("token");
@@ -39,14 +39,22 @@ export async function GET(request: NextRequest) {
     where: { token },
   });
 
-  const cookie = setCookie({
+  const jwtToken = generateToken({
     id: user.id,
     isAdmin: user.isAdmin,
     username: user.username as string,
   });
 
   const response = NextResponse.redirect(`${process.env.DOMAIN}`);
-  response.headers.set("Set-Cookie", cookie);
+  
+  // Set both cookies
+  const cookieOptions = {
+    httpOnly: true,
+    path: "/",
+    maxAge: 60 * 60 * 24 * 30,
+  };
+  response.cookies.set("jwtToken", jwtToken, cookieOptions);
+  response.cookies.set("User", jwtToken, cookieOptions);
 
   return response;
 }

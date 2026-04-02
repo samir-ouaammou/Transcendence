@@ -7,7 +7,7 @@ import { Search, SlidersHorizontal, Check } from "lucide-react";
 import { HiOutlinePlusSm } from "react-icons/hi";
 import Link from 'next/link';
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { escape } from "querystring";
 
 
@@ -140,23 +140,57 @@ function Filter() {
 	)
 }
 
-import { useSession } from "next-auth/react";
+// Custom hook to check if user is authenticated via JWT cookies OR NextAuth
+function useAuth() {
+	const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
+	const [isLoading, setIsLoading] = useState(true);
+
+	useEffect(() => {
+		async function checkAuth() {
+			try {
+				const res = await fetch('/api/auth/me');
+				if (res.ok) {
+					const user = await res.json();
+					setIsAuthenticated(!!user);
+				} else {
+					setIsAuthenticated(false);
+				}
+			} catch {
+				setIsAuthenticated(false);
+			} finally {
+				setIsLoading(false);
+			}
+		}
+		checkAuth();
+	}, []);
+
+	return { isAuthenticated, isLoading };
+}
 
 export default function FrontendLayout({ children }: { children: React.ReactNode }) {
-	const { data: session } = useSession();
+	const { isAuthenticated, isLoading } = useAuth();
+
+	// Show loading state while checking auth
+	if (isLoading) {
+		return (
+			<div className="flex h-screen items-center justify-center">
+				<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+			</div>
+		);
+	}
 
 	return (
 		<SocketProvider>
 			<div className="flex h-screen">
 
-				{session && (
+				{isAuthenticated && (
 					<div className='hidden sm:block'>
 						<Sidebar />
 					</div>
 				)}
 
 				<div className="flex flex-col flex-1 ">
-					{session && (
+					{isAuthenticated && (
 						<div className="flex flex-row">
 							<SearchBar />
 							<Filter />
@@ -168,7 +202,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
 							</Link>
 						</div>
 					)}
-					<main className={`flex-1 overflow-auto ${session ? 'p-6' : ''}`}>
+					<main className={`flex-1 overflow-auto ${isAuthenticated ? 'p-6' : ''}`}>
 						{children}
 					</main>
 				</div>

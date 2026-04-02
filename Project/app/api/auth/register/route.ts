@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { registerUserSchema } from "../utils/validationSchema";
 import { defaultAvatar } from "../utils/defaultAvatar";
-import { setCookie } from "../utils/generateToken";
+import { generateToken } from "../utils/generateToken";
 import { JWTPayload } from "../utils/types";
 // import { generateVerificationToken } from "../utils/generateToken";
 // import { sendVerificationToken } from "../utils/mail";
@@ -69,19 +69,28 @@ export async function POST(request: NextRequest) {
       isAdmin: newUser.isAdmin,
       username: newUser.username as string,
     };
-    const cookie = setCookie(jwtPayload);
+    const token = generateToken(jwtPayload);
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       {
         success: true,
         message: "Register successful!",
         data: newUser,
       },
-      {
-        status: 201,
-        headers: { "Set-Cookie": cookie },
-      },
+      { status: 201 },
     );
+
+    // Set both cookies - jwtToken and User (User is read by getCurrentUser)
+    const cookieOptions = {
+      httpOnly: true,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30, // 30 days
+    };
+    
+    response.cookies.set("jwtToken", token, cookieOptions);
+    response.cookies.set("User", token, cookieOptions);
+
+    return response;
   } catch (error) {
     console.log(error);
     return NextResponse.json(

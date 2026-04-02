@@ -1,24 +1,33 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSession } from "next-auth/react";
 import useSocket from "@/lib/socket";
 
 export default function SocketProvider({ children,}: { children: React.ReactNode;})
 {
-	const { data: session, status } = useSession();
 	const [userId, setUserId] = useState<string | undefined>();
 
+	// Check auth from API instead of NextAuth session (works with JWT cookies)
 	useEffect(() => {
-		
-		if (status === "authenticated" && session?.user?.id)
-		{
-			setUserId(session.user.id);
-		} else if (status === "unauthenticated")
-		{
-		setUserId(undefined);
+		async function checkAuth() {
+			try {
+				const res = await fetch('/api/auth/me');
+				if (res.ok) {
+					const user = await res.json();
+					if (user?.id) {
+						setUserId(user.id);
+					} else {
+						setUserId(undefined);
+					}
+				} else {
+					setUserId(undefined);
+				}
+			} catch {
+				setUserId(undefined);
+			}
 		}
-	}, [session, status]);
+		checkAuth();
+	}, []);
 
 	const socket = useSocket(userId);
 

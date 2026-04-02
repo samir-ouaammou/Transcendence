@@ -5,6 +5,38 @@ import { prisma } from "@/lib/prisma";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import { cookies } from "next/headers";
 import jwt from "jsonwebtoken";
+import { Adapter, AdapterUser } from "next-auth/adapters";
+
+// Custom adapter that prevents OAuth from overwriting existing user images
+function CustomPrismaAdapter(): Adapter {
+  const baseAdapter = PrismaAdapter(prisma);
+
+  return {
+    ...baseAdapter,
+    // Override updateUser to preserve existing image for email-registered users
+    updateUser: async (user: Partial<AdapterUser> & Pick<AdapterUser, "id">) => {
+      // Get the existing user to check if they have an image
+      const existingUser = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { image: true },
+      });
+
+      // If the user already has an image (e.g., from email registration), preserve it
+      const updatedUser = await prisma.user.update({
+        where: { id: user.id },
+        data: {
+          name: user.name,
+          email: user.email,
+          emailVerified: user.emailVerified,
+          // Only update image if user doesn't already have one
+          image: existingUser?.image ? undefined : user.image,
+        },
+      });
+
+      return updatedUser as AdapterUser;
+    },
+  };
+}
 
 declare module "next-auth" {
   interface Session {
@@ -33,7 +65,7 @@ declare module "next-auth/jwt" {
 }
 
 export const authOptions: AuthOptions = {
-  adapter: PrismaAdapter(prisma),
+  adapter: CustomPrismaAdapter(),
 
   providers: [
     GoogleProvider({
@@ -65,13 +97,16 @@ export const authOptions: AuthOptions = {
         where: { email: user.email! },
       });
 
+      // Only update fields that shouldn't override existing values
+      // Preserve the user's existing image if they already have one (e.g., registered with email)
       await prisma.user.update({
         where: { id: user.id },
         data: {
-          username: !existingUser
+          username: !existingUser?.username
             ? user.name?.trim().split(" ")[0] || user.email?.split("@")[0]
             : undefined,
           emailVerified: new Date(),
+          // Don't update image - preserve existing avatar for email-registered users
         },
       });
     },

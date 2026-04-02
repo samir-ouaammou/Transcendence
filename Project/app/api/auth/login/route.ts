@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import bcrypt from "bcryptjs";
 import { loginUserSchema } from "../utils/validationSchema";
-import { setCookie } from "../utils/generateToken";
+import { generateToken } from "../utils/generateToken";
 import { JWTPayload } from "../utils/types";
 // import { generateVerificationToken } from "../utils/generateToken";
 // import { sendVerificationToken } from "../utils/mail";
@@ -94,15 +94,24 @@ export async function POST(request: NextRequest) {
       isAdmin: user.isAdmin,
       username: user.username as string,
     };
-    const cookie = setCookie(jwtPayload);
+    const token = generateToken(jwtPayload);
 
-    return NextResponse.json(
+    const response = NextResponse.json(
       { success: true, message: "Login successful!", data: safeUser },
-      {
-        status: 200,
-        headers: { "Set-Cookie": cookie },
-      },
+      { status: 200 },
     );
+
+    // Set both cookies - jwtToken and User (User is read by getCurrentUser)
+    const cookieOptions = {
+      httpOnly: true,
+      path: "/",
+      maxAge: 60 * 60 * 24 * 30, // 30 days
+    };
+    
+    response.cookies.set("jwtToken", token, cookieOptions);
+    response.cookies.set("User", token, cookieOptions);
+
+    return response;
   } catch (error) {
     console.log(error);
     return NextResponse.json(
