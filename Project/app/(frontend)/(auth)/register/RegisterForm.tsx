@@ -47,7 +47,7 @@ export default function RegisterForm() {
         setPassword("");
         setConfirmPassword("");
         setSuccess(true);
-        router.push("/");
+        router.push("/feed");
         router.refresh();
         setlouding(true);
         // dont touch this 

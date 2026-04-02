@@ -39,7 +39,7 @@ export default function LoginForm() {
         setEmail("");
         setPassword("");
         setSuccess(true);
-        router.replace("/");
+        router.replace("/feed");
         router.refresh();
         setlouding(true);
         localStorage.setItem("user", JSON.stringify(response.data.data));

@@ -23,7 +23,7 @@ export default function ResetPasswordPage() {
   const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
     // Only navigate if clicking on the background itself, not the form
     if (e.target === e.currentTarget) {
-      router.push("/");
+      router.push("/feed");
     }
   };
 

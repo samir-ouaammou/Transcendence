@@ -43,7 +43,7 @@ export async function createBoard(formData: FormData) {
         userId,
       },
     });
-    revalidatePath("/my_boards");
+    revalidatePath("/feed/my_boards");
 
     return {
       success: true,

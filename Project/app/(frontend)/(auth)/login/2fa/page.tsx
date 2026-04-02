@@ -16,7 +16,7 @@ export default function Login2FA() {
       const response = await axios.post("/api/auth/2fa/verify", { token: otp });
 
       if (response.data.success) {
-        router.push("/");
+        router.push("/feed");
       } else {
         setError(response.data.message);
       }
@@ -28,7 +28,7 @@ export default function Login2FA() {
   const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
     // Only navigate if clicking on the background itself, not the form
     if (e.target === e.currentTarget) {
-      router.push("/");
+      router.push("/feed");
     }
   };
 

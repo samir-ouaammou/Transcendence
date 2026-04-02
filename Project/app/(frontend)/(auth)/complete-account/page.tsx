@@ -40,7 +40,7 @@ export default function SetPasswordPage() {
         setSuccess(true);
         setMessage(response.data.message);
         setLoading(true);
-        router.push("/");
+        router.push("/feed");
         router.refresh();
       } else {
         setSuccess(false);
@@ -57,7 +57,7 @@ export default function SetPasswordPage() {
   const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
     // Only navigate if clicking on the background itself, not the form
     if (e.target === e.currentTarget) {
-      router.push("/");
+      router.push("/feed");
     }
   };
 

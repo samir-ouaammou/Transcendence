@@ -37,7 +37,7 @@ export async function createPin(formData: FormData) {
             },
         });
 
-        revalidatePath("/");
+        revalidatePath("/feed");
         return { success: true };
     } catch (error: any) {
         // 1. Log the full error to your terminal for debugging
