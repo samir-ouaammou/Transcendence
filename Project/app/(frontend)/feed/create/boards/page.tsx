@@ -4,7 +4,6 @@ import toast, { Toaster } from 'react-hot-toast';
 import { useState } from 'react';
 import { useRouter } from "next/navigation";
 import { createBoard } from "@/app/actions/boardActions";
-import { getUserId } from '@/app/utils/auth';
 
 export default function CreateBoardPage() {
   const router = useRouter();
@@ -22,7 +21,7 @@ export default function CreateBoardPage() {
 
     const formData = new FormData();
     formData.append("title", title.trim());
-    formData.append("userId", getUserId());
+    // userId is now retrieved server-side from cookies in createBoard action
 
     try {
       const response = await createBoard(formData);

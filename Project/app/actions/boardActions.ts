@@ -3,10 +3,13 @@
 
 import { prisma } from "@/lib/prisma";
 import { revalidatePath } from "next/cache";
+import { getUserIdFromCookies } from "@/lib/user.service";
 
 export async function createBoard(formData: FormData) {
   const title = (formData.get("title") as string)?.trim();
-  const userId = formData.get("userId") as string;
+  
+  // Get userId from cookies instead of relying on client-side localStorage
+  const userId = await getUserIdFromCookies();
 
   if (!title || title.length < 3) {
     return { 
