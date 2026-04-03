@@ -8,9 +8,15 @@ import FriendFollow from "./relation";
 import BoardsGrid from "@/app/(frontend)/feed/my_boards/components/boardGrid";
 
 export function GetImage({ coverImage }: { coverImage: string }) {
-  if (!coverImage) return null;
+  if (!coverImage) {
+    return (
+      <div className="relative mx-auto rounded-xl w-full aspect-[5/1] border border-gray-200 bg-gradient-to-r from-gray-100 via-gray-200 to-gray-100 overflow-hidden">
+        <div className="absolute inset-0 opacity-20 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]"></div>
+      </div>
+    );
+  }
   return (
-    <div className="relative  mx-auto rounded-xl  w-full aspect-[5/1] border border-gray-200">
+    <div className="relative mx-auto rounded-xl w-full aspect-[5/1] border border-gray-200">
       <Image
         src={coverImage}
         alt="cover"
@@ -25,7 +31,7 @@ export function GetImage({ coverImage }: { coverImage: string }) {
 export function GetAvatar({ avatar }: { avatar?: string }) {
   const avatarSrc = avatar || "/default.png";
   const isExternal = avatarSrc.startsWith("http");
-  
+
   return (
     <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white bg-gray-200">
       {isExternal ? (
@@ -143,7 +149,7 @@ export default function ProfileHeader({
   }, []);
 
   return (
-    <div className="rounded-xl pt-6 px-10 border border-gray-200 p-2">
+    <div className="bg-white rounded-xl pt-6 px-10 border border-gray-200 p-2">
       <GetImage coverImage={coverImage} />
       <div className="flex flex-col items-center -mt-12">
         <GetAvatar avatar={avatar} />
