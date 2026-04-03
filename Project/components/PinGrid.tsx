@@ -52,6 +52,7 @@ interface Pin {
 
 import { pusherClient } from "@/lib/pusher";
 export default function PinGrid({ userId }: { userId: string | undefined }) {
+    const router = useRouter();
 
     const [allPin, setAllPin] = useState<Pin[]>([]);
     // const [isLoading, setIsLoading] = useState(false);
@@ -65,20 +66,27 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     const [followLoading, setFollowLoading] = useState(false);
     const [showFullImage, setShowFullImage] = useState(false);
 
+    const searchParamsHook = useSearchParams();
+    const query = searchParamsHook.get('query')?.toLocaleLowerCase() || "";
+    const tag = searchParamsHook.get('tag')?.toLocaleLowerCase() || "";
+    const sort = searchParamsHook.get('sort') || "";
+
     useEffect(() => {
         const channel = pusherClient.subscribe('pin-interaction');
 
-        channel.bind("pin-like&unlike", (data: { pinId: string, 
-                    newLikeCount: number, userId: string }) => {
+        channel.bind("pin-like&unlike", (data: {
+            pinId: string,
+            newLikeCount: number, userId: string
+        }) => {
             if (data.userId === getUserId()) return;
 
             setAllPin(curr => curr.map(p =>
-                p.id === data.pinId 
-                ? { 
-                    ...p,
-                    _count: { ...p._count, likes: data.newLikeCount }
-                }
-                : p 
+                p.id === data.pinId
+                    ? {
+                        ...p,
+                        _count: { ...p._count, likes: data.newLikeCount }
+                    }
+                    : p
             ));
 
             setActivePin(prev => {
@@ -93,77 +101,78 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
         })
 
         channel.bind('pin-like&unlikeComment', (data: {
-            pinId: string, userId: string, commentId: string, comment: comment, currUser: boolean}) => {
-                if (data.userId === getUserId()) return;
-
-                setAllPin(curr => curr.map(c => {
-                    return {
-                        ...c,
-                        comments: (c.comments || []).map(prev => {
-                            if (prev.id !== data.commentId) return prev;
-                            return {
-                                ...prev,
-                                likeComments: data.currUser 
-                                ? [{userId: data.userId}] 
-                                : prev.likeComments,
-                                _count: {
-                                    ...prev._count,
-                                    likeComments: data.comment._count?.likeComments ?? 0
-                                }
-                            }
-                        })
-                    };
-                }));
-
-                setActivePin(prev => {
-                    if (!prev || prev.id !== data.pinId) return prev;
-                    if (!prev) return null;
-                    return {
-                        ...prev,
-                        comments: (prev.comments || []).map(c => {
-                            if (c.id !== data.commentId) return c;
-                            return {
-                                ...c,
-                                likeComments: data.currUser
-                                ? [{userId: data.userId}]
-                                : c.likeComments,
-                                _count: {
-                                    ...c._count,
-                                    likeComments: data.comment._count?.likeComments ?? 0
-                                }
-                            }
-                        })
-                    }
-                })
-        })
-        channel.bind('pin-Comment', 
-            (data: { pinId: string, newLikeCount: number, comment: comment, userId: string}) => {
-
+            pinId: string, userId: string, commentId: string, comment: comment, currUser: boolean
+        }) => {
             if (data.userId === getUserId()) return;
 
-            setAllPin(curr => curr.map(p => 
-                p.id === data.pinId
-                ? {
-                    ...p,
-                    comments: [data.comment, ...(p?.comments || [])],
-                    _count: { ...p._count, comments: data.newLikeCount }
-                }
-                : p
-            ));
+            setAllPin(curr => curr.map(c => {
+                return {
+                    ...c,
+                    comments: (c.comments || []).map(prev => {
+                        if (prev.id !== data.commentId) return prev;
+                        return {
+                            ...prev,
+                            likeComments: data.currUser
+                                ? [{ userId: data.userId }]
+                                : prev.likeComments,
+                            _count: {
+                                ...prev._count,
+                                likeComments: data.comment._count?.likeComments ?? 0
+                            }
+                        }
+                    })
+                };
+            }));
 
             setActivePin(prev => {
+                if (!prev || prev.id !== data.pinId) return prev;
                 if (!prev) return null;
-                if (prev.id !== data.pinId) return prev;
                 return {
                     ...prev,
-                    comments: [data.comment, ...(prev.comments || [])],
-                    _count: {
-                        ...prev._count,
-                        comments: data.newLikeCount
-                    }
+                    comments: (prev.comments || []).map(c => {
+                        if (c.id !== data.commentId) return c;
+                        return {
+                            ...c,
+                            likeComments: data.currUser
+                                ? [{ userId: data.userId }]
+                                : c.likeComments,
+                            _count: {
+                                ...c._count,
+                                likeComments: data.comment._count?.likeComments ?? 0
+                            }
+                        }
+                    })
                 }
-            });
+            })
         })
+        channel.bind('pin-Comment',
+            (data: { pinId: string, newLikeCount: number, comment: comment, userId: string }) => {
+
+                if (data.userId === getUserId()) return;
+
+                setAllPin(curr => curr.map(p =>
+                    p.id === data.pinId
+                        ? {
+                            ...p,
+                            comments: [data.comment, ...(p?.comments || [])],
+                            _count: { ...p._count, comments: data.newLikeCount }
+                        }
+                        : p
+                ));
+
+                setActivePin(prev => {
+                    if (!prev) return null;
+                    if (prev.id !== data.pinId) return prev;
+                    return {
+                        ...prev,
+                        comments: [data.comment, ...(prev.comments || [])],
+                        _count: {
+                            ...prev._count,
+                            comments: data.newLikeCount
+                        }
+                    }
+                });
+            })
 
         return () => {
             channel.unbind_all();
@@ -172,28 +181,88 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     }, [])
 
     useEffect(() => {
-        const load = async () => {
-            if (loadingRef.current || !hasMore) return;
+        // Reset and fetch fresh data whenever any filter/sort/search param or userId changes
+        let cancelled = false;
 
+        const load = async () => {
+            // Reset state for fresh fetch
+            setAllPin([]);
+            sethasMore(true);
             loadingRef.current = true;
-            // setIsLoading(true);
+
             try {
-                const response = await fetch(`/api/pins?userId=${userId}&page=${page}`);
+                const params = new URLSearchParams();
+                if (userId) params.set('userId', userId);
+                params.set('page', '1');
+                if (query) params.set('query', query);
+                if (sort) params.set('sort', sort);
+                if (tag) params.set('tag', tag);
+
+                const response = await fetch(`/api/pins?${params.toString()}`);
                 const dataPins = await response.json();
 
-                if (dataPins.length == 0) {
-                    sethasMore(false);
+                if (cancelled) return;
+
+                if (!Array.isArray(dataPins)) {
+                    console.error("API returned non-array:", dataPins);
                     return;
                 }
-                setAllPin((prev) => [...prev, ...dataPins]);
-            }
-            finally {
-                // setIsLoading(false);
-                loadingRef.current = false;
+
+                if (dataPins.length === 0) {
+                    sethasMore(false);
+                } else {
+                    setAllPin(dataPins);
+                    setPage(1);
+                }
+            } finally {
+                if (!cancelled) loadingRef.current = false;
             }
         };
+
         load();
-    }, [userId, page]);
+        return () => { cancelled = true; };
+    }, [userId, query, sort, tag]);
+
+    // Load more pages when page > 1
+    useEffect(() => {
+        if (page === 1) return; // initial load handled above
+
+        let cancelled = false;
+        const load = async () => {
+            if (loadingRef.current || !hasMore) return;
+            loadingRef.current = true;
+
+            try {
+                const params = new URLSearchParams();
+                if (userId) params.set('userId', userId);
+                params.set('page', String(page));
+                if (query) params.set('query', query);
+                if (sort) params.set('sort', sort);
+                if (tag) params.set('tag', tag);
+
+                const response = await fetch(`/api/pins?${params.toString()}`);
+                const dataPins = await response.json();
+
+                if (cancelled) return;
+
+                if (!Array.isArray(dataPins)) {
+                    console.error("API returned non-array:", dataPins);
+                    return;
+                }
+
+                if (dataPins.length === 0) {
+                    sethasMore(false);
+                } else {
+                    setAllPin((prev) => [...prev, ...dataPins]);
+                }
+            } finally {
+                if (!cancelled) loadingRef.current = false;
+            }
+        };
+
+        load();
+        return () => { cancelled = true; };
+    }, [page]);
 
     const handleIntersect = (entries: IntersectionObserverEntry[]) => {
         const entry = entries[0];
@@ -211,7 +280,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     useEffect(() => {
         const checkFollowStatus = async () => {
             if (!activePin?.user?.id || !userId || userId === activePin.user.id) return;
-            
+
             try {
                 const res = await fetch(`/api/friends/relations?targetId=${activePin.user.id}`);
                 if (res.ok) {
@@ -224,36 +293,12 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                 console.error("Failed to check follow status", err);
             }
         };
-        
+
         checkFollowStatus();
     }, [activePin?.user?.id, userId]);
 
-    const query = useSearchParams().get('query')?.toLocaleLowerCase() || "";
-    const tag = useSearchParams().get('tag')?.toLocaleLowerCase() || "";
-    const sort = useSearchParams().get('sort') || "";
-
-    const filterPins = allPin.filter(pin => {
-        const matchQuery = !query || pin.title?.toLowerCase().includes(query)
-            || pin.tags?.some(t => t.toLowerCase().includes(query));
-        const matchPin = !tag || pin.tags.some(t => t.toLocaleLowerCase() === tag);
-        return matchQuery && matchPin;
-    }).sort((a, b) => {
-        if (sort && sort !== 'liked') {
-            const dateA = new Date(a.createdAt).getTime();
-            const dateB = new Date(b.createdAt).getTime();
-
-            if (sort === 'old') return dateA - dateB;
-            if (sort === 'new') return dateB - dateA;
-
-            return 0;
-        }
-        else if (sort && sort === 'liked') {
-            const likeA = a._count?.likes ?? 0;
-            const likeB = b._count?.likes ?? 0;
-            return likeB - likeA;
-        }
-        return 0;
-    })
+    // Filtering & sorting are handled server-side in /api/pins
+    const filterPins = allPin;
 
     let username = "";
     let image = "";
@@ -288,6 +333,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     content: commentText,
                     createdAt: new Date(),
                     user: {
+                        id: getUserId() || "",
                         username: username,
                         image: image
                     }
@@ -436,10 +482,10 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
     const handleFollow = async (targetUserId: string) => {
         if (!userId || !targetUserId || userId === targetUserId) return;
-        
+
         const isCurrentlyFollowing = followingUsers.has(targetUserId);
         const method = isCurrentlyFollowing ? "DELETE" : "POST";
-        
+
         setFollowLoading(true);
         try {
             const res = await fetch("/api/friends/follow", {
@@ -447,7 +493,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ userId: targetUserId }),
             });
-            
+
             if (res.ok) {
                 setFollowingUsers(prev => {
                     const newSet = new Set(prev);
@@ -504,7 +550,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                             }}
                         />
                         {/* Hover overlay */}
-                        <div className="opacity-0 group-hover:opacity-100 
+                        <div className="opacity-0 group-hover:opacity-100
                           transition-opacity duration-300 ease-in-out
                           absolute bg-gradient-to-t from-black/60 via-transparent to-transparent inset-0 rounded-2xl">
                             {/* Pin title on hover */}
@@ -529,7 +575,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
             {/* Full screen image viewer */}
             {showFullImage && activePin && (
-                <div 
+                <div
                     className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
                     onClick={() => setShowFullImage(false)}
                 >
@@ -570,8 +616,8 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                             {/* View full size button */}
                             <button
                                 onClick={() => setShowFullImage(true)}
-                                className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-white 
-                                         rounded-full shadow-lg opacity-0 group-hover/image:opacity-100 
+                                className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-white
+                                         rounded-full shadow-lg opacity-0 group-hover/image:opacity-100
                                          transition-opacity duration-200"
                                 title="View full size"
                             >
@@ -585,7 +631,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
                                 <div className="flex items-center justify-between mb-5">
 
-                                    <div 
+                                    <div
                                         className="flex items-center gap-3 cursor-pointer min-w-0 flex-1 hover:opacity-80 transition-opacity"
                                         onClick={() => {
                                             if (activePin.user?.id) {
@@ -609,7 +655,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
                                     <div className="flex items-center gap-2 flex-shrink-0 ml-3">
                                         {activePin.user && (
-                                            <button 
+                                            <button
                                                 onClick={() => {
                                                     if (!userId) {
                                                         alert("Please login to follow");
@@ -632,10 +678,10 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                                     ${userId === activePin.user?.id ? "hidden" : ""}
                                                     disabled:opacity-50 disabled:cursor-not-allowed`}
                                             >
-                                                {followLoading 
-                                                    ? "..." 
-                                                    : activePin.user?.id && followingUsers.has(activePin.user.id) 
-                                                        ? "Following" 
+                                                {followLoading
+                                                    ? "..."
+                                                    : activePin.user?.id && followingUsers.has(activePin.user.id)
+                                                        ? "Following"
                                                         : "Follow"}
                                             </button>
                                         )}
@@ -667,7 +713,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                 <hr className="border-gray-100" />
 
                                 <div className="flex gap-3 my-3">
-                                    <button className="bg-gray-100 gap-1 px-5 py-2.5 
+                                    <button className="bg-gray-100 gap-1 px-5 py-2.5
                                             rounded-full hover:bg-gray-200 flex items-center cursor-pointer "
                                         onClick={handleLike}>
                                         <Heart
@@ -678,7 +724,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                             {activePin._count?.likes || 0}
                                         </span>
                                     </button>
-                                    <button className="bg-gray-100 gap-1 px-5 py-2.5  
+                                    <button className="bg-gray-100 gap-1 px-5 py-2.5
                                             rounded-full hover:bg-gray-200 flex items-center">
                                         <MessageCircle size={18} className="text-gray-600" />
                                         <span className="font-bold text-sm text-gray-900">
@@ -697,7 +743,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                                 className="relative flex gap-3 mb-1.5 group">
                                                 <img
                                                     className="w-8 h-8 rounded-full object-cover cursor-pointer hover:opacity-80 transition-opacity"
-                                                    src={value.user.image || "/default.png"} 
+                                                    src={value.user.image || "/default.png"}
                                                     alt="Avatar user"
                                                     onClick={() => router.push(`/feed/profile/${value.user.id}`)}
                                                 />
@@ -757,7 +803,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                         }}
                                         type="text"
                                         placeholder="Add a comment..."
-                                        className="w-full px-4 py-2.5 rounded-full border border-gray-200 
+                                        className="w-full px-4 py-2.5 rounded-full border border-gray-200
                                         text-sm focus:outline-none focus:border-gray-400 bg-gray-50"/>
                                 </div>
                             </div>
