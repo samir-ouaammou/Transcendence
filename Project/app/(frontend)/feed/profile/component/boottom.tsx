@@ -104,13 +104,21 @@ export function Pins({ userId }: { userId: string }) {
               setActivePin(pin);
               setShowFullImage(false);
             }}
-            className="group relative mb-4 break-inside-avoid cursor-pointer"
+            className="group relative mb-4 break-inside-avoid cursor-pointer bg-gray-100 rounded-2xl overflow-hidden max-h-[400px]"
           >
             <img
               src={pin.imageUrl}
               alt={pin.title || "Pin"}
-              className="rounded-2xl w-full h-auto object-cover"
+              className="rounded-2xl w-full object-cover object-top bg-gray-200"
               loading="lazy"
+              style={{ minHeight: '100px' }}
+              onLoad={(e) => {
+                e.currentTarget.style.backgroundColor = 'transparent';
+              }}
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+                e.currentTarget.parentElement!.style.display = 'none';
+              }}
             />
             {/* Hover overlay */}
             <div className="opacity-0 group-hover:opacity-100 

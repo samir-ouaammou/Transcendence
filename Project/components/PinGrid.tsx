@@ -487,14 +487,19 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                             setActivePin(value);
                             setShowFullImage(false);
                         }}
-                        className="group relative mb-4 break-inside-avoid cursor-pointer">
+                        className="group relative mb-4 break-inside-avoid cursor-pointer bg-gray-100 rounded-2xl overflow-hidden max-h-[400px]">
                         <img
-                            className="rounded-2xl w-full h-auto object-cover"
+                            className="rounded-2xl w-full object-cover object-top bg-gray-200"
                             src={value.imageUrl}
                             loading="lazy"
                             alt={value.title || "Pinterest Pin"}
+                            style={{ minHeight: '100px' }}
+                            onLoad={(e) => {
+                                e.currentTarget.style.backgroundColor = 'transparent';
+                            }}
                             onError={(e) => {
-                                e.currentTarget.src = '/placeholder-image.png';
+                                e.currentTarget.style.display = 'none';
+                                e.currentTarget.parentElement!.style.display = 'none';
                             }}
                         />
                         {/* Hover overlay */}
