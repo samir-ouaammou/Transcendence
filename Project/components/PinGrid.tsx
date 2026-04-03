@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, act, useRef } from "react";
-import { Heart, MessageCircle, Edit } from 'lucide-react';
+import { Heart, MessageCircle, Edit, Maximize2, X } from 'lucide-react';
 import { getUserId } from "@/app/utils/auth";
 import { _custom } from "zod/v4/core";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -62,6 +62,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     const myRef = useRef(null);
     const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
     const [followLoading, setFollowLoading] = useState(false);
+    const [showFullImage, setShowFullImage] = useState(false);
 
     useEffect(() => {
         const channel = pusherClient.subscribe('pin-interaction');
@@ -478,20 +479,36 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
     return (
         <div className="relative w-full">
-            <div className=" columns-4 gap-4">
+            {/* Masonry Grid - responsive columns */}
+            <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-4">
                 {filterPins.map((value) => (
                     <div key={value.id}
-                        onClick={() => setActivePin(value)}
+                        onClick={() => {
+                            setActivePin(value);
+                            setShowFullImage(false);
+                        }}
                         className="group relative mb-4 break-inside-avoid cursor-pointer">
                         <img
-                            className="rounded-lg h-auto w-full"
+                            className="rounded-2xl w-full h-auto object-cover"
                             src={value.imageUrl}
                             loading="lazy"
-                            alt="Pinterest Pin"
+                            alt={value.title || "Pinterest Pin"}
+                            onError={(e) => {
+                                e.currentTarget.src = '/placeholder-image.png';
+                            }}
                         />
+                        {/* Hover overlay */}
                         <div className="opacity-0 group-hover:opacity-100 
                           transition-opacity duration-300 ease-in-out
-                          absolute bg-black/40 inset-0 rounded-lg">
+                          absolute bg-gradient-to-t from-black/60 via-transparent to-transparent inset-0 rounded-2xl">
+                            {/* Pin title on hover */}
+                            {value.title && (
+                                <div className="absolute bottom-0 left-0 right-0 p-3">
+                                    <p className="text-white text-sm font-medium truncate">
+                                        {value.title}
+                                    </p>
+                                </div>
+                            )}
                         </div>
                     </div>
                 ))}
@@ -503,19 +520,57 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     </div>
                 )}
             </div>
-            {activePin && (
+
+            {/* Full screen image viewer */}
+            {showFullImage && activePin && (
+                <div 
+                    className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+                    onClick={() => setShowFullImage(false)}
+                >
+                    <button
+                        onClick={() => setShowFullImage(false)}
+                        className="absolute top-4 right-4 p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+                    >
+                        <X size={24} className="text-white" />
+                    </button>
+                    <img
+                        src={activePin.imageUrl}
+                        alt={activePin.title || "Full size image"}
+                        className="max-w-[95vw] max-h-[95vh] object-contain"
+                        onClick={(e) => e.stopPropagation()}
+                    />
+                </div>
+            )}
+
+            {activePin && !showFullImage && (
                 <div className="fixed inset-0 z-20 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-                    onClick={() => setActivePin(null)}>
+                    onClick={() => {
+                        setActivePin(null);
+                        setShowFullImage(false);
+                    }}>
 
                     <div className="flex flex-row bg-white h-[85vh] w-[65vw] max-w-5xl
                   overflow-hidden rounded-[24px] shadow-2xl"
                         onClick={(e) => e.stopPropagation()}>
 
-                        <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center">
+                        {/* Image section with full-size button */}
+                        <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
                             <img
                                 src={activePin.imageUrl}
-                                alt="Pinterest Pin"
-                                className="max-w-full max-h-full object-contain p-4 " />
+                                alt={activePin.title || "Pinterest Pin"}
+                                className="max-w-full max-h-full object-contain p-4 cursor-pointer"
+                                onClick={() => setShowFullImage(true)}
+                            />
+                            {/* View full size button */}
+                            <button
+                                onClick={() => setShowFullImage(true)}
+                                className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-white 
+                                         rounded-full shadow-lg opacity-0 group-hover/image:opacity-100 
+                                         transition-opacity duration-200"
+                                title="View full size"
+                            >
+                                <Maximize2 size={20} className="text-gray-700" />
+                            </button>
                         </div>
 
                         <div className="flex flex-col h-full flex-1 min-w-0 border-l border-gray-100 overflow-hidden">
