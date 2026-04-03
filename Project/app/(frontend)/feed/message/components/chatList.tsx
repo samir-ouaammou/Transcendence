@@ -228,8 +228,27 @@ function useSidebarData(activeConversationId:string | null)
 	}, [socket]);
 
 	useEffect(() => {
-		if (!socket)
+		if (!socket || loading)
 			return;
+
+		// Handle initial list of online users when socket connects
+		const handleOnlineUsers = (onlineUserIds: string[]) => {
+			const onlineSet = new Set(onlineUserIds);
+			
+			setFriends((prev) =>
+				prev.map((friend) => ({
+					...friend,
+					isOnline: onlineSet.has(friend.id)
+				}))
+			);
+
+			setChats((prev) =>
+				prev.map((chat) => ({
+					...chat,
+					user: { ...chat.user, isOnline: onlineSet.has(chat.user.id) }
+				}))
+			);
+		};
 
 		const handleUserOnline = (onlineUserId: string) => {
 			setFriends((prev) =>
@@ -263,14 +282,19 @@ function useSidebarData(activeConversationId:string | null)
 			);
 		};
 
+		// Request current online users when socket is ready AND data is loaded
+		socket.emit("getOnlineUsers");
+
+		socket.on("onlineUsers", handleOnlineUsers);
 		socket.on("UserOnline", handleUserOnline);
 		socket.on("UserOffline", handleUserOffline);
 
 		return () => {
+			socket.off("onlineUsers", handleOnlineUsers);
 			socket.off("UserOnline", handleUserOnline);
 			socket.off("UserOffline", handleUserOffline);
 		};
-	}, [socket]);
+	}, [socket, loading]);
 
 	function resetUnread(conversationId: string) {
 		setChats(prev => prev.map(chat => chat.id === conversationId
@@ -306,8 +330,10 @@ function useSidebarData(activeConversationId:string | null)
 		};
 		})
 		);
-        setFriends(friendsData);
-        setChats(normalizedChats);
+		
+		// Set initial data with isOnline: false for all (will be updated by socket)
+        setFriends(friendsData.map((f: any) => ({ ...f, isOnline: false })));
+        setChats(normalizedChats.map((c: any) => ({ ...c, user: { ...c.user, isOnline: false } })));
 		} finally {
 			setLoading(false);
 		}

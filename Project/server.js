@@ -8,6 +8,11 @@ const handler = app.getRequestHandler();
 // Track connected users by their socket
 const connectedUsers = new Map(); // Map<userId, Set<socketId>>
 
+// Helper to get all online user IDs
+function getOnlineUserIds() {
+	return Array.from(connectedUsers.keys());
+}
+
 app.prepare().then(async () => {
 
 	const httpServer = createServer(handler);
@@ -41,16 +46,29 @@ app.prepare().then(async () => {
 				connectedUsers.set(userId, new Set());
 			}
 			connectedUsers.get(userId).add(socket.id);
+			
+			console.log(`User ${userId} connected. Total online users:`, getOnlineUserIds());
+
+			// Send the list of currently online users to the newly connected client
+			socket.emit("onlineUsers", getOnlineUserIds());
 
 			// Only emit online if this is the first connection for this user
 			if (connectedUsers.get(userId).size === 1) {
-				io.emit("UserOnline", userId);
+				// Broadcast to all OTHER clients that this user is now online
+				socket.broadcast.emit("UserOnline", userId);
 			}
 		}
 
 		socket.on("joinUserRoom", (userId) => {
 	    	socket.join(userId);
-    	});		
+    	});
+
+		// Client can request current online users list
+		socket.on("getOnlineUsers", () => {
+			const onlineIds = getOnlineUserIds();
+			console.log("getOnlineUsers requested, returning:", onlineIds);
+			socket.emit("onlineUsers", onlineIds);
+		});
 		
 		socket.on("joinRoom", (conversationId) => {
 			socket.join(conversationId);

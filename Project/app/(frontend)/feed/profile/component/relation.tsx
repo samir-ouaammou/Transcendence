@@ -110,9 +110,23 @@ export async function handleFollowToggle(
     });
 
     if (res.ok) {
-      setRelationship((prev) =>
-        prev ? { ...prev, isFollowing: willFollow } : null
-      );
+      if (willFollow) {
+        // Following - just update isFollowing
+        setRelationship((prev) =>
+          prev ? { ...prev, isFollowing: true } : null
+        );
+      } else {
+        // Unfollowing - also removes friendship, update both states
+        setRelationship((prev) =>
+          prev ? { 
+            ...prev, 
+            isFollowing: false,
+            friendStatus: "none",
+            requestType: null,
+            friendshipId: null
+          } : null
+        );
+      }
     } else {
       console.warn("Follow failed", await res.text());
     }

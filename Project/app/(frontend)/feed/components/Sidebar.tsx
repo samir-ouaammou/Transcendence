@@ -24,13 +24,10 @@ const BOTTOM_NAV_ITEMS: NavItem[] = [
   { id: 'settings', label: 'Settings & Support', icon: Settings, path: '' },
 ];
 
-const NavItemComponent = ({ item, isExpanded, KeepActivation }: { item: NavItem; isExpanded: boolean; KeepActivation: boolean | null }) => {
+const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount }: { item: NavItem; isExpanded: boolean; KeepActivation: boolean | null; notifCount?: number }) => {
   const pathname = usePathname();
   const isActive = pathname === item.path;
   const Icon = item.icon;
-
-  const [unreadMessage, setUnreadMessage] = useState("1");
-  const [unreadNotif, setUnreadNotif] = useState("1");
 
   return (
     <div className="relative group flex justify-center w-full my-1">
@@ -44,15 +41,9 @@ const NavItemComponent = ({ item, isExpanded, KeepActivation }: { item: NavItem;
           {item.label}
         </span>
 
-        {item.label === "Message" && unreadMessage !== "0" && (
+        {item.label === "Notifications" && notifCount !== undefined && notifCount > 0 && (
           <span className="absolute top-0 right-[10%] min-w-[18px] h-4 px-1.5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-medium">
-            {unreadMessage}
-          </span>
-        )}
-
-        {item.label === "Notifications" && unreadNotif !== "0" && (
-          <span className="absolute top-0 right-[10%] min-w-[18px] h-4 px-1.5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-medium">
-            {unreadNotif}
+            {notifCount > 99 ? "99+" : notifCount}
           </span>
         )}
       </Link>
@@ -102,10 +93,31 @@ function UserSide({ display, onMouseEnter, onMouseLeave }: UserSideProps) {
 export const Sidebar = () => {
   const [openUserMenu, setOpenUserMenu] = useState(false);
   const [openSettings, setOpenSettings] = useState(false);
+  const [notifCount, setNotifCount] = useState(0);
   const userCloseTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
   const Display = "block";
   const sidebarExpanded = true;
+
+  // Fetch notification count
+  useEffect(() => {
+    async function fetchNotifCount() {
+      try {
+        const res = await fetch("/api/notifications/count");
+        if (res.ok) {
+          const data = await res.json();
+          setNotifCount(data.count || 0);
+        }
+      } catch (error) {
+        console.error("Failed to fetch notification count:", error);
+      }
+    }
+    fetchNotifCount();
+    
+    // Refresh count every 30 seconds
+    const interval = setInterval(fetchNotifCount, 30000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleLogout = async () => {
     try {
@@ -130,7 +142,15 @@ export const Sidebar = () => {
       <nav className="flex-1 flex flex-col items-center w-full">
         {NAV_ITEMS.map((item) => <NavItemComponent key={item.id} item={item} isExpanded={sidebarExpanded} KeepActivation={false} />)}
         <p className="text-[#565d6d] text-[10px] font-semibold mt-4 w-full text-center">Insights</p>
-        {INSIGHTS_ITEMS.map((item) => <NavItemComponent key={item.id} item={item} isExpanded={sidebarExpanded} KeepActivation={false} />)}
+        {INSIGHTS_ITEMS.map((item) => (
+          <NavItemComponent 
+            key={item.id} 
+            item={item} 
+            isExpanded={sidebarExpanded} 
+            KeepActivation={false}
+            notifCount={item.id === "notifications" ? notifCount : undefined}
+          />
+        ))}
 
         <p className="text-[#565d6d] text-[10px] font-semibold mt-4 w-full text-center">Settings</p>
         <div className="relative w-full flex justify-center" onMouseEnter={() => setOpenSettings(true)} onMouseLeave={() => setOpenSettings(false)}>

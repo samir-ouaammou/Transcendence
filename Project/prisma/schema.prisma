@@ -187,6 +187,8 @@ model User {
   lastSeenAt               DateTime?                 @updatedAt
   likeComments             LikeComment[]
   pins                     Pin[]
+  notifications            Notification[]            @relation("UserNotifications")
+  notificationsSent        Notification[]            @relation("NotificationsSent")
 
   @@map("users")
 }
@@ -224,4 +226,33 @@ model ResetPasswordToken {
 enum FriendshipStatus {
   PENDING
   ACCEPTED
+}
+
+enum NotificationType {
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  NEW_FOLLOWER
+  LIKE
+  COMMENT
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  type      NotificationType
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  // The user who receives the notification
+  userId    String
+  user      User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
+
+  // The user who triggered the notification (e.g., who sent the friend request)
+  fromUserId String
+  fromUser   User             @relation("NotificationsSent", fields: [fromUserId], references: [id], onDelete: Cascade)
+
+  // Optional reference to related entities
+  friendshipId String?
+
+  @@index([userId])
+  @@index([fromUserId])
 }

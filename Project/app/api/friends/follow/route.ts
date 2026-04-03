@@ -42,6 +42,7 @@ export async function DELETE(req: Request) {
   }
 
   try {
+    // Delete the follow relationship
     await prisma.follow.delete({
       where: {
         followerId_followingId: {
@@ -49,19 +50,28 @@ export async function DELETE(req: Request) {
           followingId: userId,
         },
       },
+    }).catch(() => {
+      // Ignore if follow doesn't exist
+    });
+
+    // Also remove any friendship between the two users
+    await prisma.friendship.deleteMany({
+      where: {
+        OR: [
+          { userAId: user.id, userBId: userId },
+          { userAId: userId, userBId: user.id },
+        ],
+      },
     });
 
     return Response.json({
       success: true,
       isFollowing: false,
+      friendStatus: "none",
+      friendshipId: null,
     });
   } catch (err: any) {
-    if (err?.code === "P2025") {
-      return Response.json({
-        success: true,
-        isFollowing: false,
-      });
-    }
+    console.error("Unfollow error:", err);
     return new Response("Failed to unfollow", { status: 500 });
   }
 }
