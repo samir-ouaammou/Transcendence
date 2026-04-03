@@ -1,11 +1,8 @@
 import PinGrid from "@/components/PinGrid"
-import { prisma } from "@/lib/prisma";
-import { cookies } from 'next/headers';
+import { getUserIdFromCookies } from "@/lib/user.service";
 
 export default async function FeedPage() {
-  const cookieStore = await cookies();
-  const userId = cookieStore.get('userId')?.value;
-
+  const userId = await getUserIdFromCookies();
   
-  return <PinGrid userId={userId} />;
+  return <PinGrid userId={userId || undefined} />;
 }

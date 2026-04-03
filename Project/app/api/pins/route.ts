@@ -19,6 +19,7 @@ export async function GET(req: Request) {
             include: {
                 user: {
                     select: {
+                        id: true,
                         username: true,
                         image: true
                     }

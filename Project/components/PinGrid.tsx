@@ -36,7 +36,8 @@ interface Pin {
     tags: string[];
     description?: string | null;
     createdAt: Date | string;
-    user?: {      // remove '?' after 
+    user?: {
+        id: string;
         username: string | null;
         image?: string | null;
     };
@@ -59,6 +60,8 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     const [page, setPage] = useState(1);
     const loadingRef = useRef(false);
     const myRef = useRef(null);
+    const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
+    const [followLoading, setFollowLoading] = useState(false);
 
     useEffect(() => {
         const channel = pusherClient.subscribe('pin-interaction');
@@ -201,6 +204,27 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
         if (myRef.current) observer.observe(myRef.current);
         return () => observer.disconnect();
     }, [handleIntersect]);
+
+    // Check follow status when activePin changes
+    useEffect(() => {
+        const checkFollowStatus = async () => {
+            if (!activePin?.user?.id || !userId || userId === activePin.user.id) return;
+            
+            try {
+                const res = await fetch(`/api/friends/relations?targetId=${activePin.user.id}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    if (data.isFollowing) {
+                        setFollowingUsers(prev => new Set(prev).add(activePin.user!.id));
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to check follow status", err);
+            }
+        };
+        
+        checkFollowStatus();
+    }, [activePin?.user?.id, userId]);
 
     const query = useSearchParams().get('query')?.toLocaleLowerCase() || "";
     const tag = useSearchParams().get('tag')?.toLocaleLowerCase() || "";
@@ -408,6 +432,38 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
         }
     };
 
+    const handleFollow = async (targetUserId: string) => {
+        if (!userId || !targetUserId || userId === targetUserId) return;
+        
+        const isCurrentlyFollowing = followingUsers.has(targetUserId);
+        const method = isCurrentlyFollowing ? "DELETE" : "POST";
+        
+        setFollowLoading(true);
+        try {
+            const res = await fetch("/api/friends/follow", {
+                method,
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ userId: targetUserId }),
+            });
+            
+            if (res.ok) {
+                setFollowingUsers(prev => {
+                    const newSet = new Set(prev);
+                    if (isCurrentlyFollowing) {
+                        newSet.delete(targetUserId);
+                    } else {
+                        newSet.add(targetUserId);
+                    }
+                    return newSet;
+                });
+            }
+        } catch (err) {
+            console.error("Follow error", err);
+        } finally {
+            setFollowLoading(false);
+        }
+    };
+
     const pathName = usePathname();
     const searchPath = useSearchParams();
 
@@ -484,10 +540,37 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                     </div>
 
                                     <div className="flex items-center gap-2 flex-shrink-0 ml-3">
-                                        <button className="bg-gray-200 hover:bg-gray-300 text-black font-bold 
-                                        py-2 px-5 rounded-full cursor-pointer transition-colors text-sm">
-                                            Follow
-                                        </button>
+                                        {activePin.user && (
+                                            <button 
+                                                onClick={() => {
+                                                    if (!userId) {
+                                                        alert("Please login to follow");
+                                                        return;
+                                                    }
+                                                    if (!activePin.user?.id) {
+                                                        alert("Please refresh the page");
+                                                        return;
+                                                    }
+                                                    if (userId === activePin.user.id) {
+                                                        return; // Can't follow yourself
+                                                    }
+                                                    handleFollow(activePin.user.id);
+                                                }}
+                                                disabled={followLoading || userId === activePin.user?.id}
+                                                className={`py-2 px-5 rounded-full cursor-pointer transition-colors text-sm font-bold
+                                                    ${activePin.user?.id && followingUsers.has(activePin.user.id)
+                                                        ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-800"
+                                                        : "bg-gray-200 hover:bg-gray-300 text-black"}
+                                                    ${userId === activePin.user?.id ? "hidden" : ""}
+                                                    disabled:opacity-50 disabled:cursor-not-allowed`}
+                                            >
+                                                {followLoading 
+                                                    ? "..." 
+                                                    : activePin.user?.id && followingUsers.has(activePin.user.id) 
+                                                        ? "Following" 
+                                                        : "Follow"}
+                                            </button>
+                                        )}
                                     </div>
                                 </div>
 
