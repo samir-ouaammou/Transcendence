@@ -10,6 +10,7 @@ export default function useSocket(currentUserId?: string) {
 
   useEffect(() => {
     if (!currentUserId) return;
+    
     if (!globalSocket) {
       globalSocket = io("http://localhost:3000", {
         auth: {
@@ -23,6 +24,23 @@ export default function useSocket(currentUserId?: string) {
     }
 
     setSocket(globalSocket);
+
+    // Handle browser/tab close - set user offline
+    const handleBeforeUnload = () => {
+      if (globalSocket && currentUserId) {
+        // Use sendBeacon for reliable delivery on page unload
+        navigator.sendBeacon(
+          `/api/auth/UpdateState/${currentUserId}`,
+          JSON.stringify({ content: false })
+        );
+      }
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+    };
   }, [currentUserId]);
 
   return socket;
