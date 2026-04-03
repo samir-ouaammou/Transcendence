@@ -38,7 +38,7 @@ export default async function BoardPage({
         <div>
           <h1 className="text-3xl font-semibold">{board.title}</h1>
           <p className="text-gray-500 mt-1">
-            by {board.user?.name || "Unknown"}
+            by {board.user?.username || board.user?.name || "Unknown"}
           </p>
         </div>
 
@@ -67,7 +67,7 @@ export default async function BoardPage({
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
         {board.pins.map((pin) => (
-          <Link key={pin.id} href={`/pin/${pin.id}`}>
+          <Link key={pin.id} href={`/feed/pin/${pin.id}`}>
             <div className="rounded-2xl overflow-hidden hover:opacity-90 transition-all duration-200 group">
               <Image
                 src={pin.imageUrl}
