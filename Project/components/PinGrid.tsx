@@ -22,6 +22,7 @@ interface comment {
     content: string;
     createdAt: Date;
     user: {
+        id: string;
         username: string | null;
         image: string | null;
     };
@@ -695,13 +696,17 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                                 key={value.id || index}
                                                 className="relative flex gap-3 mb-1.5 group">
                                                 <img
-                                                    className="w-8 h-8 rounded-full object-cover"
-                                                    src={value.user.image || ""} alt="Avatar user" />
+                                                    className="w-8 h-8 rounded-full object-cover cursor-pointer hover:opacity-80 transition-opacity"
+                                                    src={value.user.image || "/default.png"} 
+                                                    alt="Avatar user"
+                                                    onClick={() => router.push(`/feed/profile/${value.user.id}`)}
+                                                />
                                                 <div className="flex flex-col max-w-[85%] ">
                                                     <div
                                                         className="px-4 py-2 rounded-xl  border-gray-100 duration-200 shadow-sm hover:shadow-md transition-shadow">
                                                         <span
-                                                            className="font-semibold text-sm text-gray-900">
+                                                            className="font-semibold text-sm text-gray-900 cursor-pointer hover:underline"
+                                                            onClick={() => router.push(`/feed/profile/${value.user.id}`)}>
                                                             {value.user.username}
                                                         </span>
                                                         <p className="whitespace-pre-wrap text-sm text-gray-700 break-words">

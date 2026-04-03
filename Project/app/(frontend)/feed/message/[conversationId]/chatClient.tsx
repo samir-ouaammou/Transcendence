@@ -79,7 +79,7 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 
 	const friend = conversation?.participants[0]?.user;
 	const friendName = friend?.username;
-	const friendAvatar = friend?.avatar;
+	const friendImage = friend?.image;
 
 	async function sendMessage()
 	{
@@ -112,7 +112,15 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 		<div className="flex flex-col h-full rounded-xl">
 
 		<div className="flex gap-4 !pl-[25px] !pt-[10px] !pb-[10px] border-b-2 border-b-[#dee1e6] shadow-sm rounded-t-xl">
-			{`/${friendAvatar}` && <img src={`/${friendAvatar}`} alt="User avatar" className="size-10.5 rounded-[50%] border-2 "/>}
+			<img 
+				src={friendImage || "/default.png"} 
+				alt="User avatar" 
+				className="size-10.5 rounded-[50%] border-2"
+				onError={(e) => {
+					if (e.currentTarget.src.endsWith("/default.png")) return;
+					e.currentTarget.src = "/default.png";
+				}}
+			/>
 			<h1 className="flex items-center justify-center pt-[2px] font-medium tracking-tighter text-xl ">{friendName} </h1>
 		</div>
 
