@@ -7,8 +7,6 @@ export async function GET(
 ) {
   const { id: userId } = await params;
 
-  console.log("Fetching pins for user:", userId);
-
   const pins = await prisma.pin.findMany({
     where: {
       userId: userId,
@@ -20,13 +18,24 @@ export async function GET(
           title: true,
         },
       },
+      user: {
+        select: {
+          id: true,
+          username: true,
+          image: true,
+        },
+      },
+      _count: {
+        select: {
+          likes: true,
+          comments: true,
+        },
+      },
     },
     orderBy: {
       createdAt: "desc",
     },
   });
-
-  console.log(`Found ${pins.length} pins for user ${userId}`);
 
   return NextResponse.json(pins);
 }
