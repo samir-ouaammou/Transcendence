@@ -23,14 +23,29 @@ export function GetImage({ coverImage }: { coverImage: string }) {
 }
 
 export function GetAvatar({ avatar }: { avatar?: string }) {
+  const avatarSrc = avatar || "/default.png";
+  const isExternal = avatarSrc.startsWith("http");
+  
   return (
-    <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white">
-      <Image
-        src={avatar || "/default.png"}
-        alt="avatar"
-        fill
-        className="object-cover"
-      />
+    <div className="relative w-24 h-24 rounded-full overflow-hidden border-4 border-white bg-gray-200">
+      {isExternal ? (
+        <img
+          src={avatarSrc}
+          alt="avatar"
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            e.currentTarget.src = "/default.png";
+          }}
+        />
+      ) : (
+        <Image
+          src={avatarSrc}
+          alt="avatar"
+          fill
+          className="object-cover"
+          unoptimized
+        />
+      )}
     </div>
   );
 }
