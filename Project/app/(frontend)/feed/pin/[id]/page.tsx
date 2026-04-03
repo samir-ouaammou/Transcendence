@@ -65,7 +65,10 @@ export default async function PinDetailPage({
         {/* Details Section */}
         <div className="md:w-1/2 p-6 flex flex-col">
           {/* User Info */}
-          <div className="flex items-center gap-3 mb-6">
+          <Link 
+            href={`/feed/profile/${pin.user?.id}`}
+            className="flex items-center gap-3 mb-6 hover:opacity-80 transition-opacity"
+          >
             <div className="w-12 h-12 rounded-full overflow-hidden ring-2 ring-gray-100">
               {pin.user?.image ? (
                 <Image
@@ -82,17 +85,14 @@ export default async function PinDetailPage({
               )}
             </div>
             <div className="flex flex-col">
-              <span className="font-semibold text-gray-900">
+              <span className="font-semibold text-gray-900 hover:underline">
                 {pin.user?.username || pin.user?.name || "Unknown"}
               </span>
-              <Link
-                href={`/feed/profile/${pin.user?.id}`}
-                className="text-sm text-blue-600 hover:underline"
-              >
+              <p className="text-sm text-gray-500">
                 View profile
-              </Link>
+              </p>
             </div>
-          </div>
+          </Link>
 
           {/* Title */}
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">

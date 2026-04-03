@@ -579,7 +579,14 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
                                 <div className="flex items-center justify-between mb-5">
 
-                                    <div className="flex items-center gap-3 cursor-pointer min-w-0 flex-1">
+                                    <div 
+                                        className="flex items-center gap-3 cursor-pointer min-w-0 flex-1 hover:opacity-80 transition-opacity"
+                                        onClick={() => {
+                                            if (activePin.user?.id) {
+                                                window.location.href = `/feed/profile/${activePin.user.id}`;
+                                            }
+                                        }}
+                                    >
                                         <div className="w-11 h-11 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-gray-100">
                                             <img
                                                 src={activePin.user?.image || ""}
@@ -587,10 +594,10 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                                 className="w-full h-full object-cover" />
                                         </div>
                                         <div className="flex flex-col min-w-0">
-                                            <span className="font-semibold text-sm text-gray-900 truncate">
+                                            <span className="font-semibold text-sm text-gray-900 truncate hover:underline">
                                                 {activePin.user?.username}
                                             </span>
-                                            <p className="text-xs text-gray-400">10M followers</p>
+                                            <p className="text-xs text-gray-400">View profile</p>
                                         </div>
                                     </div>
 

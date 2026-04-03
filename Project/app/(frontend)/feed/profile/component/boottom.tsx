@@ -189,7 +189,14 @@ export function Pins({ userId }: { userId: string }) {
                 
                 {/* User info */}
                 {activePin.user && (
-                  <div className="flex items-center gap-3 mb-5">
+                  <div 
+                    className="flex items-center gap-3 mb-5 cursor-pointer hover:opacity-80 transition-opacity"
+                    onClick={() => {
+                      if (activePin.user?.id) {
+                        window.location.href = `/feed/profile/${activePin.user.id}`;
+                      }
+                    }}
+                  >
                     <div className="w-11 h-11 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-gray-100">
                       <img
                         src={activePin.user.image || "/default-avatar.png"}
@@ -198,9 +205,10 @@ export function Pins({ userId }: { userId: string }) {
                       />
                     </div>
                     <div className="flex flex-col min-w-0">
-                      <span className="font-semibold text-sm text-gray-900 truncate">
+                      <span className="font-semibold text-sm text-gray-900 truncate hover:underline">
                         {activePin.user.username}
                       </span>
+                      <p className="text-xs text-gray-400">View profile</p>
                     </div>
                   </div>
                 )}
