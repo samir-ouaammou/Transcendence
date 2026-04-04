@@ -7,6 +7,7 @@ import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
 import { toast } from "react-toastify";
 import axios from "axios";
 import { useRouter } from "next/navigation";
+import { updateProfileImage } from "@/app/actions/profileActions";
 
 type UpdateData = {
   username?: string;
@@ -25,6 +26,8 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
   const [about, setAbout] = useState(user.about);
   const [website, setWebsite] = useState(user.website);
   const [image, setImage] = useState<string | null>(null);
+  const [imageFile, setImageFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
   const router = useRouter();
 
   const avatarSrc = user.image || img;
@@ -91,11 +94,38 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
     toast.success("All fields have been reset to their original values.");
   };
 
-  const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     if (!event.target.files || event.target.files.length === 0) return;
 
     const file = event.target.files[0];
     setImage(URL.createObjectURL(file));
+    setImageFile(file);
+
+    // Upload immediately when file is selected
+    setIsUploading(true);
+    try {
+      const formData = new FormData();
+      formData.append("image", file);
+      
+      const result = await updateProfileImage(formData);
+      
+      if (result.success) {
+        toast.success("Profile picture updated successfully!");
+        setImage(result.data?.image || null);
+        setImageFile(null);
+        router.refresh();
+      } else {
+        toast.error(result.error || "Failed to upload image");
+        setImage(null);
+        setImageFile(null);
+      }
+    } catch (error) {
+      toast.error("Failed to upload image");
+      setImage(null);
+      setImageFile(null);
+    } finally {
+      setIsUploading(false);
+    }
   };
 
   return (
@@ -114,19 +144,26 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
       </div>
 
       <div className="flex items-center gap-10">
-        <Image
-          className="w-25 h-25 object-cover rounded-full border-5 border-white"
-          src={image || avatarSrc}
-          alt="avatar"
-          width={100}
-          height={100}
-          unoptimized={isUiAvatarSvg}
-        />
+        <div className="relative">
+          <Image
+            className={`w-25 h-25 object-cover rounded-full border-5 border-white ${isUploading ? 'opacity-50' : ''}`}
+            src={image || avatarSrc}
+            alt="avatar"
+            width={100}
+            height={100}
+            unoptimized={isUiAvatarSvg || (typeof image === 'string' && image.startsWith('blob:'))}
+          />
+          {isUploading && (
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#de3b40]"></div>
+            </div>
+          )}
+        </div>
         <label
           htmlFor="avatar-upload"
-          className="py-1 px-2 flex justify-center rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
+          className={`py-1 px-2 flex justify-center rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] ${isUploading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
         >
-          Change my avatar
+          {isUploading ? 'Uploading...' : 'Change my avatar'}
         </label>
         <input
           id="avatar-upload"
@@ -134,6 +171,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
           accept="image/*"
           className="hidden"
           onChange={handleImageChange}
+          disabled={isUploading}
         />
       </div>
 

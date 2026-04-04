@@ -60,7 +60,8 @@ export async function GET(req: Request) {
                     }
                 },
                 likes: userId ? {
-                    where: { userId }
+                    where: { userId },
+                    select: { userId: true }
                 } : false,
                 comments: {
                     include: {

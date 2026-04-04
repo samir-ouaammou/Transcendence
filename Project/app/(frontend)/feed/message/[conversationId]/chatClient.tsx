@@ -79,7 +79,7 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 
 	const friend = conversation?.participants[0]?.user;
 	const friendName = friend?.username;
-	const friendImage = friend?.image;
+	const friendImage = friend?.avatar;
 
 	async function sendMessage() {
 		if (!input.trim())
@@ -137,8 +137,8 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 						<div
 							key={msg.id}
 							className={`px-3 py-2 rounded-lg w-fit max-w-[70%] ${isMine
-									? "!ml-auto bg-[#DC2E4E] text-white"
-									: "bg-gray-200"
+								? "!ml-auto bg-[#DC2E4E] text-white"
+								: "bg-gray-200"
 								}`}
 						>
 							<p className="text-sm">{msg.content}</p>

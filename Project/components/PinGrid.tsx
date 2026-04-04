@@ -34,7 +34,7 @@ interface Pin {
     id: string;
     imageUrl: string;
     title?: string | null;
-    tags: string[];
+    tags?: string[];
     description?: string | null;
     createdAt: Date | string;
     user?: {
@@ -437,8 +437,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     'Content-Type': 'application/json'
                 },
                 body: JSON.stringify({
-                    pinId: activePin?.id,
-                    userId: getUserId()
+                    pinId: activePin?.id
                 })
             });
             const data = await response.json();
@@ -451,15 +450,13 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                             ...prev._count,
                             likes: data.newLikeCount
                         },
-                        likes: [{ userId: getUserId() }]
+                        likes: [{ visitorMarked: true }]
                     } as Pin;
                     setAllPin(curr => curr.map(p => p.id === updated.id ? updated : p));
                     return updated;
                 });
             }
             else {
-                // setlike(false);
-                // setLikeCount(prev => prev - 1);
                 setActivePin(prev => {
                     if (!prev) return null;
                     const updated = {
@@ -698,7 +695,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                 </p>
 
                                 <div className="flex flex-wrap gap-2 mb-4">
-                                    {activePin.tags.map((value) => (
+                                    {(activePin.tags || []).map((value) => (
                                         <button
                                             onClick={() => handleTags(value)}
                                             key={value}
@@ -718,7 +715,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                         onClick={handleLike}>
                                         <Heart
                                             size={18}
-                                            className={`transition-colors ${(activePin.likes?.length || 0) > 0
+                                            className={`transition-colors ${Array.isArray(activePin.likes) && activePin.likes.length > 0
                                                 ? `fill-red-500 text-red-500` : `text-gray-600`}`} />
                                         <span className="font-bold text-sm text-gray-900">
                                             {activePin._count?.likes || 0}

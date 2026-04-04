@@ -7,4 +7,4 @@ services:
       - POSTGRES_PASSWORD=password
       - POSTGRES_DB=postgres
     ports:
-      - "5432:5432"/feed/profile/cmnhq38xn0004uv7q8af8fir9
+      - "5432:5432"
