@@ -79,7 +79,7 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 
 	const friend = conversation?.participants[0]?.user;
 	const friendName = friend?.username;
-	const friendImage = friend?.avatar;
+	const friendImage = friend?.image;
 
 	async function sendMessage() {
 		if (!input.trim())

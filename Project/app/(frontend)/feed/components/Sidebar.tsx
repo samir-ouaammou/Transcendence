@@ -24,7 +24,7 @@ const BOTTOM_NAV_ITEMS: NavItem[] = [
   { id: 'settings', label: 'Settings & Support', icon: Settings, path: '' },
 ];
 
-const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount }: { item: NavItem; isExpanded: boolean; KeepActivation: boolean | null; notifCount?: number }) => {
+const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount, messageCount }: { item: NavItem; isExpanded: boolean; KeepActivation: boolean | null; notifCount?: number; messageCount?: number }) => {
   const pathname = usePathname();
   const isActive = pathname === item.path;
   const Icon = item.icon;
@@ -44,6 +44,12 @@ const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount }: { it
         {item.label === "Notifications" && notifCount !== undefined && notifCount > 0 && (
           <span className="absolute top-0 right-[10%] min-w-[18px] h-4 px-1.5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-medium">
             {notifCount > 99 ? "99+" : notifCount}
+          </span>
+        )}
+
+        {item.label === "Message" && messageCount !== undefined && messageCount > 0 && (
+          <span className="absolute top-0 right-[10%] min-w-[18px] h-4 px-1.5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-medium">
+            {messageCount > 99 ? "99+" : messageCount}
           </span>
         )}
       </Link>
@@ -94,6 +100,7 @@ export const Sidebar = () => {
   const [openUserMenu, setOpenUserMenu] = useState(false);
   const [openSettings, setOpenSettings] = useState(false);
   const [notifCount, setNotifCount] = useState(0);
+  const [messageCount, setMessageCount] = useState(0);
   const userCloseTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
   const Display = "block";
@@ -116,6 +123,26 @@ export const Sidebar = () => {
     
     // Refresh count every 30 seconds
     const interval = setInterval(fetchNotifCount, 30000);
+    return () => clearInterval(interval);
+  }, []);
+
+  // Fetch unread message count
+  useEffect(() => {
+    async function fetchMessageCount() {
+      try {
+        const res = await fetch("/api/chat/unread-count");
+        if (res.ok) {
+          const data = await res.json();
+          setMessageCount(data.count || 0);
+        }
+      } catch (error) {
+        console.error("Failed to fetch message count:", error);
+      }
+    }
+    fetchMessageCount();
+    
+    // Refresh count every 15 seconds
+    const interval = setInterval(fetchMessageCount, 15000);
     return () => clearInterval(interval);
   }, []);
 
@@ -149,6 +176,7 @@ export const Sidebar = () => {
             isExpanded={sidebarExpanded} 
             KeepActivation={false}
             notifCount={item.id === "notifications" ? notifCount : undefined}
+            messageCount={item.id === "message" ? messageCount : undefined}
           />
         ))}
 

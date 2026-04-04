@@ -2,6 +2,19 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/user.service";
 
+// Helper function to check if two users are friends
+async function areUsersFriends(userId1: string, userId2: string): Promise<boolean> {
+  const friendship = await prisma.friendship.findFirst({
+    where: {
+      OR: [
+        { userAId: userId1, userBId: userId2, status: "ACCEPTED" },
+        { userAId: userId2, userBId: userId1, status: "ACCEPTED" },
+      ],
+    },
+  });
+  return !!friendship;
+}
+
 export async function POST(
   req: Request,
   { params }: { params: { friendId: string } },
@@ -10,6 +23,22 @@ export async function POST(
   console.log("FriendId:", friendId);
 
   const currentUser = await getCurrentUser();
+
+  if (!currentUser) {
+    return NextResponse.json(
+      { error: "Unauthorized", message: "You must be logged in" },
+      { status: 401 }
+    );
+  }
+
+  // Check if users are friends
+  const areFriends = await areUsersFriends(currentUser.id, friendId);
+  if (!areFriends) {
+    return NextResponse.json(
+      { error: "Forbidden", message: "You can only message friends" },
+      { status: 403 }
+    );
+  }
 
   const conversation = await prisma.conversation.findFirst({
     where: {
@@ -45,12 +74,3 @@ export async function GET(
   const { friendId } = await params;
   return new Response(`FriendId: ${friendId}`);
 }
-
-// Goal :
-// When a user clicks on a friend:
-// Check if a conversation between the two users already exists.
-//     If yes → return its conversationId.
-//     If no → create a new conversation, add both users as participants, then return the new conversationId.
-//  this way , frontend can always call :
-// GET /api/messages/:conversationId
-// and load the correct messages.
