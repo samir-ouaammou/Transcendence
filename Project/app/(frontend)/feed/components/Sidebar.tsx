@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { Home, Bell, Settings, MessageSquare, ImagePlus, LayoutDashboard } from "lucide-react";
+import { Home, Bell, Settings, MessageSquare, ImagePlus, LayoutDashboard, Menu, X } from "lucide-react";
 import { useEffect, useState, useRef } from "react";
 import { IoMdClose as CloseIcon } from "react-icons/io";
 import { IoLogOutOutline as LogoutIcon } from "react-icons/io5";
@@ -24,11 +24,39 @@ const BOTTOM_NAV_ITEMS: NavItem[] = [
   { id: 'settings', label: 'Settings & Support', icon: Settings, path: '' },
 ];
 
-const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount, messageCount }: { item: NavItem; isExpanded: boolean; KeepActivation: boolean | null; notifCount?: number; messageCount?: number }) => {
+const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount, messageCount, showLabel }: { item: NavItem; isExpanded: boolean; KeepActivation: boolean | null; notifCount?: number; messageCount?: number; showLabel?: boolean }) => {
   const pathname = usePathname();
   const isActive = pathname === item.path;
   const Icon = item.icon;
 
+  // Mobile version with labels
+  if (showLabel) {
+    return (
+      <div className="relative group flex w-full my-1 justify-start">
+        <Link
+          href={item.path}
+          className={`flex items-center gap-3 p-2 rounded-lg transition-colors w-full
+            ${isActive || KeepActivation ? 'bg-[#ffe5e5] text-rose-600 font-medium' : 'text-gray-700 hover:bg-[#ffe5e5]'}`}>
+          <Icon size={20} className="flex-shrink-0" />
+          <span className="text-sm font-medium">{item.label}</span>
+
+          {item.label === "Notifications" && notifCount !== undefined && notifCount > 0 && (
+            <span className="ml-auto min-w-[18px] h-4 px-1.5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-medium">
+              {notifCount > 99 ? "99+" : notifCount}
+            </span>
+          )}
+
+          {item.label === "Message" && messageCount !== undefined && messageCount > 0 && (
+            <span className="ml-auto min-w-[18px] h-4 px-1.5 flex items-center justify-center rounded-full bg-red-500 text-white text-xs font-medium">
+              {messageCount > 99 ? "99+" : messageCount}
+            </span>
+          )}
+        </Link>
+      </div>
+    );
+  }
+
+  // Desktop version with tooltips (original style)
   return (
     <div className="relative group flex justify-center w-full my-1">
       <Link
@@ -96,6 +124,179 @@ function UserSide({ display, onMouseEnter, onMouseLeave }: UserSideProps) {
   );
 }
 
+// Mobile Burger Button Component
+export const MobileBurgerButton = ({ onClick, isOpen }: { onClick: () => void; isOpen: boolean }) => {
+  return (
+    <button
+      onClick={onClick}
+      className="p-2 rounded-lg bg-white border border-[#dee1e6] shadow-sm hover:bg-gray-50 transition-colors"
+      aria-label={isOpen ? "Close menu" : "Open menu"}
+    >
+      {isOpen ? <X size={24} /> : <Menu size={24} />}
+    </button>
+  );
+};
+
+// Mobile Sidebar Drawer Component
+export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
+  const [openUserMenu, setOpenUserMenu] = useState(false);
+  const [openSettings, setOpenSettings] = useState(false);
+  const [notifCount, setNotifCount] = useState(0);
+  const [messageCount, setMessageCount] = useState(0);
+  const router = useRouter();
+  const pathname = usePathname();
+  const prevPathname = useRef(pathname);
+
+  // Close sidebar on route change (only when pathname actually changes)
+  useEffect(() => {
+    if (prevPathname.current !== pathname) {
+      onClose();
+      prevPathname.current = pathname;
+    }
+  }, [pathname, onClose]);
+
+  // Prevent body scroll when sidebar is open
+  useEffect(() => {
+    if (isOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
+
+  // Fetch notification count
+  useEffect(() => {
+    async function fetchNotifCount() {
+      try {
+        const res = await fetch("/api/notifications/count");
+        if (res.ok) {
+          const data = await res.json();
+          setNotifCount(data.count || 0);
+        }
+      } catch (error) {
+        console.error("Failed to fetch notification count:", error);
+      }
+    }
+    fetchNotifCount();
+  }, []);
+
+  // Fetch unread message count
+  useEffect(() => {
+    async function fetchMessageCount() {
+      try {
+        const res = await fetch("/api/chat/unread-count");
+        if (res.ok) {
+          const data = await res.json();
+          setMessageCount(data.count || 0);
+        }
+      } catch (error) {
+        console.error("Failed to fetch message count:", error);
+      }
+    }
+    fetchMessageCount();
+  }, []);
+
+  const handleLogout = async () => {
+    try {
+      const response = await fetch("/api/user/logout", { method: "POST" });
+      const data = await response.json();
+      if (data.success) {
+        toast.success(data.message);
+        router.push("/");
+      } else toast.error(data.message);
+    } catch { toast.error("Logout failed"); }
+  };
+
+  return (
+    <>
+      {/* Backdrop overlay */}
+      <div
+        className={`fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${
+          isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
+        }`}
+        onClick={onClose}
+      />
+
+      {/* Sidebar drawer */}
+      <aside
+        className={`fixed top-0 left-0 h-full w-64 bg-white z-50 shadow-xl transform transition-transform duration-300 ease-in-out ${
+          isOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        {/* Close button */}
+        <div className="flex justify-end p-4">
+          <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
+            <X size={24} />
+          </button>
+        </div>
+
+        {/* Logo */}
+        <Link href="/" className="flex items-center gap-3 px-4 mb-6">
+          <img src="/logo.png" alt="PinSpace logo" className="h-10 w-10 object-contain" />
+          <span className="font-bold text-xl">PinSpace</span>
+        </Link>
+
+        {/* Navigation */}
+        <nav className="flex flex-col px-4 overflow-y-auto pb-24">
+          {NAV_ITEMS.map((item) => (
+            <NavItemComponent key={item.id} item={item} isExpanded={true} KeepActivation={false} showLabel={true} />
+          ))}
+          
+          <p className="text-[#565d6d] text-xs font-semibold mt-6 mb-2 px-2">Insights</p>
+          {INSIGHTS_ITEMS.map((item) => (
+            <NavItemComponent 
+              key={item.id} 
+              item={item} 
+              isExpanded={true} 
+              KeepActivation={false}
+              notifCount={item.id === "notifications" ? notifCount : undefined}
+              messageCount={item.id === "message" ? messageCount : undefined}
+              showLabel={true}
+            />
+          ))}
+
+          <p className="text-[#565d6d] text-xs font-semibold mt-6 mb-2 px-2">Settings</p>
+          <div 
+            onClick={() => setOpenSettings(!openSettings)}
+            className={`flex items-center gap-3 p-2 rounded-lg transition-colors cursor-pointer w-full
+              ${openSettings ? 'bg-[#ffe5e5] text-rose-600 font-medium' : 'text-gray-700 hover:bg-[#ffe5e5]'}`}
+          >
+            <Settings size={20} className="flex-shrink-0" />
+            <span className="text-sm font-medium">Settings</span>
+          </div>
+          
+          {openSettings && (
+            <div className="flex flex-col ml-6 mt-2 border-l-2 border-gray-200 pl-4">
+              <Link href="/feed/settings/account/edit" className="py-2 text-sm hover:text-rose-600 transition-colors">Edit Profile</Link>
+              <Link href="/feed/settings/account-management" className="py-2 text-sm hover:text-rose-600 transition-colors">Account Management</Link>
+              <Link href="/feed/settings/2fa" className="py-2 text-sm hover:text-rose-600 transition-colors">Two-Factor Auth</Link>
+              <Link href="/feed/settings/privacy-policy" className="py-2 text-sm hover:text-rose-600 transition-colors">Privacy Policy</Link>
+            </div>
+          )}
+        </nav>
+
+        {/* User section at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 bg-white">
+          <div className="flex items-center gap-3">
+            <UserSide display="none" onMouseEnter={() => {}} onMouseLeave={() => {}} />
+            <button 
+              onClick={handleLogout}
+              className="flex items-center gap-2 ml-auto p-2 hover:bg-[#ffe5e5] rounded-lg transition-colors"
+            >
+              <LogoutIcon size={20} />
+              <span className="text-sm font-medium">Logout</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </>
+  );
+};
+
+// Desktop Sidebar Component
 export const Sidebar = () => {
   const [openUserMenu, setOpenUserMenu] = useState(false);
   const [openSettings, setOpenSettings] = useState(false);
@@ -121,7 +322,6 @@ export const Sidebar = () => {
     }
     fetchNotifCount();
     
-    // Refresh count every 30 seconds
     const interval = setInterval(fetchNotifCount, 30000);
     return () => clearInterval(interval);
   }, []);
@@ -141,7 +341,6 @@ export const Sidebar = () => {
     }
     fetchMessageCount();
     
-    // Refresh count every 15 seconds
     const interval = setInterval(fetchMessageCount, 15000);
     return () => clearInterval(interval);
   }, []);
@@ -156,9 +355,6 @@ export const Sidebar = () => {
       } else toast.error(data.message);
     } catch { toast.error("Logout failed"); }
   };
-
-  const handleOpenUser = () => { if (userCloseTimeout.current) clearTimeout(userCloseTimeout.current); setOpenUserMenu(true); };
-  const handleCloseUser = () => { userCloseTimeout.current = setTimeout(() => setOpenUserMenu(false), 200); };
 
   return (
     <aside className="h-full w-[6vw] bg-white flex flex-col border border-[#dee1e6] shadow-md items-center py-4">
@@ -196,28 +392,28 @@ export const Sidebar = () => {
         </div>
       </nav>
 
-		<div 
-		className="relative flex flex-col items-center mt-4"
-		onMouseEnter={() => { if (userCloseTimeout.current) clearTimeout(userCloseTimeout.current); setOpenUserMenu(true); }}
-		onMouseLeave={() => { userCloseTimeout.current = setTimeout(() => setOpenUserMenu(false), 200); }}
-		>
-		<UserSide display={Display} onMouseEnter={() => {}} onMouseLeave={() => {}} />
+      <div 
+        className="relative flex flex-col items-center mt-4"
+        onMouseEnter={() => { if (userCloseTimeout.current) clearTimeout(userCloseTimeout.current); setOpenUserMenu(true); }}
+        onMouseLeave={() => { userCloseTimeout.current = setTimeout(() => setOpenUserMenu(false), 200); }}
+      >
+        <UserSide display={Display} onMouseEnter={() => {}} onMouseLeave={() => {}} />
 
-		{openUserMenu && (
-			<div className="absolute left-[200%] bottom-0 w-[150px] bg-white border border-[#dee1e6] rounded-md shadow-md z-30">
-			<div className="flex items-center gap-2 p-3 border-b border-[#dee1e6]">
-				<UserSide display="block" onMouseEnter={() => {}} onMouseLeave={() => {}} />
-				<CloseIcon size={18} className="absolute top-1 right-1 hover:cursor-pointer" onClick={() => setOpenUserMenu(false)} />
-			</div>
-			<div className="flex flex-col">
-				<div className="flex items-center gap-2 p-3 hover:bg-[#ffe5e5] cursor-pointer" onClick={handleLogout}>
-				<LogoutIcon size={18} />
-				<p className="text-sm font-semibold">Logout</p>
-				</div>
-			</div>
-			</div>
-		)}
-		</div>
+        {openUserMenu && (
+          <div className="absolute left-[200%] bottom-0 w-[150px] bg-white border border-[#dee1e6] rounded-md shadow-md z-30">
+            <div className="flex items-center gap-2 p-3 border-b border-[#dee1e6]">
+              <UserSide display="block" onMouseEnter={() => {}} onMouseLeave={() => {}} />
+              <CloseIcon size={18} className="absolute top-1 right-1 hover:cursor-pointer" onClick={() => setOpenUserMenu(false)} />
+            </div>
+            <div className="flex flex-col">
+              <div className="flex items-center gap-2 p-3 hover:bg-[#ffe5e5] cursor-pointer" onClick={handleLogout}>
+                <LogoutIcon size={18} />
+                <p className="text-sm font-semibold">Logout</p>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
     </aside>
   );
 };

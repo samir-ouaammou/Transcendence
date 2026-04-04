@@ -1,14 +1,17 @@
 import { prisma } from "@/lib/prisma";
-import { getUserId } from "@/app/utils/auth";
+import { getUserIdFromCookies } from "@/lib/user.service";
 import { NextResponse } from "next/server";
 import { pusherServer } from "@/lib/pusher";
 
 export async function POST(req: Request) {
-    const { content, userId, pinId } = await req.json();
+    const { content, pinId } = await req.json();
+
+    // Get userId from server-side session, not from client
+    const userId = await getUserIdFromCookies();
 
     if (!userId) {
         return NextResponse.json(
-            { error: "You must be logged in to like pins" },
+            { error: "You must be logged in to comment" },
             { status: 401 }
         );
     }
