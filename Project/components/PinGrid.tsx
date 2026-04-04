@@ -322,7 +322,6 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                 },
                 body: JSON.stringify({
                     pinId: activePin?.id,
-                    userId: getUserId(),
                     content: commentText,
                 })
             });
