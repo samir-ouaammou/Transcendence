@@ -37,7 +37,7 @@ const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount, messag
           ${isActive || KeepActivation ? 'bg-[#ffe5e5] text-rose-600 font-medium' : 'text-gray-700 hover:bg-[#ffe5e5]'}`}>
         <Icon size={20} />
 
-        <span className="absolute left-full ml-2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium">
+        <span className="absolute left-full ml-2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium bg-black text-white border border-black rounded px-2 py-1 z-50">
           {item.label}
         </span>
 
