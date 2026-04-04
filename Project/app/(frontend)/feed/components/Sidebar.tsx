@@ -181,10 +181,10 @@ export const Sidebar = () => {
         ))}
 
         <p className="text-[#565d6d] text-[10px] font-semibold mt-4 w-full text-center">Settings</p>
-        <div className="relative w-full flex justify-center" onMouseEnter={() => setOpenSettings(true)} onMouseLeave={() => setOpenSettings(false)}>
+        <div className="relative w-full flex justify-center" onClick={() => setOpenSettings(!openSettings)}>
           <NavItemComponent item={BOTTOM_NAV_ITEMS[0]} isExpanded={sidebarExpanded} KeepActivation={openSettings} />
           {openSettings && (
-            <section className="absolute left-[100%] top-0 ml-2 z-30 rounded-xl shadow-md">
+            <section className="absolute left-[100%] top-0 ml-2 z-30 rounded-xl shadow-md" onClick={(e) => e.stopPropagation()}>
               <div className="flex flex-col w-[230px] bg-white rounded-xl shadow-md p-2">
                 <Link href="/feed/settings/account/edit" className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md">Edit Profile</Link>
                 <Link href="/feed/settings/account-management" className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md">Account Management</Link>
