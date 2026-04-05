@@ -128,17 +128,17 @@ app.prepare().then(async () => {
 				io.to(PinOwnerId).emit("addcommentNotification", currentUser, pinImage, commentaire);			
 			})
 	
-			// friend Request notification
-			socket.on("sendFriendRequest", (currentUser, requestReceiverId) =>
+		// friend Request notification
+		socket.on("sendFriendRequest", (currentUser, requestReceiverId, friendshipId) =>
+		{
+			console.error("Friend request notification received");
+			if (!requestReceiverId)
 			{
-				console.error("Friend request notification received");
-				if (!requestReceiverId)
-				{
-					console.error("Missing requestReceiverId for sendFriendRequest");
-					return;
-				}
-				io.to(requestReceiverId).emit("FriendRequestNotification", currentUser);
-			});
+				console.error("Missing requestReceiverId for sendFriendRequest");
+				return;
+			}
+			io.to(requestReceiverId).emit("FriendRequestNotification", currentUser, friendshipId);
+		});
 	
 			// new friend notification after clicking accept
 			socket.on("newFriendRequest", ({ notifReceiver, sender }) =>

@@ -8,6 +8,7 @@ import { IoMdClose as CloseIcon } from "react-icons/io";
 import { IoLogOutOutline as LogoutIcon } from "react-icons/io5";
 import { User, NavItem, UserSideProps } from "@/lib/types";
 import { toast } from 'react-toastify';
+import useSocket from "@/lib/socket";
 
 const NAV_ITEMS: NavItem[] = [
   { id: 'home', label: 'Home', icon: Home, path: '/feed' },
@@ -143,6 +144,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const [openSettings, setOpenSettings] = useState(false);
   const [notifCount, setNotifCount] = useState(0);
   const [messageCount, setMessageCount] = useState(0);
+  const [currentUserId, setCurrentUserId] = useState<string | undefined>();
   const router = useRouter();
   const pathname = usePathname();
   const prevPathname = useRef(pathname);
@@ -167,9 +169,39 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     };
   }, [isOpen]);
 
-  // Fetch notification count
+  // Fetch current user ID for socket
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const user = await res.json();
+          setCurrentUserId(user?.id);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user:", error);
+      }
+    }
+    fetchUser();
+  }, []);
+
+  const socket = useSocket(currentUserId);
+
+  // Reset notification count when on notifications page
+  useEffect(() => {
+    if (pathname === "/feed/notifications") {
+      setNotifCount(0);
+    }
+  }, [pathname]);
+
+  // Fetch notification count (only if not on notifications page)
   useEffect(() => {
     async function fetchNotifCount() {
+      if (pathname === "/feed/notifications") {
+        setNotifCount(0);
+        return;
+      }
+      
       try {
         const res = await fetch("/api/notifications/count");
         if (res.ok) {
@@ -181,7 +213,34 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
       }
     }
     fetchNotifCount();
-  }, []);
+  }, [pathname]);
+
+  // Listen for socket events to update notification count in real-time
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleNewNotification = () => {
+      if (pathname !== "/feed/notifications") {
+        setNotifCount(prev => prev + 1);
+      }
+    };
+
+    socket.on("addLikeNotification", handleNewNotification);
+    socket.on("addcommentNotification", handleNewNotification);
+    socket.on("FriendRequestNotification", handleNewNotification);
+    socket.on("NewFriendNotification", handleNewNotification);
+    socket.on("followNotification", handleNewNotification);
+    socket.on("unfollowNotification", handleNewNotification);
+
+    return () => {
+      socket.off("addLikeNotification", handleNewNotification);
+      socket.off("addcommentNotification", handleNewNotification);
+      socket.off("FriendRequestNotification", handleNewNotification);
+      socket.off("NewFriendNotification", handleNewNotification);
+      socket.off("followNotification", handleNewNotification);
+      socket.off("unfollowNotification", handleNewNotification);
+    };
+  }, [socket, pathname]);
 
   // Fetch unread message count
   useEffect(() => {
@@ -302,14 +361,48 @@ export const Sidebar = () => {
   const [openSettings, setOpenSettings] = useState(false);
   const [notifCount, setNotifCount] = useState(0);
   const [messageCount, setMessageCount] = useState(0);
+  const [currentUserId, setCurrentUserId] = useState<string | undefined>();
   const userCloseTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const router = useRouter();
+  const pathname = usePathname();
   const Display = "block";
   const sidebarExpanded = true;
 
-  // Fetch notification count
+  // Fetch current user ID for socket
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (res.ok) {
+          const user = await res.json();
+          setCurrentUserId(user?.id);
+        }
+      } catch (error) {
+        console.error("Failed to fetch user:", error);
+      }
+    }
+    fetchUser();
+  }, []);
+
+  // Import socket hook dynamically to avoid issues
+  const socket = useSocket(currentUserId);
+
+  // Reset notification count when on notifications page
+  useEffect(() => {
+    if (pathname === "/feed/notifications") {
+      setNotifCount(0);
+    }
+  }, [pathname]);
+
+  // Fetch notification count (only if not on notifications page)
   useEffect(() => {
     async function fetchNotifCount() {
+      // Don't fetch if we're on the notifications page (they're being marked as read)
+      if (pathname === "/feed/notifications") {
+        setNotifCount(0);
+        return;
+      }
+      
       try {
         const res = await fetch("/api/notifications/count");
         if (res.ok) {
@@ -324,7 +417,36 @@ export const Sidebar = () => {
     
     const interval = setInterval(fetchNotifCount, 30000);
     return () => clearInterval(interval);
-  }, []);
+  }, [pathname]);
+
+  // Listen for socket events to update notification count in real-time
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleNewNotification = () => {
+      // Only increment if not on notifications page
+      if (pathname !== "/feed/notifications") {
+        setNotifCount(prev => prev + 1);
+      }
+    };
+
+    // Listen for all notification types
+    socket.on("addLikeNotification", handleNewNotification);
+    socket.on("addcommentNotification", handleNewNotification);
+    socket.on("FriendRequestNotification", handleNewNotification);
+    socket.on("NewFriendNotification", handleNewNotification);
+    socket.on("followNotification", handleNewNotification);
+    socket.on("unfollowNotification", handleNewNotification);
+
+    return () => {
+      socket.off("addLikeNotification", handleNewNotification);
+      socket.off("addcommentNotification", handleNewNotification);
+      socket.off("FriendRequestNotification", handleNewNotification);
+      socket.off("NewFriendNotification", handleNewNotification);
+      socket.off("followNotification", handleNewNotification);
+      socket.off("unfollowNotification", handleNewNotification);
+    };
+  }, [socket, pathname]);
 
   // Fetch unread message count
   useEffect(() => {

@@ -86,13 +86,6 @@ export interface searchProps
     setSearch: (value: string) => void;
 }
 
-export type User = {
-	userName:string
-	userImage:string
-	userEmail:string
-	userState:Boolean
-}
-
 export interface NavItem {
   id: string;
   label: string;
@@ -142,6 +135,14 @@ export interface Pin {
 
 export type NotificationType = "LIKE" | "COMMENT" | "FRIEND_REQUEST" | "FRIEND_ACCEPTED" | "NEW_FOLLOWER" | "NEW_UNFOLLOWER";
 
+export type User = {
+	userId?: string
+	userName: string
+	userImage: string
+	userEmail: string
+	userState: Boolean
+}
+
 export type Notification = {
     id?             : string;
     Textcontent     : string;
@@ -151,4 +152,5 @@ export type Notification = {
     fromUserId?     : string;
     read            : boolean;
     type            : NotificationType;
+    friendshipId?   : string | null;
 };

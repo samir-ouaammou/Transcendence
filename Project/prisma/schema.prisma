@@ -67,8 +67,9 @@ model Pin {
   board       Board?     @relation(fields: [boardId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  likes    Like[]
-  comments Comment[]
+  likes         Like[]
+  comments      Comment[]
+  notifications Notification[]
 }
 
 model Conversation {
@@ -252,7 +253,16 @@ model Notification {
 
   // Optional reference to related entities
   friendshipId String?
+  
+  // Reference to pin for like/comment notifications
+  pinId String?
+  pin   Pin?    @relation(fields: [pinId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([fromUserId])
+  
+  // Prevent duplicate notifications: same type from same user to same user
+  // For FRIEND_REQUEST/FRIEND_ACCEPTED: unique by (userId, fromUserId, type, friendshipId)
+  // For LIKE/COMMENT: unique by (userId, fromUserId, type, pinId)
+  @@unique([userId, fromUserId, type, friendshipId, pinId])
 }

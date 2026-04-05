@@ -19,12 +19,43 @@ export async function GET() {
           image: true,
         },
       },
+      pin: {
+        select: {
+          id: true,
+          imageUrl: true,
+        },
+      },
     },
     orderBy: { createdAt: "desc" },
   });
 
-  return Response.json(notifications);
+  const seen = new Set<string>();
+  const idsToDelete: string[] = [];
+  const deduplicated = notifications.filter((n) => {
+    const key =
+      n.type === "LIKE" || n.type === "COMMENT"
+        ? `${n.type}-${n.fromUserId}-${n.pinId ?? "null"}`
+        : `${n.type}-${n.fromUserId}`;
+
+    if (seen.has(key)) {
+      idsToDelete.push(n.id); // mark duplicate for cleanup
+      return false;
+    }
+    seen.add(key);
+    return true;
+  });
+
+  // Auto-clean duplicate records from DB in the background (fire and forget)
+  if (idsToDelete.length > 0) {
+    prisma.notification
+      .deleteMany({ where: { id: { in: idsToDelete } } })
+      .catch((e) => console.error("Failed to cleanup duplicate notifications:", e));
+  }
+
+  return Response.json(deduplicated);
 }
+
+
 
 // PATCH - Mark notifications as read
 export async function PATCH(req: Request) {

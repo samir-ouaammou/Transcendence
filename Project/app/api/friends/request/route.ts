@@ -39,14 +39,38 @@ export async function POST(req: Request) {
   });
 
   // Create notification for the recipient
-  await prisma.notification.create({
-    data: {
-      type: "FRIEND_REQUEST",
-      userId: userId, // The person receiving the notification
-      fromUserId: currentUserId, // The person who sent the request
-      friendshipId: friendship.id,
-    },
-  });
+  // Use findFirst + create/update instead of upsert because Prisma's compound unique
+  // input type doesn't accept null for nullable fields (known Prisma limitation)
+  try {
+    const existingNotif = await prisma.notification.findFirst({
+      where: {
+        userId: userId,
+        fromUserId: currentUserId,
+        type: "FRIEND_REQUEST",
+        friendshipId: friendship.id,
+        pinId: null,
+      },
+    });
+
+    if (existingNotif) {
+      await prisma.notification.update({
+        where: { id: existingNotif.id },
+        data: { read: false },
+      });
+    } else {
+      await prisma.notification.create({
+        data: {
+          type: "FRIEND_REQUEST",
+          userId: userId,
+          fromUserId: currentUserId,
+          friendshipId: friendship.id,
+        },
+      });
+    }
+  } catch {
+    // Ignore duplicate key errors - notification already exists
+    console.log("Notification already exists, skipping creation");
+  }
 
   return new Response(
     JSON.stringify({
@@ -65,7 +89,7 @@ export async function DELETE(req: Request) {
   const { userId } = await req.json();
   if (!userId) return new Response("userId is required", { status: 400 });
 
-  const friendship = await prisma.friendship.findFirst({
+  const friendships = await prisma.friendship.findMany({
     where: {
       OR: [
         { userAId: currentUserId, userBId: userId, status: "PENDING" },
@@ -74,18 +98,34 @@ export async function DELETE(req: Request) {
     },
   });
 
-  if (!friendship) {
+  if (friendships.length === 0) {
+    // Also try to aggressively delete any leftover friend request notifications
+    // from this user just to be absolutely sure the UI clears
+    await prisma.notification.deleteMany({
+      where: {
+        userId: currentUserId,
+        fromUserId: userId,
+        type: "FRIEND_REQUEST",
+      },
+    });
     return new Response("No pending request found", { status: 404 });
   }
 
-  // Delete any notifications related to this friend request
+  const friendshipIds = friendships.map(f => f.id);
+
+  // Delete any notifications related to ALL these friend requests
   await prisma.notification.deleteMany({
     where: {
-      friendshipId: friendship.id,
+      OR: [
+        { friendshipId: { in: friendshipIds } },
+        { userId: currentUserId, fromUserId: userId, type: "FRIEND_REQUEST" } // catch-all for missing relations
+      ]
     },
   });
 
-  await prisma.friendship.delete({ where: { id: friendship.id } });
+  await prisma.friendship.deleteMany({
+    where: { id: { in: friendshipIds } }
+  });
 
   return new Response(
     JSON.stringify({

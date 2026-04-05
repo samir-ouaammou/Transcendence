@@ -6,7 +6,7 @@ import { getUserId } from "@/app/utils/auth";
 import { _custom } from "zod/v4/core";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import useSocket  from "@/lib/socket";
-import { getCurrentUser } from "@/lib/user.service";
+import { fetchCurrentUser, CurrentUser } from "@/lib/client-user";
 import {comment, Pin} from "@/lib/types"
 import { pusherClient } from "@/lib/pusher";
 
@@ -29,13 +29,13 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     const query = searchParamsHook.get('query')?.toLocaleLowerCase() || "";
     const tag = searchParamsHook.get('tag')?.toLocaleLowerCase() || "";
     const sort = searchParamsHook.get('sort') || "";
-    const [currentUser, setCurrentUser] = useState<object | null>(null);
+    const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
     useEffect(()=>
     {
         async function getuser ()
         {
-            const currentUser = await getCurrentUser();
-            setCurrentUser(currentUser);
+            const user = await fetchCurrentUser();
+            setCurrentUser(user);
         }
         getuser();
     },[])
@@ -296,14 +296,17 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     content: commentText,
                 })
             });
-            // handle comment notif
-            if (response.ok && socket && currentUser && activePin)
+            // handle comment notif - only notify if it's not our own pin
+            if (response.ok && socket && currentUser && activePin && activePin.user?.id !== currentUser.id)
                 {
-                    // console.error("sending comment notification\n");
-                    // console.error("ownerId :  " + activePin.user?.id);
-                    // console.error("currentUserId :  " + currentUser.id);
-                    // console.error("sending to room: " + activePin.user?.id);
-                    socket.emit("sendComment", activePin.user?.id, currentUser.username, activePin.imageUrl, commentText);
+                    const senderData = {
+                        odUserId: currentUser.id,
+                        userName: currentUser.username || currentUser.name,
+                        userImage: currentUser.image || "",
+                        userEmail: "",
+                        userState: true
+                    };
+                    socket.emit("sendComment", activePin.user?.id, senderData, activePin.imageUrl, commentText);
                 }
                     
             const res = await response.json();
@@ -420,10 +423,17 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     pinId: activePin?.id
                 })
             });
-                // handleLike notif
-            if (response.ok && socket && currentUser && activePin)
+                // handleLike notif - only notify if it's not our own pin
+            if (response.ok && socket && currentUser && activePin && activePin.user?.id !== currentUser.id)
             {
-                socket.emit("sendLike", activePin?.user?.id, currentUser.username, activePin?.imageUrl); //pinLink to handle later					
+                const senderData = {
+                    userId: currentUser.id,
+                    userName: currentUser.username || currentUser.name,
+                    userImage: currentUser.image || "",
+                    userEmail: "",
+                    userState: true
+                };
+                socket.emit("sendLike", activePin?.user?.id, senderData, activePin?.imageUrl);
             }
                 
             const data = await response.json();
