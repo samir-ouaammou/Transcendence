@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-
+import { getCurrentUser } from "@/lib/user.service";
+import  useSocket  from "@/lib/socket";
 type FriendStatus = "none" | "pending" | "accepted";
 
 interface Relationship {
@@ -18,13 +18,18 @@ export function renderButtons({
   actionLoading,
   onFollowToggle,
   onFriendAction,
-}: {
+  profileId, currentUser, socket }: {
   relationship: Relationship | null;
   fetching: boolean;
   actionLoading: boolean;
   onFollowToggle: () => void;
   onFriendAction: () => void;
+  profileId: string;
+  currentUserId?: { id?: string | undefined; username?: string | undefined; userName?: string | undefined; name?: string | undefined; } | null,
+  socket?: ReturnType<typeof useSocket>
 }) {
+
+
   if (fetching) {
     return (
       <div className="flex gap-10 mt-10 text-center opacity-70">
@@ -45,7 +50,15 @@ export function renderButtons({
   const friendText = (() => {
     if (relationship.friendStatus === "accepted") return "Friends ✓";
     if (relationship.friendStatus === "pending") {
-        if (relationship.requestType === "sent") return "Request Sent";
+        if (relationship.requestType === "sent") 
+          {
+            if (socket && currentUser)
+              {
+                console.error("Emitting data to the server : " + currentUser + " " + profileId);
+                socket.emit("sendFriendRequest", currentUser, profileId);
+              }          
+            return "Request Sent";
+          }
         if (relationship.requestType === "received") return "Accept Request";
     }
     return "Add Friend";
@@ -93,7 +106,9 @@ export async function handleFollowToggle(
   relationship: Relationship | null,
   setRelationship: React.Dispatch<React.SetStateAction<Relationship | null>>,
   setActionLoading: React.Dispatch<React.SetStateAction<boolean>>,
-  profileId: string
+  profileId: string,
+  currentUserId?: { id?: string | undefined; username?: string | undefined; userName?: string | undefined; name?: string | undefined; } | null,
+  socket?: ReturnType<typeof useSocket>
 ) {
   if (!relationship) return;
 
@@ -115,7 +130,18 @@ export async function handleFollowToggle(
         setRelationship((prev) =>
           prev ? { ...prev, isFollowing: true } : null
         );
-      } else {
+		if (socket && currentUserId)
+		{
+			console.error("Emitting followNotification", "profileId(followed): " + profileId + " currentUserId: " + currentUserId);
+			socket.emit("followNotification", profileId, currentUserId);
+		}
+      } else
+	  {
+		if (socket && currentUserId && relationship.isFollowing === true)
+		{
+			console.error("Emitting unfollowNotification", "profileId(followed): " + profileId + " currentUserId: " + currentUserId);
+			socket.emit("unfollowNotification", profileId, currentUserId);
+		}	
         // Unfollowing - also removes friendship, update both states
         setRelationship((prev) =>
           prev ? { 
@@ -207,6 +233,17 @@ export default function FriendFollow({ profileId }: { profileId: string }) {
   const [relationship, setRelationship] = useState<Relationship | null>(null);
   const [fetching, setFetching] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
+  const [currentUser, setCurrentUser] = useState<{ id?: string; username?: string; userName?: string; name?: string } | null>(null);
+  const socket = useSocket(currentUser?.id || "");
+
+  useEffect(() => {
+    async function loadCurrentUser() {
+      const user = await getCurrentUser();
+      setCurrentUser(user);
+    }
+
+    void loadCurrentUser();
+  }, []);
 
   useEffect(() => {
     let isCurrent = true;
@@ -233,11 +270,11 @@ export default function FriendFollow({ profileId }: { profileId: string }) {
   }, [profileId]);
 
   const onFollowToggle = () =>
-    handleFollowToggle(relationship, setRelationship, setActionLoading, profileId);
+    handleFollowToggle(relationship, setRelationship, setActionLoading, profileId, currentUser, socket);
   const onFriendAction = () =>
     handleFriendAction(relationship, setRelationship, setActionLoading, profileId);
 
   return renderButtons({
-    relationship, fetching, actionLoading, onFollowToggle, onFriendAction,
+    relationship, fetching, actionLoading, onFollowToggle, onFriendAction,profileId, currentUser , socket
   });
 }

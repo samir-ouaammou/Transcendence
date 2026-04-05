@@ -96,6 +96,81 @@ app.prepare().then(async () => {
 			io.to(conversationId).emit("messagesRead", conversationId);
 		});
 
+						///// Notification Part
+		// should handle pinLink later do not forget
+
+		// like notification
+		socket.on("sendLike", (PinOwnerId , currentUser, pinImage) =>
+			{
+				console.error(`Like notification received\n`);
+				console.error(`PinOwnerId : ${PinOwnerId}`);
+				if (currentUser)
+					console.error(`currentUser is available`);
+				if (pinImage)
+					console.error(`pinImage is not null`);
+				
+				io.to(PinOwnerId).emit("addLikeNotification", currentUser, pinImage);			
+			})
+	
+			// comment notification
+			socket.on("sendComment", (PinOwnerId, currentUser, pinImage, commentaire) =>
+			{
+				console.error(`Comment notification received\n`);
+	
+				console.error(`PinOwnerId : ${PinOwnerId}`);
+				if (currentUser)
+					console.error(`currentUser is available`);
+				if (pinImage)
+					console.error(`pinImage is not null`);
+				
+				console.log(`comment content : ${commentaire}`);
+				
+				io.to(PinOwnerId).emit("addcommentNotification", currentUser, pinImage, commentaire);			
+			})
+	
+			// friend Request notification
+			socket.on("sendFriendRequest", (currentUser, requestReceiverId) =>
+			{
+				console.error("Friend request notification received");
+				if (!requestReceiverId)
+				{
+					console.error("Missing requestReceiverId for sendFriendRequest");
+					return;
+				}
+				io.to(requestReceiverId).emit("FriendRequestNotification", currentUser);
+			});
+	
+			// new friend notification after clicking accept
+			socket.on("newFriendRequest", ({ notifReceiver, sender }) =>
+			{
+				if (notifReceiver && sender) {
+					console.error(`they aren't null notifReceiver: ${notifReceiver}, friendRequestSender: ${sender}`);
+				}
+				io.to(notifReceiver).emit("NewFriendNotification", sender);
+			});
+	
+			// follow notification
+			socket.on("followNotification", (followedId, follower ) =>
+			{
+				console.error("I reach hereee");
+				console.error(`followedId : ${followedId}`);
+				console.error(`follower : ${follower}`);
+	
+				if (!followedId) {
+					console.error("Missing followedId for followNotification");
+					return;
+				}
+	
+				io.to(followedId).emit("followNotification", follower);
+			});
+	
+			// unfollow notification
+			socket.on("unfollowNotification", (unfollowedId, unfollower) =>
+			{
+				console.error(`unfollowNotification received for unfollowedId: ${unfollowedId}`);
+				io.to(unfollowedId).emit("unfollowNotification", unfollower);
+			});
+			// 
 		socket.on("disconnect", () =>
 		{
 			if (userId)

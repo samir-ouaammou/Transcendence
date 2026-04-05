@@ -106,3 +106,49 @@ export type UserSideProps = {
 	onMouseEnter?: () => void;
 	onMouseLeave?: () => void;
 };
+
+export interface comment {
+    id: string;
+    content: string;
+    createdAt: Date;
+    user: {
+        id: string;
+        username: string | null;
+        image: string | null;
+    };
+    likeComments?: { userId: string }[];
+    _count?: { likeComments: number };
+}
+
+export interface Pin {
+    id: string;
+    imageUrl: string;
+    title?: string | null;
+    tags?: string[];
+    description?: string | null;
+    createdAt: Date | string;
+    user?: {
+        id: string;
+        username: string | null;
+        image?: string | null;
+    };
+    _count?: {
+        likes?: number;
+        comments?: number;
+    };
+    likes?: any[];
+    comments?: comment[];
+}
+
+export type NotificationType = "LIKE" | "COMMENT" | "FRIEND_REQUEST" | "FRIEND_ACCEPTED" | "NEW_FOLLOWER" | "NEW_UNFOLLOWER";
+
+export type Notification = {
+    id?             : string;
+    Textcontent     : string;
+    Sender          : User;
+    Commentaire?    : string;
+    PinImage?       : string | null;
+    fromUserId?     : string;
+    read            : boolean;
+    type            : NotificationType;
+};

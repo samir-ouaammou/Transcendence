@@ -5,52 +5,11 @@ import { Heart, MessageCircle, Edit, Maximize2, X } from 'lucide-react';
 import { getUserId } from "@/app/utils/auth";
 import { _custom } from "zod/v4/core";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
-import { bigint } from "zod";
-import { Oooh_Baby } from "next/font/google";
-import { dmmfToRuntimeDataModel } from "@prisma/client/runtime/client";
-
-interface LikeComment {
-    id: string;
-    createdAt: Date;
-    userId: string;
-    commentId: string;
-    comment?: Comment;
-}
-
-interface comment {
-    id: string;
-    content: string;
-    createdAt: Date;
-    user: {
-        id: string;
-        username: string | null;
-        image: string | null;
-    };
-    likeComments?: { userId: string }[];
-    _count?: { likeComments: number };
-}
-
-interface Pin {
-    id: string;
-    imageUrl: string;
-    title?: string | null;
-    tags?: string[];
-    description?: string | null;
-    createdAt: Date | string;
-    user?: {
-        id: string;
-        username: string | null;
-        image?: string | null;
-    };
-    _count?: {
-        likes?: number;
-        comments?: number;
-    };
-    likes?: any[];
-    comments?: comment[];
-}
-
+import useSocket  from "@/lib/socket";
+import { getCurrentUser } from "@/lib/user.service";
+import {comment, Pin} from "@/lib/types"
 import { pusherClient } from "@/lib/pusher";
+
 export default function PinGrid({ userId }: { userId: string | undefined }) {
     const router = useRouter();
 
@@ -70,6 +29,18 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     const query = searchParamsHook.get('query')?.toLocaleLowerCase() || "";
     const tag = searchParamsHook.get('tag')?.toLocaleLowerCase() || "";
     const sort = searchParamsHook.get('sort') || "";
+    const [currentUser, setCurrentUser] = useState<object | null>(null);
+    useEffect(()=>
+    {
+        async function getuser ()
+        {
+            const currentUser = await getCurrentUser();
+            setCurrentUser(currentUser);
+        }
+        getuser();
+    },[])
+
+    const socket = useSocket(currentUser?.id || "");
 
     useEffect(() => {
         const channel = pusherClient.subscribe('pin-interaction');
@@ -325,6 +296,16 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     content: commentText,
                 })
             });
+            // handle comment notif
+            if (response.ok && socket && currentUser && activePin)
+                {
+                    // console.error("sending comment notification\n");
+                    // console.error("ownerId :  " + activePin.user?.id);
+                    // console.error("currentUserId :  " + currentUser.id);
+                    // console.error("sending to room: " + activePin.user?.id);
+                    socket.emit("sendComment", activePin.user?.id, currentUser.username, activePin.imageUrl, commentText);
+                }
+                    
             const res = await response.json();
             if (res.status === 200) {
                 const newComment: comment = {
@@ -439,6 +420,12 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     pinId: activePin?.id
                 })
             });
+                // handleLike notif
+            if (response.ok && socket && currentUser && activePin)
+            {
+                socket.emit("sendLike", activePin?.user?.id, currentUser.username, activePin?.imageUrl); //pinLink to handle later					
+            }
+                
             const data = await response.json();
             if (data.action === 'like') {
                 setActivePin(prev => {
