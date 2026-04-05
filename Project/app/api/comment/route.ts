@@ -34,6 +34,24 @@ export async function POST(req: Request) {
             }
         })
 
+        // Get pin owner to create notification
+        const pin = await prisma.pin.findUnique({
+            where: { id: pinId },
+            select: { userId: true }
+        });
+
+        // Create notification for pin owner (only if it's not the same user)
+        if (pin && pin.userId !== userId) {
+            await prisma.notification.create({
+                data: {
+                    type: "COMMENT",
+                    userId: pin.userId,
+                    fromUserId: userId,
+                    pinId: pinId,
+                }
+            });
+        }
+
         const allLike = await prisma.comment.count({ where: { pinId: pinId } });
         pusherServer.trigger(`pin-interaction`, 'pin-Comment', {
             "pinId": pinId,
@@ -50,6 +68,9 @@ export async function POST(req: Request) {
     }
     catch (error) {
         console.log("error while creating comment section: ", error)
+        return NextResponse.json(
+            { error: "Failed to create comment" },
+            { status: 500 }
+        );
     }
 }
-

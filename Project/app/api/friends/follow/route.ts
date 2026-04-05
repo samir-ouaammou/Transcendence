@@ -1,38 +1,55 @@
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/user.service";
+import { getUserIdFromCookies } from "@/lib/user.service";
 
 export async function POST(req: Request) {
-  const user = await getCurrentUser();
+  const currentUserId = await getUserIdFromCookies();
 
-  if (!user) {
+  if (!currentUserId) {
     return new Response("Unauthorized", { status: 401 });
   }
 
   const { userId } = await req.json();
-  if (user.id === userId) {
+  if (currentUserId === userId) {
     return new Response("Can't follow yourself", { status: 400 });
   }
 
-  const follow = await prisma.follow.upsert({
+  // Check if already following
+  const existingFollow = await prisma.follow.findUnique({
     where: {
       followerId_followingId: {
-        followerId: user.id,
+        followerId: currentUserId,
         followingId: userId,
       },
     },
-    update: {},
-    create: {
-      followerId: user.id,
-      followingId: userId,
-    },
   });
 
-  return Response.json(follow);
+  // Only create follow if not already following
+  if (!existingFollow) {
+    const follow = await prisma.follow.create({
+      data: {
+        followerId: currentUserId,
+        followingId: userId,
+      },
+    });
+
+    // Create notification for the user being followed
+    await prisma.notification.create({
+      data: {
+        type: "NEW_FOLLOWER",
+        userId: userId, // Person being followed receives notification
+        fromUserId: currentUserId, // Person who followed
+      },
+    });
+
+    return Response.json(follow);
+  }
+
+  return Response.json({ message: "Already following" });
 }
 
 export async function DELETE(req: Request) {
-  const user = await getCurrentUser();
-  if (!user) {
+  const currentUserId = await getUserIdFromCookies();
+  if (!currentUserId) {
     return new Response("Unauthorized", { status: 401 });
   }
 
@@ -46,7 +63,7 @@ export async function DELETE(req: Request) {
     await prisma.follow.delete({
       where: {
         followerId_followingId: {
-          followerId: user.id,
+          followerId: currentUserId,
           followingId: userId,
         },
       },
@@ -54,12 +71,21 @@ export async function DELETE(req: Request) {
       // Ignore if follow doesn't exist
     });
 
+    // Delete the follow notification if exists
+    await prisma.notification.deleteMany({
+      where: {
+        type: "NEW_FOLLOWER",
+        userId: userId,
+        fromUserId: currentUserId,
+      },
+    });
+
     // Also remove any friendship between the two users
     await prisma.friendship.deleteMany({
       where: {
         OR: [
-          { userAId: user.id, userBId: userId },
-          { userAId: userId, userBId: user.id },
+          { userAId: currentUserId, userBId: userId },
+          { userAId: userId, userBId: currentUserId },
         ],
       },
     });

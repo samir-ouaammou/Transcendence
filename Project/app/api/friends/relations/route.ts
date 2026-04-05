@@ -1,11 +1,11 @@
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/user.service";
+import { getUserIdFromCookies } from "@/lib/user.service";
 import { NextResponse } from "next/server";
 
 export async function GET(request: Request) {
-  const currentUser = await getCurrentUser();
+  const currentUserId = await getUserIdFromCookies();
 
-  if (!currentUser) {
+  if (!currentUserId) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -19,7 +19,7 @@ export async function GET(request: Request) {
     );
   }
 
-  if (currentUser.id === targetId) {
+  if (currentUserId === targetId) {
     return NextResponse.json({
       friendStatus: "none",
       requestType: null,
@@ -32,7 +32,7 @@ export async function GET(request: Request) {
     const follow = await prisma.follow.findUnique({
       where: {
         followerId_followingId: {
-          followerId: currentUser.id,
+          followerId: currentUserId,
           followingId: targetId,
         },
       },
@@ -41,8 +41,8 @@ export async function GET(request: Request) {
     const friendship = await prisma.friendship.findFirst({
       where: {
         OR: [
-          { userAId: currentUser.id, userBId: targetId },
-          { userAId: targetId, userBId: currentUser.id },
+          { userAId: currentUserId, userBId: targetId },
+          { userAId: targetId, userBId: currentUserId },
         ],
       },
       select: { id: true, status: true, requestedById: true },
@@ -57,7 +57,7 @@ export async function GET(request: Request) {
       if (friendship.status === "PENDING") {
         friendStatus = "pending";
         requestType =
-          friendship.requestedById === currentUser.id ? "sent" : "received";
+          friendship.requestedById === currentUserId ? "sent" : "received";
       } else if (friendship.status === "ACCEPTED") {
         friendStatus = "accepted";
         requestType = null;

@@ -32,6 +32,24 @@ export async function POST(req: Request) {
 
         const allLike = await prisma.like.count({ where: {pinId: pinId} });
 
+        // Get pin owner to create notification
+        const pin = await prisma.pin.findUnique({
+            where: { id: pinId },
+            select: { userId: true }
+        });
+
+        // Create notification for pin owner (only if it's not the same user)
+        if (pin && pin.userId !== userId) {
+            await prisma.notification.create({
+                data: {
+                    type: "LIKE",
+                    userId: pin.userId,
+                    fromUserId: userId,
+                    pinId: pinId,
+                }
+            });
+        }
+
         pusherServer.trigger('pin-interaction' , 'pin-like&unlike', {
             "pinId": pinId,
             "newLikeCount": allLike,
@@ -51,6 +69,15 @@ export async function POST(req: Request) {
             }
         });
 
+        // Delete the like notification if it exists
+        await prisma.notification.deleteMany({
+            where: {
+                type: "LIKE",
+                fromUserId: userId,
+                pinId: pinId,
+            }
+        });
+
         const allLike = await prisma.like.count({ where: {pinId: pinId} });
 
         pusherServer.trigger('pin-interaction' , 'pin-like&unlike', {
@@ -62,4 +89,3 @@ export async function POST(req: Request) {
         return NextResponse.json({ action: 'unliked', newLikeCount: allLike })
     }
 }
-
