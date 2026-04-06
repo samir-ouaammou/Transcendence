@@ -65,8 +65,15 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 		socket.emit("joinRoom", conversationId);
 
 		const onReceiveMessage = (data: any) => {
-			if (data.message?.sender) {
-				setMessages((prev) => [...prev, data.message]);
+			// Only add message if it's from someone else (not the current user)
+			// This prevents duplicates since we add our own messages immediately after sending
+			if (data.message?.sender && data.message.sender.id !== currentUserId) {
+				setMessages((prev) => {
+					// Check if message already exists to prevent duplicates
+					const exists = prev.some(msg => msg.id === data.message.id);
+					if (exists) return prev;
+					return [...prev, data.message];
+				});
 			}
 		};
 
@@ -75,7 +82,7 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 		return () => {
 			socket.off("receiveMessage", onReceiveMessage);
 		};
-	}, [socket, conversationId]);
+	}, [socket, conversationId, currentUserId]);
 
 	const friend = conversation?.participants[0]?.user;
 	const friendName = friend?.username;
@@ -84,18 +91,31 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 	async function sendMessage() {
 		if (!input.trim())
 			return;
+		
+		const messageContent = input.trim();
+		setInput(''); // Clear input immediately for better UX
+		
 		try {
 			const res = await fetch(`/api/chat/messages/${conversationId}`, {
 				method: "POST",
 				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify({ conversationId, content: input }),
+				body: JSON.stringify({ conversationId, content: messageContent }),
 			});
 
 			if (!res.ok)
 				throw new Error("Failed to send message");
 
 			const newMessage = await res.json();
+			
+			// Add message to local state immediately
+			setMessages((prev) => {
+				// Check if message already exists to prevent duplicates
+				const exists = prev.some(msg => msg.id === newMessage.id);
+				if (exists) return prev;
+				return [...prev, newMessage];
+			});
 
+			// Emit to socket for other participants
 			socket?.emit("sendMessage", {
 				conversationId,
 				message: newMessage,
@@ -104,6 +124,8 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 			});
 		} catch (err) {
 			console.error(err);
+			// Restore input on error
+			setInput(messageContent);
 		}
 	}
 
@@ -154,11 +176,11 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 					placeholder="Type your message here..."
 					value={input}
 					onChange={(e) => setInput(e.target.value)}
-					onKeyDown={(e) => { if (e.key === "Enter") { sendMessage(); setInput(''); } }}
+					onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendMessage(); } }}
 					className="text-sm w-full h-[38px] rounded-xl pl-3 bg-[#f6f5f4] border-2 border-[#E5E7EB]"
 				/>
 				<div
-					onClick={() => { sendMessage(); setInput(''); }}
+					onClick={() => sendMessage()}
 					className="bg-[#DC2E4E] rounded-full p-2 cursor-pointer transition-transform hover:scale-110 active:scale-95"
 				>
 					<Icon size={22} color="#fff" />

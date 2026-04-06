@@ -33,7 +33,7 @@ export async function POST() {
       },
     });
 
-    const qr = await QRCode.toDataURL(secret.otpauth_url);
+    const qr = await QRCode.toDataURL(secret.otpauth_url ?? "");
     return NextResponse.json({ success: true, qr });
   } catch (error) {
     return NextResponse.json({

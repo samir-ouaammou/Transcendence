@@ -1,13 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import axios from "axios";
 import { validatedPasswordSchema } from "@/app/api/auth/utils/validationSchema";
 import Alert from "@/app/(frontend)/(auth)/components/Alert";
 import Spinner from "../components/Spinner";
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
 
@@ -121,5 +121,13 @@ export default function ResetPasswordPage() {
         </form>
       </div>
     </section>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<div className="flex justify-center items-center min-h-screen"><Spinner /></div>}>
+      <ResetPasswordForm />
+    </Suspense>
   );
 }

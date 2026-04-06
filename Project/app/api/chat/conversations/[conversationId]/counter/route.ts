@@ -10,9 +10,15 @@ export async function checkParticipant(userId: string, conversationId: string) {
 }
 export async function GET(
   req: Request,
-  { params }: { params: { conversationId: string } },
+  { params }: { params: Promise<{ conversationId: string }> },
 ) {
   const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return NextResponse.json(
+      { error: "Unauthorized", message: "Not logged in." },
+      { status: 401 },
+    );
+  }
   const { conversationId } = await params;
 
   const participant = await checkParticipant(currentUser.id, conversationId);
@@ -36,10 +42,16 @@ export async function GET(
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { conversationId: string } },
+  { params }: { params: Promise<{ conversationId: string }> },
 ) {
   const { conversationId } = await params;
   const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return NextResponse.json(
+      { error: "Unauthorized", message: "Not logged in." },
+      { status: 401 },
+    );
+  }
 
   await prisma.message.updateMany({
     where: {

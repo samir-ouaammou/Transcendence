@@ -255,30 +255,36 @@ export default function Notifications() {
 
 
     // Real-time socket listeners
-    // When the user is ON the notifications page, we do NOT re-fetch on socket events.
-    // Re-fetching here causes race conditions with the initial fetch and produces duplicate
-    // state entries. The Sidebar already handles incrementing the badge count.
-    // We only need to handle the case where a new notification arrives WHILE user is on page.
+    // When the user is ON the notifications page, we should see new notifications appear in real-time
     useEffect(() => {
         if (!socket || !currentUser) return;
 
-        // When a new notification arrives while on the page, just re-fetch once
+        // When a new notification arrives while on the page, re-fetch to get the latest
         // Use a debounced single fetch instead of per-event fetches
         let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
-        const handleAnyNotification = () => {
+        const handleAnyNotification = (...args: any[]) => {
+            console.log("Notification received:", args);
             if (debounceTimer) clearTimeout(debounceTimer);
             debounceTimer = setTimeout(() => {
                 fetchNotificationsFromDB();
             }, 300);
         };
 
+        // Set up listeners
         socket.on("addLikeNotification", handleAnyNotification);
         socket.on("addcommentNotification", handleAnyNotification);
         socket.on("FriendRequestNotification", handleAnyNotification);
         socket.on("NewFriendNotification", handleAnyNotification);
         socket.on("followNotification", handleAnyNotification);
         socket.on("unfollowNotification", handleAnyNotification);
+
+        // If socket reconnects, re-fetch notifications
+        const handleReconnect = () => {
+            console.log("Socket reconnected, refreshing notifications");
+            fetchNotificationsFromDB();
+        };
+        socket.on("connect", handleReconnect);
 
         return () => {
             if (debounceTimer) clearTimeout(debounceTimer);
@@ -288,6 +294,7 @@ export default function Notifications() {
             socket.off("NewFriendNotification", handleAnyNotification);
             socket.off("followNotification", handleAnyNotification);
             socket.off("unfollowNotification", handleAnyNotification);
+            socket.off("connect", handleReconnect);
         };
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [socket, currentUser]);

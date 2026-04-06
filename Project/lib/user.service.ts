@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
+import { User } from "@prisma/client";
+
+type SafeUser = Omit<User, "password">;
 
 export async function getUserIdFromCookies(): Promise<string | null> {
   try {
@@ -22,7 +25,7 @@ export async function getUserIdFromCookies(): Promise<string | null> {
   }
 }
 
-export async function getUserById(id: string): Promise<object | null> {
+export async function getUserById(id: string): Promise<SafeUser | null> {
   try {
     if (!id) return null;
 
@@ -37,7 +40,7 @@ export async function getUserById(id: string): Promise<object | null> {
   }
 }
 
-export async function getCurrentUser() {
+export async function getCurrentUser(): Promise<SafeUser | null> {
   const id = await getUserIdFromCookies();
   if (!id) return null;
 
@@ -143,6 +146,13 @@ export async function updateUserPassword(
       return {
         success: false,
         message: "New password must be different from current password",
+      };
+    }
+
+    if (!user.password) {
+      return {
+        success: false,
+        message: "User has no password set",
       };
     }
 

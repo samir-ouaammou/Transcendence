@@ -5,7 +5,6 @@ import axios from "axios";
 import { toast } from "react-toastify";
 
 interface TwoFASettings {
-  userId: string;
   isEnabled: boolean;
 }
 

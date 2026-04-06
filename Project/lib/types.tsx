@@ -58,7 +58,7 @@ export interface Message {
     sender: {
         id: string;
         username: string;
-        avatar?: string;
+        image?: string;
     };
 	createdAt: string;
 }
@@ -67,7 +67,7 @@ export interface Participant {
     user: {
         id: string;
         username: string;
-        avatar?: string;
+        image?: string;
     };
 }
 

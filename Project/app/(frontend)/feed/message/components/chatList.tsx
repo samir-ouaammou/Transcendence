@@ -199,7 +199,7 @@ function useSidebarData(activeConversationId:string | null)
 
 	useEffect(() =>
 	{
-		if (!socket)
+		if (!socket || !currentUser)
 			return ;
 
 		const handleReceive = (data: any) =>
@@ -208,12 +208,19 @@ function useSidebarData(activeConversationId:string | null)
 
 					if (chat.id === data.conversationId)
 					{
+						// Don't increment unread count if:
+						// 1. This is the active conversation
+						// 2. The message is from the current user (sender's own sidebar)
+						const isOwnMessage = data.senderId === currentUser;
+						const isActiveConversation = data.conversationId === activeConversationIdRef.current;
+						
 						return {
 							...chat ,
 							lastMessageText:data.message.content,
 							lastMessageAt  :data.message.createdAt,
-							unreadCount    :data.conversationId !== activeConversationIdRef.current
-											? chat.unreadCount + 1 : data.unreadCount
+							unreadCount    : (isActiveConversation || isOwnMessage) 
+											? chat.unreadCount 
+											: chat.unreadCount + 1
 							};
 					}
 					return chat;
@@ -225,7 +232,7 @@ function useSidebarData(activeConversationId:string | null)
 			socket.off("sidebarMessage", handleReceive);
 		};
 
-	}, [socket]);
+	}, [socket, currentUser]);
 
 	useEffect(() => {
 		if (!socket || loading)

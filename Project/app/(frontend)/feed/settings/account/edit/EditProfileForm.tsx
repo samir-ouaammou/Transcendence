@@ -10,11 +10,11 @@ import { useRouter } from "next/navigation";
 import { updateProfileImage } from "@/app/actions/profileActions";
 
 type UpdateData = {
-  username?: string;
-  email?: string;
-  about?: string;
-  website?: string;
-  image?: string;
+  username?: string | null;
+  email?: string | null;
+  about?: string | null;
+  website?: string | null;
+  image?: string | null;
 };
 
 type EditProfileFormProps = {
@@ -183,7 +183,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
           <input
             type="username"
             id="username"
-            value={username}
+            value={username ?? ""}
             onChange={(event) => setUsername(event.target.value)}
             placeholder="Your username"
             className="border border-slate-500 rounded-md px-2 py-1"
@@ -196,7 +196,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
           </label>
           <textarea
             id="about"
-            value={about}
+            value={about ?? ""}
             onChange={(event) => setAbout(event.target.value)}
             placeholder="Your about"
             className="border border-slate-500 rounded-md px-2 py-1"
@@ -210,7 +210,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
           <input
             type="website"
             id="website"
-            value={website}
+            value={website ?? ""}
             onChange={(event) => setWebsite(event.target.value)}
             placeholder="Your website"
             className="border border-slate-500 rounded-md px-2 py-1"

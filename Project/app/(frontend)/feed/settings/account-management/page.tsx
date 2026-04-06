@@ -1,6 +1,8 @@
 import AccountManagementForm from "./AccountManagementForm";
 import { getCurrentUser } from "@/lib/user.service";
 
+export const dynamic = "force-dynamic";
+
 export default async function AccountManagement() {
   const user = await getCurrentUser();
 

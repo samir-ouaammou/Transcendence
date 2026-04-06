@@ -43,14 +43,13 @@ export async function POST(req: Request) {
     data: { status: "ACCEPTED" },
   });
 
-  // Mark ALL friend request notifications from this person as read
-  await prisma.notification.updateMany({
+  // Delete the FRIEND_REQUEST notification (it's no longer relevant)
+  await prisma.notification.deleteMany({
     where: {
       userId: currentUserId,
       fromUserId: fromUserId,
       type: "FRIEND_REQUEST",
     },
-    data: { read: true },
   });
 
   // Notify the requester that their friend request was accepted

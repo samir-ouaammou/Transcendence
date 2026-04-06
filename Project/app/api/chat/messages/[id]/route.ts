@@ -23,7 +23,7 @@ async function areUsersFriends(userId1: string, userId2: string): Promise<boolea
 
 export async function GET(
   req: Request,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id: conversationId } = await params;
   const currentUser = await getCurrentUser();
@@ -86,7 +86,7 @@ export async function GET(
 
 export async function POST(
   req: Request,
-  { params }: { params: { id: string } },
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id: conversationId } = await params;
   const currentUser = await getCurrentUser();

@@ -4,6 +4,12 @@ import { prisma } from "@/lib/prisma";
 
 export async function GET() {
   const currentUser = await getCurrentUser();
+  if (!currentUser) {
+    return NextResponse.json(
+      { error: "Unauthorized", message: "Not logged in." },
+      { status: 401 },
+    );
+  }
 
   const conversations = await prisma.conversation.findMany({
     where: {

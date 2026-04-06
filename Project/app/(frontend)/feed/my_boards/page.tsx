@@ -18,7 +18,7 @@ export default async function MyBoardsPage() {
       <div className="max-w-7xl mx-auto mb-8">
         <div className="flex items-center justify-between">
           <h1 className="text-3xl font-bold text-gray-900">My Boards</h1>
-          <CreateBoardButton userId={user.id} />
+          <CreateBoardButton />
         </div>
       </div>
 

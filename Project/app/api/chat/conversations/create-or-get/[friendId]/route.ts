@@ -17,7 +17,7 @@ async function areUsersFriends(userId1: string, userId2: string): Promise<boolea
 
 export async function POST(
   req: Request,
-  { params }: { params: { friendId: string } },
+  { params }: { params: Promise<{ friendId: string }> },
 ) {
   const { friendId } = await params;
   console.log("FriendId:", friendId);
@@ -69,7 +69,7 @@ export async function POST(
 // for testing
 export async function GET(
   req: Request,
-  { params }: { params: { friendId: string } },
+  { params }: { params: Promise<{ friendId: string }> },
 ) {
   const { friendId } = await params;
   return new Response(`FriendId: ${friendId}`);

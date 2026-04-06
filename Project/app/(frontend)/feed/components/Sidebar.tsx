@@ -219,7 +219,8 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
   useEffect(() => {
     if (!socket) return;
 
-    const handleNewNotification = () => {
+    const handleNewNotification = (...args: any[]) => {
+      console.log("Mobile sidebar received notification:", args);
       if (pathname !== "/feed/notifications") {
         setNotifCount(prev => prev + 1);
       }
@@ -232,6 +233,17 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     socket.on("followNotification", handleNewNotification);
     socket.on("unfollowNotification", handleNewNotification);
 
+    // Refetch count on reconnect
+    const handleReconnect = () => {
+      if (pathname !== "/feed/notifications") {
+        fetch("/api/notifications/count")
+          .then(res => res.json())
+          .then(data => setNotifCount(data.count || 0))
+          .catch(console.error);
+      }
+    };
+    socket.on("connect", handleReconnect);
+
     return () => {
       socket.off("addLikeNotification", handleNewNotification);
       socket.off("addcommentNotification", handleNewNotification);
@@ -239,6 +251,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
       socket.off("NewFriendNotification", handleNewNotification);
       socket.off("followNotification", handleNewNotification);
       socket.off("unfollowNotification", handleNewNotification);
+      socket.off("connect", handleReconnect);
     };
   }, [socket, pathname]);
 
@@ -257,6 +270,23 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     }
     fetchMessageCount();
   }, []);
+
+  // Listen for new messages to update message count in real-time (mobile)
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleNewMessage = (data: any) => {
+      if (data.senderId !== currentUserId && !pathname.startsWith("/feed/message/")) {
+        setMessageCount(prev => prev + 1);
+      }
+    };
+
+    socket.on("sidebarMessage", handleNewMessage);
+
+    return () => {
+      socket.off("sidebarMessage", handleNewMessage);
+    };
+  }, [socket, currentUserId, pathname]);
 
   const handleLogout = async () => {
     try {
@@ -387,6 +417,14 @@ export const Sidebar = () => {
   // Import socket hook dynamically to avoid issues
   const socket = useSocket(currentUserId);
 
+  // Debug: Log socket state changes
+  useEffect(() => {
+    console.log("[Sidebar] Socket state:", socket ? "connected" : "null", "User ID:", currentUserId);
+    if (socket) {
+      console.log("[Sidebar] Socket connected:", socket.connected, "Socket ID:", socket.id);
+    }
+  }, [socket, currentUserId]);
+
   // Reset notification count when on notifications page
   useEffect(() => {
     if (pathname === "/feed/notifications") {
@@ -421,9 +459,15 @@ export const Sidebar = () => {
 
   // Listen for socket events to update notification count in real-time
   useEffect(() => {
-    if (!socket) return;
+    if (!socket) {
+      console.log("[Sidebar] No socket available, skipping event listeners");
+      return;
+    }
 
-    const handleNewNotification = () => {
+    console.log("[Sidebar] Setting up notification event listeners. Socket connected:", socket.connected);
+
+    const handleNewNotification = (...args: any[]) => {
+      console.log("[Sidebar] NOTIFICATION EVENT RECEIVED:", args);
       // Only increment if not on notifications page
       if (pathname !== "/feed/notifications") {
         setNotifCount(prev => prev + 1);
@@ -438,13 +482,29 @@ export const Sidebar = () => {
     socket.on("followNotification", handleNewNotification);
     socket.on("unfollowNotification", handleNewNotification);
 
+    // Refetch count on reconnect to ensure accuracy
+    const handleReconnect = () => {
+      console.log("[Sidebar] Socket reconnected, refreshing notification count");
+      if (pathname !== "/feed/notifications") {
+        fetch("/api/notifications/count")
+          .then(res => res.json())
+          .then(data => setNotifCount(data.count || 0))
+          .catch(console.error);
+      }
+    };
+    socket.on("connect", handleReconnect);
+
+    console.log("[Sidebar] Event listeners attached successfully");
+
     return () => {
+      console.log("[Sidebar] Cleaning up event listeners");
       socket.off("addLikeNotification", handleNewNotification);
       socket.off("addcommentNotification", handleNewNotification);
       socket.off("FriendRequestNotification", handleNewNotification);
       socket.off("NewFriendNotification", handleNewNotification);
       socket.off("followNotification", handleNewNotification);
       socket.off("unfollowNotification", handleNewNotification);
+      socket.off("connect", handleReconnect);
     };
   }, [socket, pathname]);
 
@@ -466,6 +526,24 @@ export const Sidebar = () => {
     const interval = setInterval(fetchMessageCount, 15000);
     return () => clearInterval(interval);
   }, []);
+
+  // Listen for new messages to update message count in real-time
+  useEffect(() => {
+    if (!socket) return;
+
+    const handleNewMessage = (data: any) => {
+      // Only increment if the message is from someone else and we're not on the message page
+      if (data.senderId !== currentUserId && !pathname.startsWith("/feed/message/")) {
+        setMessageCount(prev => prev + 1);
+      }
+    };
+
+    socket.on("sidebarMessage", handleNewMessage);
+
+    return () => {
+      socket.off("sidebarMessage", handleNewMessage);
+    };
+  }, [socket, currentUserId, pathname]);
 
   const handleLogout = async () => {
     try {
