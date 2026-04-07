@@ -1,7 +1,7 @@
 "use client";
 
 import toast, { Toaster } from 'react-hot-toast';
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { createPin } from "@/app/actions/pinActions";
 import { useRouter, useSearchParams } from "next/navigation";
 
@@ -20,6 +20,7 @@ export default function PinPage() {
   const [boards, setBoards] = useState<Board[]>([]);
   const [loadingBoards, setLoadingBoards] = useState(true);
   const [selectedBoardId, setSelectedBoardId] = useState<string>(preselectedBoardId || "");
+  const submitGuardRef = useRef(false);
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
@@ -66,9 +67,15 @@ export default function PinPage() {
   const isFormValid = formData.link.startsWith("https://") &&
     formData.title.trim().length >= 5;
 
-  const handleSubmit = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    setLoading(true);
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+
+    if (loading || submitGuardRef.current || !isFormValid) {
+      return;
+    }
+
+    submitGuardRef.current = true;
+    setLoading(true);
 
     const dataToSend = new FormData();
     dataToSend.append("title", formData.title);
@@ -116,6 +123,7 @@ export default function PinPage() {
     }
     finally {
       setLoading(false);
+      submitGuardRef.current = false;
     }
   };
 
@@ -158,7 +166,7 @@ export default function PinPage() {
           </label>
         </div>
 
-        <form className="w-2/5 flex flex-col justify-center  p-10 gap-6">
+        <form onSubmit={handleSubmit} className="w-2/5 flex flex-col justify-center  p-10 gap-6">
           <div className="flex flex-col gap-6">
             <h1 className="text-center text-3xl font-bold">Upload pin</h1>
             <div className="flex flex-col gap-1">
@@ -220,14 +228,15 @@ export default function PinPage() {
           </div>
           <div className="flex justify-end gap-4">
             <button type="button"
+              disabled={loading}
               onClick={() => setFormData(
                 { title: "", link: "", tags: "", description: "" })}
               className="px-6 py-2 bg-gray-100 font-bold rounded-full">
               Cancel
             </button>
-            <button disabled={!isFormValid} type="button" onClick={handleSubmit}
+            <button disabled={!isFormValid || loading} type="submit"
               className={`px-6 py-2 font-bold rounded-full transition-colors 
-              ${isFormValid ?
+              ${isFormValid && !loading ?
                   "bg-red-600 text-white cursor-pointer hover:bg-red-700" :
                   "bg-gray-300 text-gray-500 cursor-not-allowed"}`}>
               {loading ? "Saving ..." : "Save pin"}
