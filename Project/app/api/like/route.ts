@@ -5,13 +5,13 @@ import { pusherServer } from "@/lib/pusher";
 
 export async function POST(req: Request) {
     const { pinId } = await req.json();
-    
+
     // Get userId from server-side session, not from client
     const userId = await getUserIdFromCookies();
 
     if (!userId) {
         return NextResponse.json(
-            { error: "You must be logged in to like pins" }, 
+            { error: "You must be logged in to like pins" },
             { status: 401 }
         );
     }
@@ -20,9 +20,9 @@ export async function POST(req: Request) {
         where: {
             userId_pinId: { userId, pinId }
         }
-    })
-    if (checkPinLike == null)
-    {
+    });
+
+    if (checkPinLike == null) {
         await prisma.like.create({
             data: {
                 userId: userId,
@@ -30,7 +30,7 @@ export async function POST(req: Request) {
             }
         });
 
-        const allLike = await prisma.like.count({ where: {pinId: pinId} });
+        const allLike = await prisma.like.count({ where: { pinId: pinId } });
 
         // Get pin owner to create notification
         const pin = await prisma.pin.findUnique({
@@ -50,16 +50,18 @@ export async function POST(req: Request) {
             });
         }
 
-        pusherServer.trigger('pin-interaction' , 'pin-like&unlike', {
-            "pinId": pinId,
-            "newLikeCount": allLike,
-            "userId": userId
-        })
+        void pusherServer
+            .trigger("pin-interaction", "pin-like&unlike", {
+                pinId: pinId,
+                newLikeCount: allLike,
+                userId: userId,
+            })
+            .catch((error) => {
+                console.error("Pusher trigger failed for like", error);
+            });
 
-        return NextResponse.json({ action: 'like', newLikeCount: allLike });
-    }
-    else
-    {
+        return NextResponse.json({ action: "like", newLikeCount: allLike });
+    } else {
         await prisma.like.delete({
             where: {
                 userId_pinId: {
@@ -78,14 +80,18 @@ export async function POST(req: Request) {
             }
         });
 
-        const allLike = await prisma.like.count({ where: {pinId: pinId} });
+        const allLike = await prisma.like.count({ where: { pinId: pinId } });
 
-        pusherServer.trigger('pin-interaction' , 'pin-like&unlike', {
-            "pinId": pinId,
-            "newLikeCount": allLike,
-            "userId": userId
-        })
+        void pusherServer
+            .trigger("pin-interaction", "pin-like&unlike", {
+                pinId: pinId,
+                newLikeCount: allLike,
+                userId: userId,
+            })
+            .catch((error) => {
+                console.error("Pusher trigger failed for unlike", error);
+            });
 
-        return NextResponse.json({ action: 'unliked', newLikeCount: allLike })
+        return NextResponse.json({ action: "unliked", newLikeCount: allLike });
     }
 }

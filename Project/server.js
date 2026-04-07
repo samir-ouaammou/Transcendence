@@ -15,6 +15,7 @@ function getOnlineUserIds() {
 }
 
 app.prepare().then(async () => {
+const port = Number(process.env.PORT) || 3000;
 
 	const httpServer = createServer(handler);
 	const io = new Server(httpServer, {
@@ -29,7 +30,7 @@ app.prepare().then(async () => {
 	// Reset all users to offline on server startup via API call
 	httpServer.once("listening", async () => {
 		try {
-			const res = await fetch("http://localhost:3000/api/auth/resetAllOnlineStatus", {
+			const res = await fetch(`http://localhost:${port}/api/auth/resetAllOnlineStatus`, {
 				method: "POST"
 			});
 			if (res.ok) {
@@ -41,7 +42,7 @@ app.prepare().then(async () => {
 		}
 	});
 
-	io.on("connection", (socket) =>
+io.on("connection", (socket) =>
 	{
 		console.log(" New user connected:", socket.id);
 		
@@ -246,8 +247,7 @@ app.prepare().then(async () => {
 			}
 		});
 	});
-
-	httpServer.listen(3000, () => {
-		console.log("Server running on http://localhost:3000");
+	httpServer.listen(port, () => {
+		console.log(`Server running on http://localhost:${port}`);
 	});
 });
