@@ -1,4 +1,3 @@
-
 import { getCurrentUser } from "@/lib/user.service";
 import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";

@@ -38,7 +38,9 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
     event.preventDefault();
 
     let normalizedUsername = (username ?? "").trim();
-    normalizedUsername = normalizedUsername.charAt(0).toUpperCase() + normalizedUsername.slice(1).toLowerCase();
+    normalizedUsername =
+      normalizedUsername.charAt(0).toUpperCase() +
+      normalizedUsername.slice(1).toLowerCase();
     const normalizedAbout = (about ?? "").trim();
     const normalizedWebsite = (website ?? "").trim();
 
@@ -94,21 +96,22 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
     toast.success("All fields have been reset to their original values.");
   };
 
-  const handleImageChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageChange = async (
+    event: React.ChangeEvent<HTMLInputElement>,
+  ) => {
     if (!event.target.files || event.target.files.length === 0) return;
 
     const file = event.target.files[0];
     setImage(URL.createObjectURL(file));
     setImageFile(file);
 
-    
     setIsUploading(true);
     try {
       const formData = new FormData();
       formData.append("image", file);
-      
+
       const result = await updateProfileImage(formData);
-      
+
       if (result.success) {
         toast.success("Profile picture updated successfully!");
         setImage(result.data?.image || null);
@@ -146,12 +149,15 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
       <div className="flex items-center gap-10">
         <div className="relative">
           <Image
-            className={`w-25 h-25 object-cover rounded-full border-5 border-white ${isUploading ? 'opacity-50' : ''}`}
+            className={`w-25 h-25 object-cover rounded-full border-5 border-white ${isUploading ? "opacity-50" : ""}`}
             src={image || avatarSrc}
             alt="avatar"
             width={100}
             height={100}
-            unoptimized={isUiAvatarSvg || (typeof image === 'string' && image.startsWith('blob:'))}
+            unoptimized={
+              isUiAvatarSvg ||
+              (typeof image === "string" && image.startsWith("blob:"))
+            }
           />
           {isUploading && (
             <div className="absolute inset-0 flex items-center justify-center">
@@ -161,9 +167,9 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         </div>
         <label
           htmlFor="avatar-upload"
-          className={`py-1 px-2 flex justify-center rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] ${isUploading ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+          className={`py-1 px-2 flex justify-center rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] ${isUploading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
         >
-          {isUploading ? 'Uploading...' : 'Change my avatar'}
+          {isUploading ? "Uploading..." : "Change my avatar"}
         </label>
         <input
           id="avatar-upload"

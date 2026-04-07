@@ -5,8 +5,6 @@ import { loginUserSchema } from "../utils/validationSchema";
 import { generateToken } from "../utils/generateToken";
 import { JWTPayload } from "../utils/types";
 
-
-
 export async function POST(request: NextRequest) {
   try {
     const json = await request.json();
@@ -68,18 +66,6 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
     if (user.twoFAEnabled) {
       return Response.json(
         { requires2FA: true, userId: user.id },
@@ -101,13 +87,12 @@ export async function POST(request: NextRequest) {
       { status: 200 },
     );
 
-    
     const cookieOptions = {
       httpOnly: true,
       path: "/",
-      maxAge: 60 * 60 * 24 * 30, 
+      maxAge: 60 * 60 * 24 * 30,
     };
-    
+
     response.cookies.set("jwtToken", token, cookieOptions);
     response.cookies.set("User", token, cookieOptions);
 

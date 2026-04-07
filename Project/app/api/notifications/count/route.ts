@@ -1,15 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { getUserIdFromCookies } from "@/lib/user.service";
 
-
 export async function GET() {
   const userId = await getUserIdFromCookies();
   if (!userId) {
     return new Response("Unauthorized", { status: 401 });
   }
 
-  
-  
   const all = await prisma.notification.findMany({
     where: { userId: userId, read: false },
     select: { type: true, fromUserId: true, friendshipId: true, pinId: true },

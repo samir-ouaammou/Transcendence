@@ -184,8 +184,6 @@ export async function updateUserPassword(
   }
 }
 
-
-
 export async function getUserProfile(id: string) {
   const user = await prisma.user.findUnique({
     where: { id },

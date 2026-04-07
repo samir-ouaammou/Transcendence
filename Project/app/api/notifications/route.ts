@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getUserIdFromCookies } from "@/lib/user.service";
 
-
 export async function GET() {
   const userId = await getUserIdFromCookies();
   if (!userId) {
@@ -38,25 +37,23 @@ export async function GET() {
         : `${n.type}-${n.fromUserId}`;
 
     if (seen.has(key)) {
-      idsToDelete.push(n.id); 
+      idsToDelete.push(n.id);
       return false;
     }
     seen.add(key);
     return true;
   });
 
-  
   if (idsToDelete.length > 0) {
     prisma.notification
       .deleteMany({ where: { id: { in: idsToDelete } } })
-      .catch((e) => console.error("Failed to cleanup duplicate notifications:", e));
+      .catch((e) =>
+        console.error("Failed to cleanup duplicate notifications:", e),
+      );
   }
 
   return Response.json(deduplicated);
 }
-
-
-
 
 export async function PATCH(req: Request) {
   const userId = await getUserIdFromCookies();
@@ -83,7 +80,6 @@ export async function PATCH(req: Request) {
 
   return Response.json({ success: true });
 }
-
 
 export async function DELETE(req: Request) {
   const userId = await getUserIdFromCookies();

@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(
-  _req: Request, 
-  { params }: { params: Promise<{ id: string }> }
+  _req: Request,
+  { params }: { params: Promise<{ id: string }> },
 ) {
   const { id: boardId } = await params;
   const pins = await prisma.pin.findMany({
@@ -22,7 +22,6 @@ export async function GET(
     orderBy: {
       createdAt: "desc",
     },
-
   });
   return NextResponse.json(pins);
 }

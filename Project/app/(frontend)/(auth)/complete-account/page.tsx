@@ -55,7 +55,6 @@ export default function SetPasswordPage() {
   };
 
   const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
-    
     if (e.target === e.currentTarget) {
       router.push("/feed");
     }

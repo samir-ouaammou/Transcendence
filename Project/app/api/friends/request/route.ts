@@ -22,7 +22,8 @@ export async function POST(req: Request) {
     return new Response(
       JSON.stringify({
         friendStatus: existing.status === "ACCEPTED" ? "accepted" : "pending",
-        requestType: existing.requestedById === currentUserId ? "sent" : "received",
+        requestType:
+          existing.requestedById === currentUserId ? "sent" : "received",
         friendshipId: existing.id,
       }),
       { status: 200 },
@@ -38,9 +39,6 @@ export async function POST(req: Request) {
     },
   });
 
-  
-  
-  
   try {
     const existingNotif = await prisma.notification.findFirst({
       where: {
@@ -68,7 +66,6 @@ export async function POST(req: Request) {
       });
     }
   } catch {
-    
     console.log("Notification already exists, skipping creation");
   }
 
@@ -99,8 +96,6 @@ export async function DELETE(req: Request) {
   });
 
   if (friendships.length === 0) {
-    
-    
     await prisma.notification.deleteMany({
       where: {
         userId: currentUserId,
@@ -111,20 +106,19 @@ export async function DELETE(req: Request) {
     return new Response("No pending request found", { status: 404 });
   }
 
-  const friendshipIds = friendships.map(f => f.id);
+  const friendshipIds = friendships.map((f) => f.id);
 
-  
   await prisma.notification.deleteMany({
     where: {
       OR: [
         { friendshipId: { in: friendshipIds } },
-        { userId: currentUserId, fromUserId: userId, type: "FRIEND_REQUEST" } 
-      ]
+        { userId: currentUserId, fromUserId: userId, type: "FRIEND_REQUEST" },
+      ],
     },
   });
 
   await prisma.friendship.deleteMany({
-    where: { id: { in: friendshipIds } }
+    where: { id: { in: friendshipIds } },
   });
 
   return new Response(

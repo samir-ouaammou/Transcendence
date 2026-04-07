@@ -13,7 +13,6 @@ export async function POST(req: Request) {
     return new Response("Can't follow yourself", { status: 400 });
   }
 
-  
   const existingFollow = await prisma.follow.findUnique({
     where: {
       followerId_followingId: {
@@ -23,7 +22,6 @@ export async function POST(req: Request) {
     },
   });
 
-  
   if (!existingFollow) {
     const follow = await prisma.follow.create({
       data: {
@@ -32,12 +30,11 @@ export async function POST(req: Request) {
       },
     });
 
-    
     await prisma.notification.create({
       data: {
         type: "NEW_FOLLOWER",
-        userId: userId, 
-        fromUserId: currentUserId, 
+        userId: userId,
+        fromUserId: currentUserId,
       },
     });
 
@@ -59,19 +56,17 @@ export async function DELETE(req: Request) {
   }
 
   try {
-    
-    await prisma.follow.delete({
-      where: {
-        followerId_followingId: {
-          followerId: currentUserId,
-          followingId: userId,
+    await prisma.follow
+      .delete({
+        where: {
+          followerId_followingId: {
+            followerId: currentUserId,
+            followingId: userId,
+          },
         },
-      },
-    }).catch(() => {
-      
-    });
+      })
+      .catch(() => {});
 
-    
     await prisma.notification.deleteMany({
       where: {
         type: "NEW_FOLLOWER",
@@ -80,7 +75,6 @@ export async function DELETE(req: Request) {
       },
     });
 
-    
     await prisma.friendship.deleteMany({
       where: {
         OR: [

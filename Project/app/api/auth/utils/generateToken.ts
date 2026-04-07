@@ -24,7 +24,6 @@ export function setCookie(jwtPayload: JWTPayload): string {
   return cookie;
 }
 
-
 export function generateToken(jwtPayload: JWTPayload): string {
   return generateJWT(jwtPayload);
 }

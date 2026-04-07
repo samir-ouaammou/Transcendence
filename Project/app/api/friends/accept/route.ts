@@ -9,15 +9,13 @@ export async function POST(req: Request) {
   if (!fromUserId)
     return new Response("fromUserId is required", { status: 400 });
 
-  
-  
   const friendship = await prisma.friendship.findFirst({
     where: {
       OR: [
         { userAId: fromUserId, userBId: currentUserId },
         { userAId: currentUserId, userBId: fromUserId },
       ],
-      requestedById: fromUserId, 
+      requestedById: fromUserId,
     },
   });
 
@@ -25,7 +23,6 @@ export async function POST(req: Request) {
     return new Response("Friend request not found", { status: 404 });
   }
 
-  
   if (friendship.status === "ACCEPTED") {
     return new Response(
       JSON.stringify({
@@ -37,13 +34,11 @@ export async function POST(req: Request) {
     );
   }
 
-  
   const updatedFriendship = await prisma.friendship.update({
     where: { id: friendship.id },
     data: { status: "ACCEPTED" },
   });
 
-  
   await prisma.notification.deleteMany({
     where: {
       userId: currentUserId,
@@ -52,8 +47,6 @@ export async function POST(req: Request) {
     },
   });
 
-  
-  
   try {
     const existingNotif = await prisma.notification.findFirst({
       where: {
@@ -72,15 +65,13 @@ export async function POST(req: Request) {
       await prisma.notification.create({
         data: {
           type: "FRIEND_ACCEPTED",
-          userId: fromUserId,           
-          fromUserId: currentUserId,    
+          userId: fromUserId,
+          fromUserId: currentUserId,
           friendshipId: updatedFriendship.id,
         },
       });
     }
-  } catch {
-    
-  }
+  } catch {}
 
   return new Response(
     JSON.stringify({
@@ -91,4 +82,3 @@ export async function POST(req: Request) {
     { status: 200 },
   );
 }
-

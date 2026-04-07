@@ -1,7 +1,7 @@
-'use client';
+"use client";
 
 import { useEffect, useState } from "react";
-import {BoardsLoading, BoardsError, BoardsEmpty} from "./Helpers";
+import { BoardsLoading, BoardsError, BoardsEmpty } from "./Helpers";
 import BoardCard from "./Helpers";
 
 interface Board {
@@ -10,8 +10,6 @@ interface Board {
   pins: { id: string; imageUrl: string }[];
   _count: { pins: number };
 }
-
-
 
 export default function BoardsGrid({ userId }: { userId: string }) {
   const [boards, setBoards] = useState<Board[]>([]);

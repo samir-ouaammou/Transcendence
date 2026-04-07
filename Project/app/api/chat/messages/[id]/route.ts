@@ -8,8 +8,10 @@ export async function checkParticipant(userId: string, conversationId: string) {
   });
 }
 
-
-async function areUsersFriends(userId1: string, userId2: string): Promise<boolean> {
+async function areUsersFriends(
+  userId1: string,
+  userId2: string,
+): Promise<boolean> {
   const friendship = await prisma.friendship.findFirst({
     where: {
       OR: [
@@ -31,7 +33,7 @@ export async function GET(
   if (!currentUser) {
     return NextResponse.json(
       { error: "Unauthorized", message: "You must be logged in" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -46,14 +48,12 @@ export async function GET(
     );
   }
 
-  
   const messages = await prisma.message.findMany({
     where: { conversationId },
     orderBy: { createdAt: "asc" },
     include: { sender: { select: { id: true, username: true, image: true } } },
   });
 
-  
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     include: {
@@ -72,7 +72,6 @@ export async function GET(
     );
   }
 
-  
   const friend = conversation.participants.find(
     (p) => p.user.id !== currentUser.id,
   );
@@ -96,7 +95,7 @@ export async function POST(
   if (!currentUser) {
     return NextResponse.json(
       { error: "Unauthorized", message: "You must be logged in" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
@@ -111,7 +110,6 @@ export async function POST(
     );
   }
 
-  
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     include: {
@@ -131,11 +129,14 @@ export async function POST(
   }
 
   const otherParticipant = conversation.participants.find(
-    (p) => p.user.id !== currentUser.id
+    (p) => p.user.id !== currentUser.id,
   );
 
   if (otherParticipant) {
-    const areFriends = await areUsersFriends(currentUser.id, otherParticipant.user.id);
+    const areFriends = await areUsersFriends(
+      currentUser.id,
+      otherParticipant.user.id,
+    );
     if (!areFriends) {
       return NextResponse.json(
         {

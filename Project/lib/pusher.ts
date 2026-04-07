@@ -2,7 +2,10 @@ import Pusher from "pusher";
 import PusherClient from "pusher-js";
 
 function normalizeEnvValue(value: string | undefined): string {
-  return (value ?? "").trim().replace(/^['\"]|['\"]$/g, "").trim();
+  return (value ?? "")
+    .trim()
+    .replace(/^['\"]|['\"]$/g, "")
+    .trim();
 }
 
 function requireEnv(name: string, value: string): string {
@@ -22,17 +25,25 @@ function normalizeCluster(raw: string): string {
 
 const isServer = typeof window === "undefined";
 
-
 const publicKey = normalizeEnvValue(process.env.NEXT_PUBLIC_PUSHER_APP_KEY);
 const publicCluster = normalizeCluster(
-  requireEnv("NEXT_PUBLIC_PUSHER_CLUSTER", normalizeEnvValue(process.env.NEXT_PUBLIC_PUSHER_CLUSTER))
+  requireEnv(
+    "NEXT_PUBLIC_PUSHER_CLUSTER",
+    normalizeEnvValue(process.env.NEXT_PUBLIC_PUSHER_CLUSTER),
+  ),
 );
 
 export const pusherServer: Pusher = isServer
   ? new Pusher({
-      appId: requireEnv("PUSHER_APP_ID", normalizeEnvValue(process.env.PUSHER_APP_ID)),
+      appId: requireEnv(
+        "PUSHER_APP_ID",
+        normalizeEnvValue(process.env.PUSHER_APP_ID),
+      ),
       key: requireEnv("NEXT_PUBLIC_PUSHER_APP_KEY", publicKey),
-      secret: requireEnv("PUSHER_APP_SECRET", normalizeEnvValue(process.env.PUSHER_APP_SECRET)),
+      secret: requireEnv(
+        "PUSHER_APP_SECRET",
+        normalizeEnvValue(process.env.PUSHER_APP_SECRET),
+      ),
       cluster: publicCluster,
       useTLS: true,
     })

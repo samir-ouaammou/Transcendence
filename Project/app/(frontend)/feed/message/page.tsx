@@ -1,4 +1,3 @@
-
 import { EmptyChatState } from "./components/chatList";
 
 export default function ChatPage() {

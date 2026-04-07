@@ -1,5 +1,3 @@
-
-
 import { NextRequest } from "next/server";
 
 export function validateApiKey(req: NextRequest) {

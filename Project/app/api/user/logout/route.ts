@@ -5,21 +5,19 @@ import { prisma } from "@/lib/prisma";
 export async function POST() {
   try {
     const cookieStore = await cookies();
-    
-    
+
     const userIdCookie = cookieStore.get("userId");
     const userId = userIdCookie?.value;
-    
-    
+
     if (userId) {
-      await prisma.user.update({
-        where: { id: userId },
-        data: { isOnline: false }
-      }).catch(() => {
-        
-      });
+      await prisma.user
+        .update({
+          where: { id: userId },
+          data: { isOnline: false },
+        })
+        .catch(() => {});
     }
-    
+
     cookieStore.delete("jwtToken");
     cookieStore.delete("userId");
     cookieStore.delete("User");

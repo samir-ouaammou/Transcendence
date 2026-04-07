@@ -46,8 +46,7 @@ export async function GET(request: NextRequest) {
   });
 
   const response = NextResponse.redirect(`${process.env.DOMAIN}`);
-  
-  
+
   const cookieOptions = {
     httpOnly: true,
     path: "/",

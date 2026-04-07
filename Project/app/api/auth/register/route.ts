@@ -6,8 +6,6 @@ import { defaultAvatar } from "../utils/defaultAvatar";
 import { generateToken } from "../utils/generateToken";
 import { JWTPayload } from "../utils/types";
 
-
-
 export async function POST(request: NextRequest) {
   try {
     const json = await request.json();
@@ -52,18 +50,6 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-
     const jwtPayload: JWTPayload = {
       id: newUser.id,
       isAdmin: newUser.isAdmin,
@@ -80,13 +66,12 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
 
-    
     const cookieOptions = {
       httpOnly: true,
       path: "/",
-      maxAge: 60 * 60 * 24 * 30, 
+      maxAge: 60 * 60 * 24 * 30,
     };
-    
+
     response.cookies.set("jwtToken", token, cookieOptions);
     response.cookies.set("User", token, cookieOptions);
 

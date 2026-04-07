@@ -10,7 +10,6 @@ export default function LoginPage() {
   const router = useRouter();
 
   const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
-    
     if (e.target === e.currentTarget) {
       router.push("/feed");
     }

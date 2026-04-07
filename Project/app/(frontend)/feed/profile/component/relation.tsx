@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { fetchCurrentUser, CurrentUser } from "@/lib/client-user";
-import  useSocket  from "@/lib/socket";
+import useSocket from "@/lib/socket";
 type FriendStatus = "none" | "pending" | "accepted";
 
 interface Relationship {
@@ -18,18 +18,19 @@ export function renderButtons({
   actionLoading,
   onFollowToggle,
   onFriendAction,
-  profileId, currentUser, socket }: {
+  profileId,
+  currentUser,
+  socket,
+}: {
   relationship: Relationship | null;
   fetching: boolean;
   actionLoading: boolean;
   onFollowToggle: () => void;
   onFriendAction: () => void;
   profileId: string;
-  currentUser?: CurrentUser | null,
-  socket?: ReturnType<typeof useSocket>
+  currentUser?: CurrentUser | null;
+  socket?: ReturnType<typeof useSocket>;
 }) {
-
-
   if (fetching) {
     return (
       <div className="flex gap-10 mt-10 text-center opacity-70">
@@ -50,14 +51,13 @@ export function renderButtons({
   const friendText = (() => {
     if (relationship.friendStatus === "accepted") return "Friends ✓";
     if (relationship.friendStatus === "pending") {
-        if (relationship.requestType === "sent") 
-          {
-            return "Request Sent";
-          }
-        if (relationship.requestType === "received") return "Accept Request";
+      if (relationship.requestType === "sent") {
+        return "Request Sent";
+      }
+      if (relationship.requestType === "received") return "Accept Request";
     }
     return "Add Friend";
-    })();
+  })();
 
   const isDisabled = actionLoading;
 
@@ -68,9 +68,11 @@ export function renderButtons({
         disabled={isDisabled}
         className={`
           border rounded-xl w-32 h-8 flex items-center justify-center font-medium transition
-          ${relationship.isFollowing
-            ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
-            : "bg-gray-100 border-gray-300 hover:bg-gray-200"}
+          ${
+            relationship.isFollowing
+              ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
+              : "bg-gray-100 border-gray-300 hover:bg-gray-200"
+          }
           disabled:opacity-50 disabled:cursor-not-allowed
         `}
       >
@@ -82,11 +84,13 @@ export function renderButtons({
         disabled={isDisabled}
         className={`
           border rounded-xl w-32 h-8 flex items-center justify-center font-medium transition
-          ${relationship.friendStatus === "accepted"
-            ? "bg-blue-50 border-blue-300 text-blue-800 hover:bg-blue-100"
-            : relationship.friendStatus === "pending"
-            ? "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"
-            : "bg-gray-100 border-gray-300 hover:bg-gray-200"}
+          ${
+            relationship.friendStatus === "accepted"
+              ? "bg-blue-50 border-blue-300 text-blue-800 hover:bg-blue-100"
+              : relationship.friendStatus === "pending"
+                ? "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"
+                : "bg-gray-100 border-gray-300 hover:bg-gray-200"
+          }
           disabled:opacity-50 disabled:cursor-not-allowed
         `}
       >
@@ -96,14 +100,13 @@ export function renderButtons({
   );
 }
 
-
 export async function handleFollowToggle(
   relationship: Relationship | null,
   setRelationship: React.Dispatch<React.SetStateAction<Relationship | null>>,
   setActionLoading: React.Dispatch<React.SetStateAction<boolean>>,
   profileId: string,
   currentUser?: CurrentUser | null,
-  socket?: ReturnType<typeof useSocket>
+  socket?: ReturnType<typeof useSocket>,
 ) {
   if (!relationship) return;
 
@@ -121,43 +124,41 @@ export async function handleFollowToggle(
 
     if (res.ok) {
       if (willFollow) {
-        
         setRelationship((prev) =>
-          prev ? { ...prev, isFollowing: true } : null
+          prev ? { ...prev, isFollowing: true } : null,
         );
-        if (socket && currentUser)
-        {
+        if (socket && currentUser) {
           const senderData = {
             userId: currentUser.id,
             userName: currentUser.username || currentUser.name,
             userImage: currentUser.image || "",
             userEmail: "",
-            userState: true
+            userState: true,
           };
           socket.emit("followNotification", profileId, senderData);
         }
-      } else
-      {
-        if (socket && currentUser && relationship.isFollowing === true)
-        {
+      } else {
+        if (socket && currentUser && relationship.isFollowing === true) {
           const senderData = {
             userId: currentUser.id,
             userName: currentUser.username || currentUser.name,
             userImage: currentUser.image || "",
             userEmail: "",
-            userState: true
+            userState: true,
           };
           socket.emit("unfollowNotification", profileId, senderData);
-        }	
-        
+        }
+
         setRelationship((prev) =>
-          prev ? { 
-            ...prev, 
-            isFollowing: false,
-            friendStatus: "none",
-            requestType: null,
-            friendshipId: null
-          } : null
+          prev
+            ? {
+                ...prev,
+                isFollowing: false,
+                friendStatus: "none",
+                requestType: null,
+                friendshipId: null,
+              }
+            : null,
         );
       }
     } else {
@@ -170,93 +171,95 @@ export async function handleFollowToggle(
   }
 }
 
-
-
 export async function handleFriendAction(
   relationship: Relationship | null,
   setRelationship: React.Dispatch<React.SetStateAction<Relationship | null>>,
   setActionLoading: React.Dispatch<React.SetStateAction<boolean>>,
   profileId: string,
   currentUser?: CurrentUser | null,
-  socket?: ReturnType<typeof useSocket>
+  socket?: ReturnType<typeof useSocket>,
 ) {
-  if (!relationship) return
+  if (!relationship) return;
 
-  const currentStatus = relationship.friendStatus
-  const requestType = relationship.requestType
+  const currentStatus = relationship.friendStatus;
+  const requestType = relationship.requestType;
 
-  let method: "POST" | "DELETE" = "POST"
-  let endpoint = "/api/friends/request"
-  let body: any = { userId: profileId }
+  let method: "POST" | "DELETE" = "POST";
+  let endpoint = "/api/friends/request";
+  let body: any = { userId: profileId };
   let isSendingNewRequest = false;
 
   if (currentStatus === "pending") {
     if (requestType === "sent") {
-      method = "DELETE"
-      endpoint = "/api/friends/request"
+      method = "DELETE";
+      endpoint = "/api/friends/request";
       body = { userId: profileId };
-    }
-    else if (requestType === "received") {
-      method = "POST"
-      endpoint = "/api/friends/accept"
-  
+    } else if (requestType === "received") {
+      method = "POST";
+      endpoint = "/api/friends/accept";
+
       if (!relationship.friendshipId) {
-        console.error("Can't accept friend request: no friendshipId")
-        setActionLoading(false)
-        return
+        console.error("Can't accept friend request: no friendshipId");
+        setActionLoading(false);
+        return;
       }
-      body = { friendshipId: relationship.friendshipId }
+      body = { friendshipId: relationship.friendshipId };
     }
-  } 
-  else if (currentStatus === "accepted") {
-    method = "DELETE"
-    endpoint = "/api/friends/remove"
+  } else if (currentStatus === "accepted") {
+    method = "DELETE";
+    endpoint = "/api/friends/remove";
 
     if (!relationship.friendshipId) {
-      console.error("Can't remove friend: no friendshipId")
-      setActionLoading(false)
-      return
+      console.error("Can't remove friend: no friendshipId");
+      setActionLoading(false);
+      return;
     }
-    body = { friendshipId: relationship.friendshipId }
-  }
-  else if (currentStatus === "none") {
-    
+    body = { friendshipId: relationship.friendshipId };
+  } else if (currentStatus === "none") {
     isSendingNewRequest = true;
   }
 
-  setActionLoading(true)
+  setActionLoading(true);
   try {
     const res = await fetch(endpoint, {
       method,
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
       credentials: "include",
-    })
-    if (!res.ok) throw new Error(await res.text())
+    });
+    if (!res.ok) throw new Error(await res.text());
 
-    const data: Relationship = await res.json()
-    setRelationship(prev => prev ? { ...prev, ...data } : data)
+    const data: Relationship = await res.json();
+    setRelationship((prev) => (prev ? { ...prev, ...data } : data));
 
-    
     if (isSendingNewRequest && socket && currentUser && data.friendshipId) {
       const senderData = {
         userId: currentUser.id,
         userName: currentUser.username || currentUser.name,
         userImage: currentUser.image || "",
         userEmail: "",
-        userState: true
+        userState: true,
       };
-      socket.emit("sendFriendRequest", senderData, profileId, data.friendshipId);
+      socket.emit(
+        "sendFriendRequest",
+        senderData,
+        profileId,
+        data.friendshipId,
+      );
     }
 
-    
-    if (currentStatus === "pending" && requestType === "received" && socket && currentUser) {
+    if (
+      currentStatus === "pending" &&
+      requestType === "received" &&
+      socket &&
+      currentUser
+    ) {
       const senderData = {
         userId: currentUser.id,
         userName: currentUser.username || currentUser.name,
         userImage: currentUser.image || "",
         userEmail: "",
-        userState: true
+        userState: true,
       };
       socket.emit("newFriendRequest", {
         notifReceiver: profileId,
@@ -264,9 +267,9 @@ export async function handleFriendAction(
       });
     }
   } catch (err) {
-    console.error("friend error", err)
+    console.error("friend error", err);
   } finally {
-    setActionLoading(false)
+    setActionLoading(false);
   }
 }
 
@@ -292,8 +295,11 @@ export default function FriendFollow({ profileId }: { profileId: string }) {
     async function loadRelationship() {
       try {
         setFetching(true);
-        const res = await fetch(`/api/friends/relations?targetId=${profileId}`, {credentials: "include"});
-        
+        const res = await fetch(
+          `/api/friends/relations?targetId=${profileId}`,
+          { credentials: "include" },
+        );
+
         if (!res.ok) throw new Error();
         const data: Relationship = await res.json();
         if (isCurrent) setRelationship(data);
@@ -311,11 +317,32 @@ export default function FriendFollow({ profileId }: { profileId: string }) {
   }, [profileId]);
 
   const onFollowToggle = () =>
-    handleFollowToggle(relationship, setRelationship, setActionLoading, profileId, currentUser, socket);
+    handleFollowToggle(
+      relationship,
+      setRelationship,
+      setActionLoading,
+      profileId,
+      currentUser,
+      socket,
+    );
   const onFriendAction = () =>
-    handleFriendAction(relationship, setRelationship, setActionLoading, profileId, currentUser, socket);
+    handleFriendAction(
+      relationship,
+      setRelationship,
+      setActionLoading,
+      profileId,
+      currentUser,
+      socket,
+    );
 
   return renderButtons({
-    relationship, fetching, actionLoading, onFollowToggle, onFriendAction, profileId, currentUser, socket
+    relationship,
+    fetching,
+    actionLoading,
+    onFollowToggle,
+    onFriendAction,
+    profileId,
+    currentUser,
+    socket,
   });
 }
