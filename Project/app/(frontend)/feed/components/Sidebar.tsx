@@ -59,14 +59,14 @@ const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount, messag
 
   
   return (
-    <div className="relative group flex justify-center w-full my-1">
+    <div className="relative flex justify-center w-full my-1">
       <Link
         href={item.path}
         className={`flex items-center gap-2 p-2 rounded-lg transition-colors
           ${isActive || KeepActivation ? 'bg-[#ffe5e5] text-rose-600 font-medium' : 'text-gray-700 hover:bg-[#ffe5e5]'}`}>
-        <Icon size={20} />
+        <Icon size={20} className="peer" />
 
-        <span className="absolute left-full ml-2 whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity text-xs font-medium bg-black text-white border border-black rounded px-2 py-1 z-50">
+        <span className="absolute left-full ml-2 whitespace-nowrap opacity-0 peer-hover:opacity-100 transition-opacity text-xs font-medium bg-black text-white border border-black rounded px-2 py-1 z-50 pointer-events-none">
           {item.label}
         </span>
 
