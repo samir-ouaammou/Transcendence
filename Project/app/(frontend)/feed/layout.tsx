@@ -51,61 +51,54 @@ function SearchBar() {
 }
 
 function Filter() {
-  const [clickLiked, setClickLiked] = useState(false);
-  const [clickOld, setClickOld] = useState(false);
-  const [clickNew, setClickNew] = useState(false);
   const [open, isOpen] = useState(false);
 
   const router = useRouter();
   const searchParam = useSearchParams();
   const pathname = usePathname();
 
-  const advancedSearch = (str: string, check: boolean) => {
-    const params = new URLSearchParams(searchParam);
+  const currentSort = searchParam.get("sort") || "";
+  const clickLiked = currentSort === "liked";
+  const clickOld = currentSort === "old";
+  const clickNew = currentSort === "new";
 
-    if (check) params.set("sort", str.trim());
-    else {
-      params.delete("sort");
-      params.delete("query");
-      params.delete("tag");
-    }
-    if (pathname !== "/") {
-      router.push(`/?${params.toString()}`);
-      return;
-    }
-    router.replace(`${pathname}?${params.toString()}`);
+  const updateParams = (mutate: (params: URLSearchParams) => void) => {
+    const params = new URLSearchParams(searchParam.toString());
+    mutate(params);
+    const next = params.toString();
+    router.replace(next ? `${pathname}?${next}` : pathname);
   };
 
   const handleClicks = (option: string) => {
-    if (option === "liked" && clickLiked)
-      (setClickLiked(false), advancedSearch("liked", false));
-    else if (option === "liked" && !clickLiked)
-      (setClickLiked(true),
-        setClickNew(false),
-        setClickOld(false),
-        advancedSearch("liked", true));
+    if (option === "clear") {
+      updateParams((params) => {
+        params.delete("sort");
+        params.delete("query");
+        params.delete("tag");
+      });
+      return;
+    }
 
-    if (option === "old" && clickOld)
-      (setClickOld(false), advancedSearch("old", false));
-    else if (option === "old" && !clickOld)
-      (setClickLiked(false),
-        setClickNew(false),
-        setClickOld(true),
-        advancedSearch("old", true));
+    if (option === "liked") {
+      updateParams((params) => {
+        if (clickLiked) params.delete("sort");
+        else params.set("sort", "liked");
+      });
+    }
 
-    if (option === "new" && clickNew)
-      (setClickNew(false), advancedSearch("new", false));
-    else if (option === "new" && !clickNew)
-      (setClickLiked(false),
-        setClickNew(true),
-        setClickOld(false),
-        advancedSearch("new", true));
+    if (option === "old") {
+      updateParams((params) => {
+        if (clickOld) params.delete("sort");
+        else params.set("sort", "old");
+      });
+    }
 
-    if (option === "clear")
-      (advancedSearch("idk", false),
-        setClickLiked(false),
-        setClickNew(false),
-        setClickOld(false));
+    if (option === "new") {
+      updateParams((params) => {
+        if (clickNew) params.delete("sort");
+        else params.set("sort", "new");
+      });
+    }
   };
 
   return (
@@ -129,7 +122,7 @@ function Filter() {
             <span className="text-sm font-medium">Most liked</span>
             <div
               className={`w-3 h-3 rounded-full border border-black
-							${clickLiked ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}
+              ${clickLiked ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}
             ></div>
           </button>
           <button
@@ -139,7 +132,7 @@ function Filter() {
             <span className="text-sm font-medium">Oldest</span>
             <div
               className={`w-3 h-3 rounded-full border border-black
-							${clickOld ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}
+              ${clickOld ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}
             ></div>
           </button>
           <button
@@ -149,7 +142,7 @@ function Filter() {
             <span className="text-sm font-medium">Newest</span>
             <div
               className={`w-3 h-3 rounded-full border border-black
-							${clickNew ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}
+              ${clickNew ? `bg-[#E53E4F]` : `bg-white hover:bg-red-300`}`}
             ></div>
           </button>
           <button
@@ -163,7 +156,6 @@ function Filter() {
     </div>
   );
 }
-
 function useAuth() {
   const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
   const [isLoading, setIsLoading] = useState(true);
