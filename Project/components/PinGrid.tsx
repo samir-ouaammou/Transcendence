@@ -8,7 +8,9 @@ import useSocket from "@/lib/socket";
 import { fetchCurrentUser, CurrentUser } from "@/lib/client-user";
 import { comment, Pin } from "@/lib/types";
 import { pusherClient } from "@/lib/pusher";
-
+// ksjadbgfisukjgfiskgb
+// sauhfiaesu
+// 
 export default function PinGrid({ userId }: { userId: string | undefined }) {
   const router = useRouter();
 
@@ -594,7 +596,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
   return (
     <div className="relative">
       {}
-      <div className="mx-auto w-full max-w-[1760px] [column-width:236px] [column-gap:16px]">
+      <div className="m-auto w-full max-w-[12440px] columns-[200px] gap-4">
         {filterPins.map((value) => {
           const isTooSmall = tooSmallPins[value.id] === true;
 
@@ -606,7 +608,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                 setActivePin(value);
                 setShowFullImage(false);
               }}
-              className="group relative mb-4 w-[236px] break-inside-avoid rounded-2xl bg-gray-100 p-1 shadow-sm ring-1 ring-black/5 overflow-hidden transition-shadow duration-200 hover:shadow-md"
+              className="group relative mb-4 mx-auto w-[220px] break-inside-avoid rounded-2xl bg-gray-100 m-1 p-1 shadow-sm ring-1 ring-black/5 overflow-hidden transition-shadow duration-200 hover:shadow-md"
             >
               {!isTooSmall ? (
                 <>
