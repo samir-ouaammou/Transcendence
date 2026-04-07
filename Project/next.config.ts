@@ -21,7 +21,7 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     serverActions: {
-      bodySizeLimit: '50mb', // Increase as needed
+      bodySizeLimit: "50mb",
     },
   },
 };

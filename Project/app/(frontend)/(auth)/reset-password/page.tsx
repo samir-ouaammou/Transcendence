@@ -21,7 +21,6 @@ function ResetPasswordForm() {
   const [loading, setLoading] = useState(false);
 
   const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
-    // Only navigate if clicking on the background itself, not the form
     if (e.target === e.currentTarget) {
       router.push("/feed");
     }
@@ -126,7 +125,13 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={<div className="flex justify-center items-center min-h-screen"><Spinner /></div>}>
+    <Suspense
+      fallback={
+        <div className="flex justify-center items-center min-h-screen">
+          <Spinner />
+        </div>
+      }
+    >
       <ResetPasswordForm />
     </Suspense>
   );

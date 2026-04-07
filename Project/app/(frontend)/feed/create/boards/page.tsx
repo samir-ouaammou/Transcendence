@@ -1,7 +1,7 @@
 "use client";
 
-import toast, { Toaster } from 'react-hot-toast';
-import { useState } from 'react';
+import toast, { Toaster } from "react-hot-toast";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createBoard } from "@/app/actions/boardActions";
 
@@ -21,7 +21,6 @@ export default function CreateBoardPage() {
 
     const formData = new FormData();
     formData.append("title", title.trim());
-    // userId is now retrieved server-side from cookies in createBoard action
 
     try {
       const response = await createBoard(formData);
@@ -29,8 +28,8 @@ export default function CreateBoardPage() {
       if (response.success) {
         toast.success(response.message || "Board created!");
         setTitle("");
-        
-        router.push('/feed/my_boards');
+
+        router.push("/feed/my_boards");
       } else {
         toast.error(response.error || "Failed to create board");
       }
@@ -44,9 +43,11 @@ export default function CreateBoardPage() {
   return (
     <div className="flex flex-col min-h-screen items-center justify-center p-4 bg-gray-50">
       <Toaster />
-      
+
       <div className="bg-white w-full max-w-md rounded-3xl shadow-xl p-10">
-        <h1 className="text-3xl font-bold text-center mb-8">Create New Board</h1>
+        <h1 className="text-3xl font-bold text-center mb-8">
+          Create New Board
+        </h1>
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
@@ -62,7 +63,9 @@ export default function CreateBoardPage() {
               required
               minLength={3}
             />
-            <p className="text-xs text-gray-500 mt-1">Give your board a clear name</p>
+            <p className="text-xs text-gray-500 mt-1">
+              Give your board a clear name
+            </p>
           </div>
 
           <div className="flex gap-4 pt-4">

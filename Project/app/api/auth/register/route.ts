@@ -5,8 +5,6 @@ import { registerUserSchema } from "../utils/validationSchema";
 import { defaultAvatar } from "../utils/defaultAvatar";
 import { generateToken } from "../utils/generateToken";
 import { JWTPayload } from "../utils/types";
-// import { generateVerificationToken } from "../utils/generateToken";
-// import { sendVerificationToken } from "../utils/mail";
 
 export async function POST(request: NextRequest) {
   try {
@@ -52,18 +50,6 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // if (!newUser.emailVerified) {
-    //   const verificationToken = await generateVerificationToken(newUser.email);
-    //   await sendVerificationToken(
-    //     verificationToken.email,
-    //     verificationToken.token,
-    //   );
-    //   return NextResponse.json(
-    //     { success: true, message: "Check your email to verify your account" },
-    //     { status: 403 },
-    //   );
-    // }
-
     const jwtPayload: JWTPayload = {
       id: newUser.id,
       isAdmin: newUser.isAdmin,
@@ -80,13 +66,12 @@ export async function POST(request: NextRequest) {
       { status: 201 },
     );
 
-    // Set both cookies - jwtToken and User (User is read by getCurrentUser)
     const cookieOptions = {
       httpOnly: true,
       path: "/",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
+      maxAge: 60 * 60 * 24 * 30,
     };
-    
+
     response.cookies.set("jwtToken", token, cookieOptions);
     response.cookies.set("User", token, cookieOptions);
 

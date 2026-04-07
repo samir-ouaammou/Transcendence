@@ -14,21 +14,14 @@ export default function BoardCard({ board }: any) {
               key={pin.id}
               className="relative aspect-square rounded-lg overflow-hidden"
             >
-              <Image
-                src={pin.imageUrl}
-                alt=""
-                fill
-                className="object-cover"
-              />
+              <Image src={pin.imageUrl} alt="" fill className="object-cover" />
             </div>
           ))}
         </div>
 
         <div className="p-4">
           <h3 className="font-semibold text-lg">{board.title}</h3>
-          <p className="text-sm text-gray-500">
-            {board._count.pins} Pins
-          </p>
+          <p className="text-sm text-gray-500">{board._count.pins} Pins</p>
         </div>
       </div>
     </Link>
@@ -53,10 +46,5 @@ export function BoardsEmpty() {
 }
 
 export function BoardsError({ message }: { message: string }) {
-  return (
-    <div className="text-center py-20 text-red-500">
-      {message}
-    </div>
-  );
+  return <div className="text-center py-20 text-red-500">{message}</div>;
 }
-

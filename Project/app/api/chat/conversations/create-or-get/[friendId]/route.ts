@@ -2,8 +2,10 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/user.service";
 
-// Helper function to check if two users are friends
-async function areUsersFriends(userId1: string, userId2: string): Promise<boolean> {
+async function areUsersFriends(
+  userId1: string,
+  userId2: string,
+): Promise<boolean> {
   const friendship = await prisma.friendship.findFirst({
     where: {
       OR: [
@@ -27,16 +29,15 @@ export async function POST(
   if (!currentUser) {
     return NextResponse.json(
       { error: "Unauthorized", message: "You must be logged in" },
-      { status: 401 }
+      { status: 401 },
     );
   }
 
-  // Check if users are friends
   const areFriends = await areUsersFriends(currentUser.id, friendId);
   if (!areFriends) {
     return NextResponse.json(
       { error: "Forbidden", message: "You can only message friends" },
-      { status: 403 }
+      { status: 403 },
     );
   }
 
@@ -66,7 +67,6 @@ export async function POST(
   return NextResponse.json({ conversationId: conversation.id });
 }
 
-// for testing
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ friendId: string }> },

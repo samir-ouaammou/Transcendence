@@ -42,15 +42,10 @@ export default async function BoardPage({
           </p>
         </div>
 
-        {/* {isOwner && (
-          <DeleteBoardButton 
-            boardId={board.id} 
-            boardTitle={board.title} 
-          />
-        )} */}
+        {}
         {isOwner && (
           <div className="flex gap-3">
-            {/* Add Pin Button */}
+            {}
             <Link
               href={`/feed/create?boardId=${board.id}`}
               className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 
@@ -59,7 +54,7 @@ export default async function BoardPage({
               ➕ Add Pin
             </Link>
 
-            {/* Delete Button */}
+            {}
             <DeleteBoardButton boardId={board.id} />
           </div>
         )}

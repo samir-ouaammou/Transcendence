@@ -9,11 +9,10 @@ export async function GET() {
     if (!currentUser) {
       return NextResponse.json(
         { error: "Unauthorized", message: "You must be logged in" },
-        { status: 401 }
+        { status: 401 },
       );
     }
 
-    // Get all conversations the user is part of
     const conversations = await prisma.conversation.findMany({
       where: {
         participants: {
@@ -27,7 +26,6 @@ export async function GET() {
 
     const conversationIds = conversations.map((c) => c.id);
 
-    // Count all unread messages (messages not sent by current user and not read)
     const unreadCount = await prisma.message.count({
       where: {
         conversationId: { in: conversationIds },
@@ -41,7 +39,7 @@ export async function GET() {
     console.error("Error fetching unread count:", error);
     return NextResponse.json(
       { error: "Internal Server Error" },
-      { status: 500 }
+      { status: 500 },
     );
   }
 }

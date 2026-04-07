@@ -106,10 +106,7 @@ export const updateUserInfoSchema = z.object({
     .optional()
     .or(z.literal("")),
 
-  image: z
-    .string()
-    .url({ message: "Image must be a valid URL" })
-    .optional(),
+  image: z.string().url({ message: "Image must be a valid URL" }).optional(),
 });
 
 export const updatePasswordSchema = z

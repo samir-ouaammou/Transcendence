@@ -9,15 +9,13 @@ export async function POST(req: Request) {
   if (!fromUserId)
     return new Response("fromUserId is required", { status: 400 });
 
-  // Find the friendship by user pair — this always works regardless of stale friendshipIds
-  // The requester is fromUserId, the accepter is currentUserId
   const friendship = await prisma.friendship.findFirst({
     where: {
       OR: [
         { userAId: fromUserId, userBId: currentUserId },
         { userAId: currentUserId, userBId: fromUserId },
       ],
-      requestedById: fromUserId, // must have been requested by the sender
+      requestedById: fromUserId,
     },
   });
 
@@ -25,7 +23,6 @@ export async function POST(req: Request) {
     return new Response("Friend request not found", { status: 404 });
   }
 
-  // If already accepted, return success (idempotent)
   if (friendship.status === "ACCEPTED") {
     return new Response(
       JSON.stringify({
@@ -37,13 +34,11 @@ export async function POST(req: Request) {
     );
   }
 
-  // Update the friendship status to ACCEPTED
   const updatedFriendship = await prisma.friendship.update({
     where: { id: friendship.id },
     data: { status: "ACCEPTED" },
   });
 
-  // Delete the FRIEND_REQUEST notification (it's no longer relevant)
   await prisma.notification.deleteMany({
     where: {
       userId: currentUserId,
@@ -52,8 +47,6 @@ export async function POST(req: Request) {
     },
   });
 
-  // Notify the requester that their friend request was accepted
-  // Use findFirst + create/update (upsert fails with null in compound unique input)
   try {
     const existingNotif = await prisma.notification.findFirst({
       where: {
@@ -72,15 +65,13 @@ export async function POST(req: Request) {
       await prisma.notification.create({
         data: {
           type: "FRIEND_ACCEPTED",
-          userId: fromUserId,           // the person who sent the request
-          fromUserId: currentUserId,    // the person who accepted
+          userId: fromUserId,
+          fromUserId: currentUserId,
           friendshipId: updatedFriendship.id,
         },
       });
     }
-  } catch {
-    // Ignore duplicate notification errors
-  }
+  } catch {}
 
   return new Response(
     JSON.stringify({
@@ -91,4 +82,3 @@ export async function POST(req: Request) {
     { status: 200 },
   );
 }
-

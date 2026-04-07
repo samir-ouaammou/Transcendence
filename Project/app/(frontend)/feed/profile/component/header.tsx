@@ -99,7 +99,7 @@ export function EditProfile() {
   return (
     <div className="mt-14">
       <Link
-        href="/feed/settings/account/edit" ////////////////////// link to edit
+        href="/feed/settings/account/edit"
         className="px-4 py-2 border border-gray-300 rounded-xl text-sm hover:bg-gray-100 transition "
       >
         Edit Profile

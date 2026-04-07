@@ -13,7 +13,6 @@ export async function POST(req: Request) {
     return new Response("Can't follow yourself", { status: 400 });
   }
 
-  // Check if already following
   const existingFollow = await prisma.follow.findUnique({
     where: {
       followerId_followingId: {
@@ -23,7 +22,6 @@ export async function POST(req: Request) {
     },
   });
 
-  // Only create follow if not already following
   if (!existingFollow) {
     const follow = await prisma.follow.create({
       data: {
@@ -32,12 +30,11 @@ export async function POST(req: Request) {
       },
     });
 
-    // Create notification for the user being followed
     await prisma.notification.create({
       data: {
         type: "NEW_FOLLOWER",
-        userId: userId, // Person being followed receives notification
-        fromUserId: currentUserId, // Person who followed
+        userId: userId,
+        fromUserId: currentUserId,
       },
     });
 
@@ -59,19 +56,17 @@ export async function DELETE(req: Request) {
   }
 
   try {
-    // Delete the follow relationship
-    await prisma.follow.delete({
-      where: {
-        followerId_followingId: {
-          followerId: currentUserId,
-          followingId: userId,
+    await prisma.follow
+      .delete({
+        where: {
+          followerId_followingId: {
+            followerId: currentUserId,
+            followingId: userId,
+          },
         },
-      },
-    }).catch(() => {
-      // Ignore if follow doesn't exist
-    });
+      })
+      .catch(() => {});
 
-    // Delete the follow notification if exists
     await prisma.notification.deleteMany({
       where: {
         type: "NEW_FOLLOWER",
@@ -80,7 +75,6 @@ export async function DELETE(req: Request) {
       },
     });
 
-    // Also remove any friendship between the two users
     await prisma.friendship.deleteMany({
       where: {
         OR: [

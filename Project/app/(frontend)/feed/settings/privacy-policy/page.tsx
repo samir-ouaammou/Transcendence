@@ -48,7 +48,7 @@ export default function PrivacyPolicyPage() {
           Privacy Policy for PinSpace
         </h1>
 
-        {/* --- Introduction --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Introduction</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -65,7 +65,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- Information We Collect --- */}
+        {}
         <div className="space-y-2">
           <h2 className="text-xl font-semibold">Information We Collect</h2>
 
@@ -101,7 +101,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- How We Use Your Information --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">How We Use Your Information</h2>
           <ul className="list-disc pl-5 text-sm text-gray-700 space-y-1">
@@ -120,7 +120,7 @@ export default function PrivacyPolicyPage() {
           </ul>
         </div>
 
-        {/* --- Cookies --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">
             Cookies and Tracking Technologies
@@ -138,7 +138,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- Authentication & Security --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Authentication and Security</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -153,7 +153,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- How We Share Your Information --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">
             How We Share Your Information
@@ -170,7 +170,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- Data Retention --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Data Retention</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -180,7 +180,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- User Rights --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">User Rights</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -191,7 +191,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- Account Deletion --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Account Deletion</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -202,7 +202,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- Children's Privacy --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">Children's Privacy</h2>
           <p className="text-gray-700 text-sm leading-relaxed">
@@ -213,7 +213,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- Changes --- */}
+        {}
         <div className="space-y-3">
           <h2 className="text-xl font-semibold">
             Changes to This Privacy Policy
@@ -226,7 +226,7 @@ export default function PrivacyPolicyPage() {
           </p>
         </div>
 
-        {/* --- Contact / Team --- */}
+        {}
         <div className="space-y-5">
           <h2 className="text-xl font-semibold">Contact Us</h2>
 
