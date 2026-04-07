@@ -665,7 +665,8 @@ export const Sidebar = () => {
   };
 
   return (
-    <aside className="h-full w-[6vw] bg-white flex flex-col border border-[#dee1e6] shadow-md items-center py-4">
+    <div className="w-[96px] shrink-0">
+      <aside className="fixed left-0 top-0 h-screen w-[96px] min-w-[96px] max-w-[96px] bg-white flex flex-col border border-[#dee1e6] shadow-md items-center py-4 z-40">
       <Link href="/" className="flex flex-col items-center gap-1 mb-6">
         <img
           src="/logo.png"
@@ -790,6 +791,7 @@ export const Sidebar = () => {
           </div>
         )}
       </div>
-    </aside>
+      </aside>
+    </div>
   );
 };
