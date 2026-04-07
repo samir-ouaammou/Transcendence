@@ -38,9 +38,7 @@ export async function GET(
 
     const pinsCount = await prisma.pin.count({
       where: {
-        board: {
-          userId: id,
-        },
+        userId: id,
       },
     });
 
