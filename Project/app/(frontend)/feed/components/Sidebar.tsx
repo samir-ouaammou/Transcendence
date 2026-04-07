@@ -666,7 +666,7 @@ export const Sidebar = () => {
 
   return (
     <div className="w-[96px] shrink-0">
-      <aside className="fixed left-0 top-0 h-screen w-[96px] min-w-[96px] max-w-[96px] bg-white flex flex-col border border-[#dee1e6] shadow-md items-center py-4 z-40">
+      <aside className="fixed left-0 top-0 h-screen w-[96px] min-w-[96px] max-w-[96px] bg-white flex flex-col border border-[#dee1e6] shadow-md items-center py-4">
       <Link href="/" className="flex flex-col items-center gap-1 mb-6">
         <img
           src="/logo.png"
