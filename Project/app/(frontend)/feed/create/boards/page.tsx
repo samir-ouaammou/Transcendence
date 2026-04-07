@@ -21,7 +21,7 @@ export default function CreateBoardPage() {
 
     const formData = new FormData();
     formData.append("title", title.trim());
-    // userId is now retrieved server-side from cookies in createBoard action
+    
 
     try {
       const response = await createBoard(formData);

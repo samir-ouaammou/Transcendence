@@ -1,4 +1,4 @@
-// lib/rateLimit.ts
+
 
 const map = new Map<string, { count: number; time: number }>();
 

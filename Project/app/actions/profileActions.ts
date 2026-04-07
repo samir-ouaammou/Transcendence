@@ -19,14 +19,14 @@ export async function updateProfileImage(formData: FormData) {
     }
 
     try {
-        // Upload to Vercel Blob
+        
         const blob = await put(`profile-${userId}-${Date.now()}`, imageFile, {
             access: "public",
             token: process.env.BLOB_READ_WRITE_TOKEN,
             addRandomSuffix: true
         });
 
-        // Update user's image in database
+        
         const updatedUser = await prisma.user.update({
             where: { id: userId },
             data: { image: blob.url },

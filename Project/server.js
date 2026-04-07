@@ -6,10 +6,10 @@ const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });
 const handler = app.getRequestHandler();
 
-// Track connected users by their socket
-const connectedUsers = new Map(); // Map<userId, Set<socketId>>
 
-// Helper to get all online user IDs
+const connectedUsers = new Map(); 
+
+
 function getOnlineUserIds() {
 	return Array.from(connectedUsers.keys());
 }
@@ -23,11 +23,11 @@ const port = Number(process.env.PORT) || 3000;
 			origin: "*",
 			methods: ["GET", "POST"]
 		},
-		// Ensure proper transport fallback
+		
 		transports: ['websocket', 'polling'],
 	});
 
-	// Reset all users to offline on server startup via API call
+	
 	httpServer.once("listening", async () => {
 		try {
 			const res = await fetch(`http://localhost:${port}/api/auth/resetAllOnlineStatus`, {
@@ -37,7 +37,7 @@ const port = Number(process.env.PORT) || 3000;
 				console.log("All users set to offline on server startup");
 			}
 		} catch (error) {
-			// Server might not be ready yet, that's ok
+			
 			console.log("Will reset online status when users connect");
 		}
 	});
@@ -50,22 +50,22 @@ io.on("connection", (socket) =>
 
 		if (userId)
 		{
-			// Track this socket for the user
+			
 			if (!connectedUsers.has(userId)) {
 				connectedUsers.set(userId, new Set());
 			}
 			connectedUsers.get(userId).add(socket.id);
 			
-			// IMPORTANT: Automatically join user to their own room for receiving notifications
+			
 			socket.join(userId);
 			console.log(`User ${userId} connected and joined their room. Socket: ${socket.id}. Total online users:`, getOnlineUserIds());
 
-			// Send the list of currently online users to the newly connected client
+			
 			socket.emit("onlineUsers", getOnlineUserIds());
 
-			// Only emit online if this is the first connection for this user
+			
 			if (connectedUsers.get(userId).size === 1) {
-				// Broadcast to all OTHER clients that this user is now online
+				
 				socket.broadcast.emit("UserOnline", userId);
 			}
 		}
@@ -75,7 +75,7 @@ io.on("connection", (socket) =>
 			console.log(`Socket ${socket.id} manually joined room: ${roomUserId}`);
     	});
 
-		// Client can request current online users list
+		
 		socket.on("getOnlineUsers", () => {
 			const onlineIds = getOnlineUserIds();
 			console.log("getOnlineUsers requested, returning:", onlineIds);
@@ -95,7 +95,7 @@ io.on("connection", (socket) =>
 			console.log(`senderId: ${senderId}`);
 			console.log(`receiverId: ${receiverId}`);
 			
-			// Check rooms
+			
 			const receiverRoom = io.sockets.adapter.rooms.get(receiverId);
 			const senderRoom = io.sockets.adapter.rooms.get(senderId);
 			const convRoom = io.sockets.adapter.rooms.get(conversationId);
@@ -103,21 +103,21 @@ io.on("connection", (socket) =>
 			console.log(`Sender room has ${senderRoom ? senderRoom.size : 0} sockets`);
 			console.log(`Conversation room has ${convRoom ? convRoom.size : 0} sockets`);
 
-			// Emit sidebar update to receiver
+			
 			io.to(receiverId).emit("sidebarMessage", {
 				message,
 				conversationId,
 				senderId,
 			});
 
-			// Also emit sidebar update to sender (for their own sidebar to update)
+			
 			io.to(senderId).emit("sidebarMessage", {
 				message,
 				conversationId,
 				senderId,
 			});
 
-			// Emit to conversation room for the chat window (receiver will get this)
+			
 			io.to(conversationId).emit("receiveMessage", {
 				message,
 				conversationId,
@@ -131,10 +131,10 @@ io.on("connection", (socket) =>
 			io.to(conversationId).emit("messagesRead", conversationId);
 		});
 
-						///// Notification Part
-		// should handle pinLink later do not forget
+						
+		
 
-		// like notification
+		
 		socket.on("sendLike", (PinOwnerId , currentUser, pinImage) =>
 			{
 				console.log(`=== LIKE NOTIFICATION ===`);
@@ -142,7 +142,7 @@ io.on("connection", (socket) =>
 				console.log(`PinOwnerId (target room): ${PinOwnerId}`);
 				console.log(`Sender: ${currentUser?.userName || 'unknown'}`);
 				
-				// Check if target user is in a room
+				
 				const targetRoom = io.sockets.adapter.rooms.get(PinOwnerId);
 				console.log(`Target room "${PinOwnerId}" has ${targetRoom ? targetRoom.size : 0} sockets`);
 				
@@ -150,7 +150,7 @@ io.on("connection", (socket) =>
 				console.log(`Emitted addLikeNotification to room: ${PinOwnerId}`);
 			})
 	
-			// comment notification
+			
 			socket.on("sendComment", (PinOwnerId, currentUser, pinImage, commentaire) =>
 			{
 				console.log(`=== COMMENT NOTIFICATION ===`);
@@ -165,7 +165,7 @@ io.on("connection", (socket) =>
 				console.log(`Emitted addcommentNotification to room: ${PinOwnerId}`);
 			})
 	
-		// friend Request notification
+		
 		socket.on("sendFriendRequest", (currentUser, requestReceiverId, friendshipId) =>
 		{
 			console.log(`=== FRIEND REQUEST NOTIFICATION ===`);
@@ -185,7 +185,7 @@ io.on("connection", (socket) =>
 			console.log(`Emitted FriendRequestNotification to room: ${requestReceiverId}`);
 		});
 	
-			// new friend notification after clicking accept
+			
 			socket.on("newFriendRequest", ({ notifReceiver, sender }) =>
 			{
 				console.log(`=== NEW FRIEND NOTIFICATION ===`);
@@ -197,7 +197,7 @@ io.on("connection", (socket) =>
 				io.to(notifReceiver).emit("NewFriendNotification", sender);
 			});
 	
-			// follow notification
+			
 			socket.on("followNotification", (followedId, follower ) =>
 			{
 				console.log(`=== FOLLOW NOTIFICATION ===`);
@@ -216,7 +216,7 @@ io.on("connection", (socket) =>
 				console.log(`Emitted followNotification to room: ${followedId}`);
 			});
 	
-			// unfollow notification
+			
 			socket.on("unfollowNotification", (unfollowedId, unfollower) =>
 			{
 				console.log(`=== UNFOLLOW NOTIFICATION ===`);
@@ -227,17 +227,17 @@ io.on("connection", (socket) =>
 				
 				io.to(unfollowedId).emit("unfollowNotification", unfollower);
 			});
-			// 
+			
 		socket.on("disconnect", () =>
 		{
 			if (userId)
 			{
-				// Remove this socket from user's connections
+				
 				const userSockets = connectedUsers.get(userId);
 				if (userSockets) {
 					userSockets.delete(socket.id);
 					
-					// Only emit offline if user has no more connections
+					
 					if (userSockets.size === 0) {
 						connectedUsers.delete(userId);
 						console.log(`user ${userId} has been disconnected`);

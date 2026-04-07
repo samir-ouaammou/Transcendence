@@ -30,7 +30,7 @@ const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount, messag
   const isActive = pathname === item.path;
   const Icon = item.icon;
 
-  // Mobile version with labels
+  
   if (showLabel) {
     return (
       <div className="relative group flex w-full my-1 justify-start">
@@ -57,7 +57,7 @@ const NavItemComponent = ({ item, isExpanded, KeepActivation, notifCount, messag
     );
   }
 
-  // Desktop version with tooltips (original style)
+  
   return (
     <div className="relative group flex justify-center w-full my-1">
       <Link
@@ -125,7 +125,7 @@ function UserSide({ display, onMouseEnter, onMouseLeave }: UserSideProps) {
   );
 }
 
-// Mobile Burger Button Component
+
 export const MobileBurgerButton = ({ onClick, isOpen }: { onClick: () => void; isOpen: boolean }) => {
   return (
     <button
@@ -138,7 +138,7 @@ export const MobileBurgerButton = ({ onClick, isOpen }: { onClick: () => void; i
   );
 };
 
-// Mobile Sidebar Drawer Component
+
 export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
   const [openUserMenu, setOpenUserMenu] = useState(false);
   const [openSettings, setOpenSettings] = useState(false);
@@ -149,7 +149,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
   const pathname = usePathname();
   const prevPathname = useRef(pathname);
 
-  // Close sidebar on route change (only when pathname actually changes)
+  
   useEffect(() => {
     if (prevPathname.current !== pathname) {
       onClose();
@@ -157,7 +157,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     }
   }, [pathname, onClose]);
 
-  // Prevent body scroll when sidebar is open
+  
   useEffect(() => {
     if (isOpen) {
       document.body.style.overflow = 'hidden';
@@ -169,7 +169,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     };
   }, [isOpen]);
 
-  // Fetch current user ID for socket
+  
   useEffect(() => {
     async function fetchUser() {
       try {
@@ -187,14 +187,14 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
   const socket = useSocket(currentUserId);
 
-  // Reset notification count when on notifications page
+  
   useEffect(() => {
     if (pathname === "/feed/notifications") {
       setNotifCount(0);
     }
   }, [pathname]);
 
-  // Fetch notification count (only if not on notifications page)
+  
   useEffect(() => {
     async function fetchNotifCount() {
       if (pathname === "/feed/notifications") {
@@ -215,7 +215,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     fetchNotifCount();
   }, [pathname]);
 
-  // Listen for socket events to update notification count in real-time
+  
   useEffect(() => {
     if (!socket) return;
 
@@ -233,7 +233,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     socket.on("followNotification", handleNewNotification);
     socket.on("unfollowNotification", handleNewNotification);
 
-    // Refetch count on reconnect
+    
     const handleReconnect = () => {
       if (pathname !== "/feed/notifications") {
         fetch("/api/notifications/count")
@@ -255,7 +255,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     };
   }, [socket, pathname]);
 
-  // Fetch unread message count
+  
   useEffect(() => {
     async function fetchMessageCount() {
       try {
@@ -271,7 +271,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
     fetchMessageCount();
   }, []);
 
-  // Listen for new messages to update message count in real-time (mobile)
+  
   useEffect(() => {
     if (!socket) return;
 
@@ -301,7 +301,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
 
   return (
     <>
-      {/* Backdrop overlay */}
+      {}
       <div
         className={`fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${
           isOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'
@@ -309,26 +309,26 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
         onClick={onClose}
       />
 
-      {/* Sidebar drawer */}
+      {}
       <aside
         className={`fixed top-0 left-0 h-full w-64 bg-white z-50 shadow-xl transform transition-transform duration-300 ease-in-out ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        {/* Close button */}
+        {}
         <div className="flex justify-end p-4">
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg">
             <X size={24} />
           </button>
         </div>
 
-        {/* Logo */}
+        {}
         <Link href="/" className="flex items-center gap-3 px-4 mb-6">
           <img src="/logo.png" alt="PinSpace logo" className="h-10 w-10 object-contain" />
           <span className="font-bold text-xl">PinSpace</span>
         </Link>
 
-        {/* Navigation */}
+        {}
         <nav className="flex flex-col px-4 overflow-y-auto pb-24">
           {NAV_ITEMS.map((item) => (
             <NavItemComponent key={item.id} item={item} isExpanded={true} KeepActivation={false} showLabel={true} />
@@ -367,7 +367,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
           )}
         </nav>
 
-        {/* User section at bottom */}
+        {}
         <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 bg-white">
           <div className="flex items-center gap-3">
             <UserSide display="none" onMouseEnter={() => {}} onMouseLeave={() => {}} />
@@ -385,7 +385,7 @@ export const MobileSidebar = ({ isOpen, onClose }: { isOpen: boolean; onClose: (
   );
 };
 
-// Desktop Sidebar Component
+
 export const Sidebar = () => {
   const [openUserMenu, setOpenUserMenu] = useState(false);
   const [openSettings, setOpenSettings] = useState(false);
@@ -398,7 +398,7 @@ export const Sidebar = () => {
   const Display = "block";
   const sidebarExpanded = true;
 
-  // Fetch current user ID for socket
+  
   useEffect(() => {
     async function fetchUser() {
       try {
@@ -414,10 +414,10 @@ export const Sidebar = () => {
     fetchUser();
   }, []);
 
-  // Import socket hook dynamically to avoid issues
+  
   const socket = useSocket(currentUserId);
 
-  // Debug: Log socket state changes
+  
   useEffect(() => {
     console.log("[Sidebar] Socket state:", socket ? "connected" : "null", "User ID:", currentUserId);
     if (socket) {
@@ -425,17 +425,17 @@ export const Sidebar = () => {
     }
   }, [socket, currentUserId]);
 
-  // Reset notification count when on notifications page
+  
   useEffect(() => {
     if (pathname === "/feed/notifications") {
       setNotifCount(0);
     }
   }, [pathname]);
 
-  // Fetch notification count (only if not on notifications page)
+  
   useEffect(() => {
     async function fetchNotifCount() {
-      // Don't fetch if we're on the notifications page (they're being marked as read)
+      
       if (pathname === "/feed/notifications") {
         setNotifCount(0);
         return;
@@ -457,7 +457,7 @@ export const Sidebar = () => {
     return () => clearInterval(interval);
   }, [pathname]);
 
-  // Listen for socket events to update notification count in real-time
+  
   useEffect(() => {
     if (!socket) {
       console.log("[Sidebar] No socket available, skipping event listeners");
@@ -468,13 +468,13 @@ export const Sidebar = () => {
 
     const handleNewNotification = (...args: any[]) => {
       console.log("[Sidebar] NOTIFICATION EVENT RECEIVED:", args);
-      // Only increment if not on notifications page
+      
       if (pathname !== "/feed/notifications") {
         setNotifCount(prev => prev + 1);
       }
     };
 
-    // Listen for all notification types
+    
     socket.on("addLikeNotification", handleNewNotification);
     socket.on("addcommentNotification", handleNewNotification);
     socket.on("FriendRequestNotification", handleNewNotification);
@@ -482,7 +482,7 @@ export const Sidebar = () => {
     socket.on("followNotification", handleNewNotification);
     socket.on("unfollowNotification", handleNewNotification);
 
-    // Refetch count on reconnect to ensure accuracy
+    
     const handleReconnect = () => {
       console.log("[Sidebar] Socket reconnected, refreshing notification count");
       if (pathname !== "/feed/notifications") {
@@ -508,7 +508,7 @@ export const Sidebar = () => {
     };
   }, [socket, pathname]);
 
-  // Fetch unread message count
+  
   useEffect(() => {
     async function fetchMessageCount() {
       try {
@@ -527,12 +527,12 @@ export const Sidebar = () => {
     return () => clearInterval(interval);
   }, []);
 
-  // Listen for new messages to update message count in real-time
+  
   useEffect(() => {
     if (!socket) return;
 
     const handleNewMessage = (data: any) => {
-      // Only increment if the message is from someone else and we're not on the message page
+      
       if (data.senderId !== currentUserId && !pathname.startsWith("/feed/message/")) {
         setMessageCount(prev => prev + 1);
       }

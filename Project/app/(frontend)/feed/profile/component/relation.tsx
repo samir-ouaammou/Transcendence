@@ -121,7 +121,7 @@ export async function handleFollowToggle(
 
     if (res.ok) {
       if (willFollow) {
-        // Following - just update isFollowing
+        
         setRelationship((prev) =>
           prev ? { ...prev, isFollowing: true } : null
         );
@@ -149,7 +149,7 @@ export async function handleFollowToggle(
           };
           socket.emit("unfollowNotification", profileId, senderData);
         }	
-        // Unfollowing - also removes friendship, update both states
+        
         setRelationship((prev) =>
           prev ? { 
             ...prev, 
@@ -220,7 +220,7 @@ export async function handleFriendAction(
     body = { friendshipId: relationship.friendshipId }
   }
   else if (currentStatus === "none") {
-    // Sending a new friend request
+    
     isSendingNewRequest = true;
   }
 
@@ -237,7 +237,7 @@ export async function handleFriendAction(
     const data: Relationship = await res.json()
     setRelationship(prev => prev ? { ...prev, ...data } : data)
 
-    // Emit socket event for new friend request
+    
     if (isSendingNewRequest && socket && currentUser && data.friendshipId) {
       const senderData = {
         userId: currentUser.id,
@@ -249,7 +249,7 @@ export async function handleFriendAction(
       socket.emit("sendFriendRequest", senderData, profileId, data.friendshipId);
     }
 
-    // Emit socket event when accepting a friend request
+    
     if (currentStatus === "pending" && requestType === "received" && socket && currentUser) {
       const senderData = {
         userId: currentUser.id,

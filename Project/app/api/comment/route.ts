@@ -6,7 +6,7 @@ import { pusherServer } from "@/lib/pusher";
 export async function POST(req: Request) {
     const { content, pinId } = await req.json();
 
-    // Get userId from server-side session, not from client
+    
     const userId = await getUserIdFromCookies();
 
     if (!userId) {
@@ -34,13 +34,13 @@ export async function POST(req: Request) {
             }
         });
 
-        // Get pin owner to create notification
+        
         const pin = await prisma.pin.findUnique({
             where: { id: pinId },
             select: { userId: true }
         });
 
-        // Create notification for pin owner (only if it's not the same user)
+        
         if (pin && pin.userId !== userId) {
             await prisma.notification.create({
                 data: {

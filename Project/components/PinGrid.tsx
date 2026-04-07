@@ -14,7 +14,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     const router = useRouter();
 
     const [allPin, setAllPin] = useState<Pin[]>([]);
-    // const [isLoading, setIsLoading] = useState(false);
+    
     const [hasMore, sethasMore] = useState(true);
     const [activePin, setActivePin] = useState<Pin | null>(null);
     const [commentText, setCommentText] = useState("");
@@ -152,11 +152,11 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     }, [])
 
     useEffect(() => {
-        // Reset and fetch fresh data whenever any filter/sort/search param or userId changes
+        
         let cancelled = false;
 
         const load = async () => {
-            // Reset state for fresh fetch
+            
             setAllPin([]);
             sethasMore(true);
             loadingRef.current = true;
@@ -194,9 +194,9 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
         return () => { cancelled = true; };
     }, [userId, query, sort, tag]);
 
-    // Load more pages when page > 1
+    
     useEffect(() => {
-        if (page === 1) return; // initial load handled above
+        if (page === 1) return; 
 
         let cancelled = false;
         const load = async () => {
@@ -247,7 +247,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
         return () => observer.disconnect();
     }, [handleIntersect]);
 
-    // Check follow status when activePin changes
+    
     useEffect(() => {
         const checkFollowStatus = async () => {
             if (!activePin?.user?.id || !userId || userId === activePin.user.id) return;
@@ -268,7 +268,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
         checkFollowStatus();
     }, [activePin?.user?.id, userId]);
 
-    // Filtering & sorting are handled server-side in /api/pins
+    
     const filterPins = allPin;
 
     let username = "";
@@ -280,9 +280,9 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
         image = user.image || "";
     }
 
-    // useEffect(() => {
-    //     setAllPin(allPin);
-    // }, [allPin]);
+    
+    
+    
 
     const handleComment = async () => {
         try {
@@ -296,7 +296,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     content: commentText,
                 })
             });
-            // handle comment notif - only notify if it's not our own pin
+            
             if (response.ok && socket && currentUser && activePin && activePin.user?.id !== currentUser.id)
                 {
                     const senderData = {
@@ -334,9 +334,9 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     setAllPin(curr => curr.map(p => p.id === updateComment.id ? updateComment : p))
                     return updateComment;
                 });
-                // console.log("REA");
+                
                 setCommentText("");
-                // console.log("CH", commentText);
+                
             }
         }
         catch (error) {
@@ -423,7 +423,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                     pinId: activePin?.id
                 })
             });
-                // handleLike notif - only notify if it's not our own pin
+                
             if (response.ok && socket && currentUser && activePin && activePin.user?.id !== currentUser.id)
             {
                 const senderData = {
@@ -519,7 +519,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
     return (
         <div className="relative w-full">
-            {/* Masonry Grid - responsive columns */}
+            {}
             <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-4">
                 {filterPins.map((value) => (
                     <div key={value.id}
@@ -542,11 +542,11 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                 e.currentTarget.parentElement!.style.display = 'none';
                             }}
                         />
-                        {/* Hover overlay */}
+                        {}
                         <div className="opacity-0 group-hover:opacity-100
                           transition-opacity duration-300 ease-in-out
                           absolute bg-gradient-to-t from-black/60 via-transparent to-transparent inset-0 rounded-2xl">
-                            {/* Pin title on hover */}
+                            {}
                             {value.title && (
                                 <div className="absolute bottom-0 left-0 right-0 p-3">
                                     <p className="text-white text-sm font-medium truncate">
@@ -566,7 +566,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                 )}
             </div>
 
-            {/* Full screen image viewer */}
+            {}
             {showFullImage && activePin && (
                 <div
                     className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
@@ -598,7 +598,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                   overflow-hidden rounded-[24px] shadow-2xl"
                         onClick={(e) => e.stopPropagation()}>
 
-                        {/* Image section with full-size button */}
+                        {}
                         <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
                             <img
                                 src={activePin.imageUrl}
@@ -606,7 +606,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                 className="max-w-full max-h-full object-contain p-4 cursor-pointer"
                                 onClick={() => setShowFullImage(true)}
                             />
-                            {/* View full size button */}
+                            {}
                             <button
                                 onClick={() => setShowFullImage(true)}
                                 className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-white
@@ -659,7 +659,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
                                                         return;
                                                     }
                                                     if (userId === activePin.user.id) {
-                                                        return; // Can't follow yourself
+                                                        return; 
                                                     }
                                                     handleFollow(activePin.user.id);
                                                 }}

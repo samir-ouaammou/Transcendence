@@ -13,7 +13,7 @@ export async function GET() {
       );
     }
 
-    // Get all conversations the user is part of
+    
     const conversations = await prisma.conversation.findMany({
       where: {
         participants: {
@@ -27,7 +27,7 @@ export async function GET() {
 
     const conversationIds = conversations.map((c) => c.id);
 
-    // Count all unread messages (messages not sent by current user and not read)
+    
     const unreadCount = await prisma.message.count({
       where: {
         conversationId: { in: conversationIds },

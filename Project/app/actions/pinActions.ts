@@ -13,7 +13,7 @@ export async function createPin(formData: FormData) {
     const description = formData.get("description") as string;
     const boardId = formData.get("boardId") as string | null;
 
-    // Get userId from cookies instead of relying on client-side localStorage
+    
     const userId = await getUserIdFromCookies();
 
     if (!userId) {
@@ -35,7 +35,7 @@ export async function createPin(formData: FormData) {
                 description,
                 userId: userId,
                 tags,
-                // Only set boardId if one was selected (not empty string)
+                
                 ...(boardId && boardId !== "" ? { boardId } : {}),
             },
         });

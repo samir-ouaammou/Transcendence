@@ -4,8 +4,8 @@ import bcrypt from "bcryptjs";
 import { loginUserSchema } from "../utils/validationSchema";
 import { generateToken } from "../utils/generateToken";
 import { JWTPayload } from "../utils/types";
-// import { generateVerificationToken } from "../utils/generateToken";
-// import { sendVerificationToken } from "../utils/mail";
+
+
 
 export async function POST(request: NextRequest) {
   try {
@@ -68,17 +68,17 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // if (!user.emailVerified) {
-    //   const verificationToken = await generateVerificationToken(user.email);
-    //   await sendVerificationToken(
-    //     verificationToken.email,
-    //     verificationToken.token,
-    //   );
-    //   return NextResponse.json(
-    //     { success: true, message: "Check your email to verify your account" },
-    //     { status: 403 },
-    //   );
-    // }
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
 
     if (user.twoFAEnabled) {
       return Response.json(
@@ -101,11 +101,11 @@ export async function POST(request: NextRequest) {
       { status: 200 },
     );
 
-    // Set both cookies - jwtToken and User (User is read by getCurrentUser)
+    
     const cookieOptions = {
       httpOnly: true,
       path: "/",
-      maxAge: 60 * 60 * 24 * 30, // 30 days
+      maxAge: 60 * 60 * 24 * 30, 
     };
     
     response.cookies.set("jwtToken", token, cookieOptions);

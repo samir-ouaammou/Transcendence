@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/user.service";
 
-// Helper function to check if two users are friends
+
 async function areUsersFriends(userId1: string, userId2: string): Promise<boolean> {
   const friendship = await prisma.friendship.findFirst({
     where: {
@@ -31,7 +31,7 @@ export async function POST(
     );
   }
 
-  // Check if users are friends
+  
   const areFriends = await areUsersFriends(currentUser.id, friendId);
   if (!areFriends) {
     return NextResponse.json(
@@ -66,7 +66,7 @@ export async function POST(
   return NextResponse.json({ conversationId: conversation.id });
 }
 
-// for testing
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ friendId: string }> },

@@ -24,7 +24,7 @@ export function setCookie(jwtPayload: JWTPayload): string {
   return cookie;
 }
 
-// Returns the JWT token so routes can set multiple cookies using NextResponse.cookies
+
 export function generateToken(jwtPayload: JWTPayload): string {
   return generateJWT(jwtPayload);
 }

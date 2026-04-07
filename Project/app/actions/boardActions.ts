@@ -1,4 +1,4 @@
-// app/actions/boardActions.ts
+
 "use server";
 
 import { prisma } from "@/lib/prisma";
@@ -8,7 +8,7 @@ import { getUserIdFromCookies } from "@/lib/user.service";
 export async function createBoard(formData: FormData) {
   const title = (formData.get("title") as string)?.trim();
   
-  // Get userId from cookies instead of relying on client-side localStorage
+  
   const userId = await getUserIdFromCookies();
 
   if (!title || title.length < 3) {

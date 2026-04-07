@@ -101,7 +101,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
     setImage(URL.createObjectURL(file));
     setImageFile(file);
 
-    // Upload immediately when file is selected
+    
     setIsUploading(true);
     try {
       const formData = new FormData();

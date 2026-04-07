@@ -22,7 +22,7 @@ function normalizeCluster(raw: string): string {
 
 const isServer = typeof window === "undefined";
 
-// Use direct NEXT_PUBLIC access so Next.js can inline them into client bundles.
+
 const publicKey = normalizeEnvValue(process.env.NEXT_PUBLIC_PUSHER_APP_KEY);
 const publicCluster = normalizeCluster(
   requireEnv("NEXT_PUBLIC_PUSHER_CLUSTER", normalizeEnvValue(process.env.NEXT_PUBLIC_PUSHER_CLUSTER))

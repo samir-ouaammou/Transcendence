@@ -1,5 +1,5 @@
-// Client-side function to get current user via API
-// Use this in client components instead of getCurrentUser from user.service.ts
+
+
 
 export interface CurrentUser {
   id: string;

@@ -1,4 +1,4 @@
-// app/chat/page.tsx
+
 import { EmptyChatState } from "./components/chatList";
 
 export default function ChatPage() {

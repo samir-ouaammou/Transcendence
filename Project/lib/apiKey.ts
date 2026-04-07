@@ -1,4 +1,4 @@
-// lib/apiKey.ts
+
 
 import { NextRequest } from "next/server";
 

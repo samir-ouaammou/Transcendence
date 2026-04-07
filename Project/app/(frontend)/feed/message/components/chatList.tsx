@@ -208,9 +208,9 @@ function useSidebarData(activeConversationId:string | null)
 
 					if (chat.id === data.conversationId)
 					{
-						// Don't increment unread count if:
-						// 1. This is the active conversation
-						// 2. The message is from the current user (sender's own sidebar)
+						
+						
+						
 						const isOwnMessage = data.senderId === currentUser;
 						const isActiveConversation = data.conversationId === activeConversationIdRef.current;
 						
@@ -238,7 +238,7 @@ function useSidebarData(activeConversationId:string | null)
 		if (!socket || loading)
 			return;
 
-		// Handle initial list of online users when socket connects
+		
 		const handleOnlineUsers = (onlineUserIds: string[]) => {
 			const onlineSet = new Set(onlineUserIds);
 			
@@ -289,7 +289,7 @@ function useSidebarData(activeConversationId:string | null)
 			);
 		};
 
-		// Request current online users when socket is ready AND data is loaded
+		
 		socket.emit("getOnlineUsers");
 
 		socket.on("onlineUsers", handleOnlineUsers);
@@ -338,7 +338,7 @@ function useSidebarData(activeConversationId:string | null)
 		})
 		);
 		
-		// Set initial data with isOnline: false for all (will be updated by socket)
+		
         setFriends(friendsData.map((f: any) => ({ ...f, isOnline: false })));
         setChats(normalizedChats.map((c: any) => ({ ...c, user: { ...c.user, isOnline: false } })));
 		} finally {

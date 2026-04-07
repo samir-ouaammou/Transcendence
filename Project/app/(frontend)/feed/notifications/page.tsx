@@ -5,7 +5,7 @@ import useSocket from "@/lib/socket";
 import { fetchCurrentUser, CurrentUser } from "@/lib/client-user";
 import { Notification, NotificationType } from "@/lib/types";
 
-// Database notification type (from API)
+
 interface DBNotification {
     id: string;
     type: NotificationType;
@@ -31,7 +31,7 @@ export default function Notifications() {
     const [notifications, setNotifications] = useState<Notification[]>([]);
     const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
     const [loading, setLoading] = useState(true);
-    const [actionLoading, setActionLoading] = useState<string | null>(null); // Track which notification is being acted on
+    const [actionLoading, setActionLoading] = useState<string | null>(null); 
 
     useEffect(() => {
         async function loadCurrentUser() {
@@ -43,7 +43,7 @@ export default function Notifications() {
 
     const socket = useSocket(currentUser?.id);
 
-    // Fetch persisted notifications from database
+    
     useEffect(() => {
         async function fetchNotifications() {
             if (!currentUser) return;
@@ -53,7 +53,7 @@ export default function Notifications() {
                 if (res.ok) {
                     const data: DBNotification[] = await res.json();
 
-                    // Transform database notifications to match our Notification type
+                    
                     const transformed: Notification[] = data.map((n) => ({
                         id: n.id,
                         Textcontent: getNotificationText(n.type),
@@ -71,7 +71,7 @@ export default function Notifications() {
                         friendshipId: n.friendshipId,
                     }));
 
-                    // Deduplicate by id before setting state (safety net)
+                    
                     const seen = new Set<string>();
                     const deduped = transformed.filter((n) => {
                         if (!n.id || seen.has(n.id)) return false;
@@ -81,7 +81,7 @@ export default function Notifications() {
 
                     setNotifications(deduped);
 
-                    // Mark all notifications as read when user views the page
+                    
                     const hasUnread = data.some(n => !n.read);
                     if (hasUnread) {
                         await fetch("/api/notifications", {
@@ -89,7 +89,7 @@ export default function Notifications() {
                             headers: { "Content-Type": "application/json" },
                             body: JSON.stringify({ markAll: true }),
                         });
-                        // Update local state to reflect read status
+                        
                         setNotifications(prev => prev.map(n => ({ ...n, read: true })));
                     }
                 }
@@ -103,7 +103,7 @@ export default function Notifications() {
         fetchNotifications();
     }, [currentUser]);
 
-    // Helper function to get notification text based on type
+    
     function getNotificationText(type: NotificationType): string {
         switch (type) {
             case "LIKE":
@@ -123,7 +123,7 @@ export default function Notifications() {
         }
     }
 
-    // Handle accept friend request
+    
     const handleAcceptFriendRequest = async (notification: Notification) => {
         if (!currentUser || !notification.fromUserId) return;
 
@@ -134,14 +134,14 @@ export default function Notifications() {
             const res = await fetch("/api/friends/accept", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                // Send fromUserId so the server can reliably find the friendship by user pair
-                // (friendshipId in notifications can be stale/point to deleted records)
+                
+                
                 body: JSON.stringify({ fromUserId: notification.fromUserId }),
             });
 
-            // Even if the request is already accepted (200 OK from idempotent endpoint), we mark it accepted in the UI
+            
             if (res.ok) {
-                // Update notification to show as accepted
+                
                 setNotifications((prev) =>
                     prev.map((n) =>
                         (n.id === notification.id || n.fromUserId === notification.fromUserId)
@@ -150,7 +150,7 @@ export default function Notifications() {
                     )
                 );
 
-                // Emit socket event to notify the requester
+                
                 if (socket) {
                     const senderData = {
                         userId: currentUser.id,
@@ -174,7 +174,7 @@ export default function Notifications() {
         }
     };
 
-    // Handle decline friend request
+    
     const handleDeclineFriendRequest = async (notification: Notification) => {
         if (!notification.fromUserId) return;
 
@@ -189,7 +189,7 @@ export default function Notifications() {
             });
 
             if (res.ok) {
-                // Remove notification from list (match by id or fromUserId)
+                
                 setNotifications((prev) =>
                     prev.filter((n) =>
                         n.id !== notification.id && n.fromUserId !== notification.fromUserId
@@ -203,12 +203,12 @@ export default function Notifications() {
         }
     };
 
-    // Helper function to refresh notifications from database
-    // Uses a ref to prevent duplicate fetches
+    
+    
     const isFetchingRef = useRef(false);
 
     const fetchNotificationsFromDB = async () => {
-        // Prevent duplicate fetches
+        
         if (isFetchingRef.current) return;
         isFetchingRef.current = true;
 
@@ -234,7 +234,7 @@ export default function Notifications() {
                     friendshipId: n.friendshipId,
                 }));
 
-                // Deduplicate by id before setting state
+                
                 const seen = new Set<string>();
                 const deduped = transformed.filter((n) => {
                     if (!n.id || seen.has(n.id)) return false;
@@ -246,7 +246,7 @@ export default function Notifications() {
         } catch (err) {
             console.error("Failed to fetch notifications", err);
         } finally {
-            // Reset after a small delay to prevent rapid re-fetches
+            
             setTimeout(() => {
                 isFetchingRef.current = false;
             }, 500);
@@ -254,13 +254,13 @@ export default function Notifications() {
     };
 
 
-    // Real-time socket listeners
-    // When the user is ON the notifications page, we should see new notifications appear in real-time
+    
+    
     useEffect(() => {
         if (!socket || !currentUser) return;
 
-        // When a new notification arrives while on the page, re-fetch to get the latest
-        // Use a debounced single fetch instead of per-event fetches
+        
+        
         let debounceTimer: ReturnType<typeof setTimeout> | null = null;
 
         const handleAnyNotification = (...args: any[]) => {
@@ -271,7 +271,7 @@ export default function Notifications() {
             }, 300);
         };
 
-        // Set up listeners
+        
         socket.on("addLikeNotification", handleAnyNotification);
         socket.on("addcommentNotification", handleAnyNotification);
         socket.on("FriendRequestNotification", handleAnyNotification);
@@ -279,7 +279,7 @@ export default function Notifications() {
         socket.on("followNotification", handleAnyNotification);
         socket.on("unfollowNotification", handleAnyNotification);
 
-        // If socket reconnects, re-fetch notifications
+        
         const handleReconnect = () => {
             console.log("Socket reconnected, refreshing notifications");
             fetchNotificationsFromDB();
@@ -296,11 +296,11 @@ export default function Notifications() {
             socket.off("unfollowNotification", handleAnyNotification);
             socket.off("connect", handleReconnect);
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
+        
     }, [socket, currentUser]);
 
 
-    // Mark all as read
+    
     const markAllAsRead = async () => {
         try {
             const res = await fetch("/api/notifications", {

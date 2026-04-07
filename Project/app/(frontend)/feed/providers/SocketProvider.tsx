@@ -7,7 +7,7 @@ export default function SocketProvider({ children,}: { children: React.ReactNode
 {
 	const [userId, setUserId] = useState<string | undefined>();
 
-	// Check auth from API instead of NextAuth session (works with JWT cookies)
+	
 	useEffect(() => {
 		async function checkAuth() {
 			try {
@@ -35,7 +35,7 @@ export default function SocketProvider({ children,}: { children: React.ReactNode
 		if (!socket || !userId)
 			return;
 
-		// Set current user online when socket connects
+		
 		const setUserOnline = () => {
 			fetch(`/api/auth/UpdateState/${userId}`, {
 				method: "PATCH",
@@ -44,7 +44,7 @@ export default function SocketProvider({ children,}: { children: React.ReactNode
 			});
 		};
 
-		// Set current user offline
+		
 		const setUserOffline = () => {
 			fetch(`/api/auth/UpdateState/${userId}`, {
 				method: "PATCH",
@@ -53,7 +53,7 @@ export default function SocketProvider({ children,}: { children: React.ReactNode
 			});
 		};
 
-		// Set online when socket is connected
+		
 		if (socket.connected) {
 			setUserOnline();
 		}
@@ -62,7 +62,7 @@ export default function SocketProvider({ children,}: { children: React.ReactNode
 		socket.on("disconnect", setUserOffline);
 
 		const handleUserOnline = (onlineUserId: string) => {
-			// Only update other users, not self (self is handled above)
+			
 			if (onlineUserId !== userId) {
 				fetch(`/api/auth/UpdateState/${onlineUserId}`, {
 					method: "PATCH",
@@ -73,7 +73,7 @@ export default function SocketProvider({ children,}: { children: React.ReactNode
 		};
 
 		const handleUserOffline = (offlineUserId: string) => {
-			// Only update other users, not self
+			
 			if (offlineUserId !== userId) {
 				fetch(`/api/auth/UpdateState/${offlineUserId}`, {
 					method: "PATCH",

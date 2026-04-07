@@ -8,7 +8,7 @@ export async function checkParticipant(userId: string, conversationId: string) {
   });
 }
 
-// Helper function to check if two users are friends
+
 async function areUsersFriends(userId1: string, userId2: string): Promise<boolean> {
   const friendship = await prisma.friendship.findFirst({
     where: {
@@ -46,14 +46,14 @@ export async function GET(
     );
   }
 
-  // Fetch messages
+  
   const messages = await prisma.message.findMany({
     where: { conversationId },
     orderBy: { createdAt: "asc" },
     include: { sender: { select: { id: true, username: true, image: true } } },
   });
 
-  // fetch conversation participants
+  
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     include: {
@@ -72,7 +72,7 @@ export async function GET(
     );
   }
 
-  // get friend info (the other participant)
+  
   const friend = conversation.participants.find(
     (p) => p.user.id !== currentUser.id,
   );
@@ -111,7 +111,7 @@ export async function POST(
     );
   }
 
-  // Get the other participant to check friendship
+  
   const conversation = await prisma.conversation.findUnique({
     where: { id: conversationId },
     include: {

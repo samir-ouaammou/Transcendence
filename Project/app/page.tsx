@@ -22,7 +22,7 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-white flex flex-col relative overflow-x-hidden">
-      {/* Top Navigation */}
+      {}
       <nav className="fixed top-0 w-full flex items-center justify-between p-6 px-8 z-50 bg-white/80 backdrop-blur-md">
         <div className="flex items-center gap-2 relative z-10">
           <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl cursor-default">
@@ -53,10 +53,10 @@ export default function LandingPage() {
         </div>
       </nav>
 
-      {/* Main Layout Split */}
+      {}
       <div className="flex flex-col lg:flex-row w-full max-w-[1500px] mx-auto min-h-[900px] pt-40 lg:pt-32">
 
-        {/* Left Side: Title */}
+        {}
         <main className="w-full lg:w-1/2 flex flex-col justify-center items-start text-left pl-12 pr-4 lg:pl-36 lg:pr-8 z-20 pb-32 mt-4 lg:-mt-20">
           <h1 className="text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 mb-4">
             Get your next
@@ -76,7 +76,7 @@ export default function LandingPage() {
           </div>
         </main>
 
-        {/* Right Side: Decorative Thematic Masonry Background */}
+        {}
         <div className="w-full lg:w-1/2 relative h-[1000px] lg:h-auto lg:min-h-screen px-4 lg:pr-12 pt-16">
           {ideas.map((idea, ideaIndex) => (
             <div
@@ -84,19 +84,19 @@ export default function LandingPage() {
               className={`absolute inset-0 flex gap-6 px-4 transition-opacity duration-1000 ease-in-out ${index === ideaIndex ? "opacity-100 z-10" : "opacity-0 z-0 pointer-events-none"
                 }`}
             >
-              {/* Column 1 */}
+              {}
               <div className="flex flex-col gap-6 animate-slide-up w-1/3">
                 <img src={`https://loremflickr.com/400/320/${idea.tags[0]}?lock=1`} alt="" className="w-full h-80 object-cover rounded-3xl shadow-lg border-4 border-white/50" />
                 <img src={`https://loremflickr.com/400/480/${idea.tags[1]}?lock=2`} alt="" className="w-full h-[30rem] object-cover rounded-3xl shadow-lg border-4 border-white/50" />
                 <img src={`https://loremflickr.com/400/320/${idea.tags[2]}?lock=9`} alt="" className="w-full h-72 object-cover rounded-3xl shadow-lg border-4 border-white/50" />
               </div>
-              {/* Column 2 */}
+              {}
               <div className="flex flex-col gap-6 animate-slide-up-delayed w-1/3 mt-32">
                 <img src={`https://loremflickr.com/400/384/${idea.tags[2]}?lock=3`} alt="" className="w-full h-96 object-cover rounded-3xl shadow-lg border-4 border-white/50" />
                 <img src={`https://loremflickr.com/400/256/${idea.tags[3]}?lock=4`} alt="" className="w-full h-64 object-cover rounded-3xl shadow-lg border-4 border-white/50" />
                 <img src={`https://loremflickr.com/400/400/${idea.tags[6]}?lock=10`} alt="" className="w-full h-80 object-cover rounded-3xl shadow-lg border-4 border-white/50" />
               </div>
-              {/* Column 3 */}
+              {}
               <div className="flex flex-col gap-6 animate-slide-up w-1/3 mt-12">
                 <img src={`https://loremflickr.com/400/288/${idea.tags[4]}?lock=5`} alt="" className="w-full h-72 object-cover rounded-3xl shadow-lg border-4 border-white/50" />
                 <img src={`https://loremflickr.com/400/320/${idea.tags[5]}?lock=6`} alt="" className="w-full h-80 object-cover rounded-3xl shadow-lg border-4 border-white/50" />
@@ -108,7 +108,7 @@ export default function LandingPage() {
 
       </div>
 
-      {/* Stunning Authentic About Section */}
+      {}
       <section id="about" className="w-full bg-slate-50 border-t border-gray-200 py-32 px-8 flex flex-col justify-center items-center text-center mt-20 relative z-20">
         <div className="max-w-4xl mx-auto flex flex-col items-center gap-8">
           <div className="w-20 h-20 bg-red-600 rounded-full flex flex-shrink-0 items-center justify-center text-white font-bold text-4xl shadow-xl shadow-red-600/40">

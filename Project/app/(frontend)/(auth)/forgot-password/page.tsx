@@ -8,7 +8,7 @@ export default function ForgotPasswordPage() {
   const router = useRouter();
 
   const handleBackgroundClick = (e: React.MouseEvent<HTMLElement>) => {
-    // Only navigate if clicking on the background section itself, not the form
+    
     if (e.target === e.currentTarget) {
       router.push("/feed");
     }

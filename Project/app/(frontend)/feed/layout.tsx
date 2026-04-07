@@ -136,7 +136,7 @@ function Filter() {
 	)
 }
 
-// Custom hook to check if user is authenticated via JWT cookies OR NextAuth
+
 function useAuth() {
 	const [isAuthenticated, setIsAuthenticated] = useState<boolean | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
@@ -167,7 +167,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
 	const { isAuthenticated, isLoading } = useAuth();
 	const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-	// Show loading state while checking auth
+	
 	if (isLoading) {
 		return (
 			<div className="flex h-screen items-center justify-center">
@@ -180,14 +180,14 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
 		<SocketProvider>
 			<div className="flex h-screen">
 
-				{/* Desktop Sidebar - hidden on mobile */}
+				{}
 				{isAuthenticated && (
 					<div className="hidden sm:block">
 						<Sidebar />
 					</div>
 				)}
 
-				{/* Mobile Sidebar */}
+				{}
 				{isAuthenticated && (
 					<MobileSidebar isOpen={mobileMenuOpen} onClose={() => setMobileMenuOpen(false)} />
 				)}
@@ -195,7 +195,7 @@ export default function FrontendLayout({ children }: { children: React.ReactNode
 				<div className="flex flex-col flex-1">
 					{isAuthenticated && (
 						<div className="flex flex-row items-center">
-							{/* Mobile burger button */}
+							{}
 							<div className="sm:hidden ml-4 mt-4">
 								<MobileBurgerButton onClick={() => setMobileMenuOpen(!mobileMenuOpen)} isOpen={mobileMenuOpen} />
 							</div>

@@ -27,7 +27,7 @@ export async function GET() {
         select: {
           messages: {
             where: {
-              // readAt: null,
+              
               senderId: { not: currentUser.id },
             },
           },

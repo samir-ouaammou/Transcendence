@@ -6,7 +6,7 @@ import { pusherServer } from "@/lib/pusher";
 export async function POST(req: Request) {
     const { commentId, pinId } = await req.json();
 
-    // Get userId from server-side session, not from client
+    
     const userId = await getUserIdFromCookies();
 
     if (!userId) {

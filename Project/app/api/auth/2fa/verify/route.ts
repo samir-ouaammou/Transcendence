@@ -96,7 +96,7 @@ export async function POST(request: NextRequest) {
       { status: 200 },
     );
 
-    // Set both cookies
+    
     const cookieOptions = {
       httpOnly: true,
       path: "/",

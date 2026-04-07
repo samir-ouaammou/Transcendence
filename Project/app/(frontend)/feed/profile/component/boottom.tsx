@@ -95,7 +95,7 @@ export function Pins({ userId }: { userId: string }) {
 
   return (
     <>
-      {/* Masonry Grid */}
+      {}
       <div className="columns-2 sm:columns-3 md:columns-4 lg:columns-5 gap-4">
         {pins.map((pin) => (
           <div 
@@ -120,11 +120,11 @@ export function Pins({ userId }: { userId: string }) {
                 e.currentTarget.parentElement!.style.display = 'none';
               }}
             />
-            {/* Hover overlay */}
+            {}
             <div className="opacity-0 group-hover:opacity-100 
               transition-opacity duration-300 ease-in-out
               absolute bg-gradient-to-t from-black/60 via-transparent to-transparent inset-0 rounded-2xl">
-              {/* Pin title on hover */}
+              {}
               {pin.title && (
                 <div className="absolute bottom-0 left-0 right-0 p-3">
                   <p className="text-white text-sm font-medium truncate">
@@ -137,7 +137,7 @@ export function Pins({ userId }: { userId: string }) {
         ))}
       </div>
 
-      {/* Full screen image viewer */}
+      {}
       {showFullImage && activePin && (
         <div 
           className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
@@ -158,7 +158,7 @@ export function Pins({ userId }: { userId: string }) {
         </div>
       )}
 
-      {/* Pin Detail Modal */}
+      {}
       {activePin && !showFullImage && (
         <div 
           className="fixed inset-0 z-20 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
@@ -171,7 +171,7 @@ export function Pins({ userId }: { userId: string }) {
             className="flex flex-row bg-white h-[85vh] w-[65vw] max-w-5xl overflow-hidden rounded-[24px] shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Image section */}
+            {}
             <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
               <img
                 src={activePin.imageUrl}
@@ -179,7 +179,7 @@ export function Pins({ userId }: { userId: string }) {
                 className="max-w-full max-h-full object-contain p-4 cursor-pointer"
                 onClick={() => setShowFullImage(true)}
               />
-              {/* View full size button */}
+              {}
               <button
                 onClick={() => setShowFullImage(true)}
                 className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-white 
@@ -191,11 +191,11 @@ export function Pins({ userId }: { userId: string }) {
               </button>
             </div>
 
-            {/* Details section */}
+            {}
             <div className="flex flex-col h-full flex-1 min-w-0 border-l border-gray-100 overflow-hidden">
               <div className="flex-1 p-6 flex flex-col overflow-y-auto">
                 
-                {/* User info */}
+                {}
                 {activePin.user && (
                   <div 
                     className="flex items-center gap-3 mb-5 cursor-pointer hover:opacity-80 transition-opacity"
@@ -223,19 +223,19 @@ export function Pins({ userId }: { userId: string }) {
 
                 <hr className="border-gray-100 mb-5" />
 
-                {/* Title */}
+                {}
                 <h1 className="text-2xl font-bold text-gray-900 mb-2 break-words leading-tight">
                   {activePin.title || "Untitled"}
                 </h1>
 
-                {/* Description */}
+                {}
                 {activePin.description && (
                   <p className="text-sm text-gray-600 leading-relaxed mb-5">
                     {activePin.description}
                   </p>
                 )}
 
-                {/* Tags */}
+                {}
                 {activePin.tags && activePin.tags.length > 0 && (
                   <div className="flex flex-wrap gap-2 mb-4">
                     {activePin.tags.map((tag) => (
@@ -251,7 +251,7 @@ export function Pins({ userId }: { userId: string }) {
 
                 <hr className="border-gray-100" />
 
-                {/* Stats */}
+                {}
                 <div className="flex gap-3 my-3">
                   <div className="bg-gray-100 gap-1 px-5 py-2.5 rounded-full flex items-center">
                     <Heart size={18} className="text-gray-600" />
@@ -267,7 +267,7 @@ export function Pins({ userId }: { userId: string }) {
                   </div>
                 </div>
 
-                {/* Board info */}
+                {}
                 {activePin.board && (
                   <div className="mt-4">
                     <span className="text-sm text-gray-500">Saved in: </span>
@@ -281,7 +281,7 @@ export function Pins({ userId }: { userId: string }) {
                   </div>
                 )}
 
-                {/* View full pin page link */}
+                {}
                 <div className="mt-auto pt-6">
                   <Link
                     href={`/feed/pin/${activePin.id}`}

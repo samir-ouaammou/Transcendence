@@ -5,7 +5,7 @@ import { rateLimit } from "@/lib/rateLimit";
 
 export async function GET(req: NextRequest) {
   try {
-    // 🚦 Rate limit
+    
     const ip = req.headers.get("x-forwarded-for") || "unknown";
 
     if (!rateLimit(ip)) {

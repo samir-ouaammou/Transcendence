@@ -65,11 +65,11 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 		socket.emit("joinRoom", conversationId);
 
 		const onReceiveMessage = (data: any) => {
-			// Only add message if it's from someone else (not the current user)
-			// This prevents duplicates since we add our own messages immediately after sending
+			
+			
 			if (data.message?.sender && data.message.sender.id !== currentUserId) {
 				setMessages((prev) => {
-					// Check if message already exists to prevent duplicates
+					
 					const exists = prev.some(msg => msg.id === data.message.id);
 					if (exists) return prev;
 					return [...prev, data.message];
@@ -93,7 +93,7 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 			return;
 		
 		const messageContent = input.trim();
-		setInput(''); // Clear input immediately for better UX
+		setInput(''); 
 		
 		try {
 			const res = await fetch(`/api/chat/messages/${conversationId}`, {
@@ -107,15 +107,15 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 
 			const newMessage = await res.json();
 			
-			// Add message to local state immediately
+			
 			setMessages((prev) => {
-				// Check if message already exists to prevent duplicates
+				
 				const exists = prev.some(msg => msg.id === newMessage.id);
 				if (exists) return prev;
 				return [...prev, newMessage];
 			});
 
-			// Emit to socket for other participants
+			
 			socket?.emit("sendMessage", {
 				conversationId,
 				message: newMessage,
@@ -124,7 +124,7 @@ export default function ChatClient({ conversationId, currentUserId }: ChatClient
 			});
 		} catch (err) {
 			console.error(err);
-			// Restore input on error
+			
 			setInput(messageContent);
 		}
 	}

@@ -14,7 +14,7 @@ export async function GET(req: Request) {
     const take = 10;
     const skip = (page - 1) * take;
 
-    // Build the where clause
+    
     const where: Prisma.PinWhereInput = {};
 
     if (query) {
@@ -28,14 +28,14 @@ export async function GET(req: Request) {
         where.tags = { has: tag };
     }
 
-    // Build orderBy
+    
     let orderBy: Prisma.PinOrderByWithRelationInput;
     if (sort === 'old') {
         orderBy = { createdAt: 'asc' };
     } else if (sort === 'liked') {
         orderBy = { likes: { _count: 'desc' } };
     } else {
-        // 'new' or default
+        
         orderBy = { createdAt: 'desc' };
     }
 

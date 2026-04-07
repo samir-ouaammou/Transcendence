@@ -38,9 +38,9 @@ export async function POST(req: Request) {
     },
   });
 
-  // Create notification for the recipient
-  // Use findFirst + create/update instead of upsert because Prisma's compound unique
-  // input type doesn't accept null for nullable fields (known Prisma limitation)
+  
+  
+  
   try {
     const existingNotif = await prisma.notification.findFirst({
       where: {
@@ -68,7 +68,7 @@ export async function POST(req: Request) {
       });
     }
   } catch {
-    // Ignore duplicate key errors - notification already exists
+    
     console.log("Notification already exists, skipping creation");
   }
 
@@ -99,8 +99,8 @@ export async function DELETE(req: Request) {
   });
 
   if (friendships.length === 0) {
-    // Also try to aggressively delete any leftover friend request notifications
-    // from this user just to be absolutely sure the UI clears
+    
+    
     await prisma.notification.deleteMany({
       where: {
         userId: currentUserId,
@@ -113,12 +113,12 @@ export async function DELETE(req: Request) {
 
   const friendshipIds = friendships.map(f => f.id);
 
-  // Delete any notifications related to ALL these friend requests
+  
   await prisma.notification.deleteMany({
     where: {
       OR: [
         { friendshipId: { in: friendshipIds } },
-        { userId: currentUserId, fromUserId: userId, type: "FRIEND_REQUEST" } // catch-all for missing relations
+        { userId: currentUserId, fromUserId: userId, type: "FRIEND_REQUEST" } 
       ]
     },
   });

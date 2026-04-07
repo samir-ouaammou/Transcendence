@@ -51,7 +51,7 @@ export default async function PinDetailPage({
   return (
     <div className="max-w-5xl mx-auto p-6 md:p-10">
       <div className="flex flex-col md:flex-row gap-8 bg-white rounded-3xl shadow-lg overflow-hidden">
-        {/* Image Section */}
+        {}
         <div className="md:w-1/2 bg-[#1a1a1a] flex items-center justify-center">
           <Image
             src={pin.imageUrl}
@@ -62,9 +62,9 @@ export default async function PinDetailPage({
           />
         </div>
 
-        {/* Details Section */}
+        {}
         <div className="md:w-1/2 p-6 flex flex-col">
-          {/* User Info */}
+          {}
           <Link 
             href={`/feed/profile/${pin.user?.id}`}
             className="flex items-center gap-3 mb-6 hover:opacity-80 transition-opacity"
@@ -94,19 +94,19 @@ export default async function PinDetailPage({
             </div>
           </Link>
 
-          {/* Title */}
+          {}
           <h1 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
             {pin.title || "Untitled Pin"}
           </h1>
 
-          {/* Description */}
+          {}
           {pin.description && (
             <p className="text-gray-600 mb-4 leading-relaxed">
               {pin.description}
             </p>
           )}
 
-          {/* Tags */}
+          {}
           {pin.tags && pin.tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-6">
               {pin.tags.map((tag) => (
@@ -120,7 +120,7 @@ export default async function PinDetailPage({
             </div>
           )}
 
-          {/* Stats */}
+          {}
           <div className="flex gap-4 mb-6 text-gray-600">
             <span className="flex items-center gap-1">
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
@@ -136,7 +136,7 @@ export default async function PinDetailPage({
             </span>
           </div>
 
-          {/* Board Info */}
+          {}
           {pin.board && (
             <div className="mb-6">
               <span className="text-sm text-gray-500">Saved in: </span>
@@ -149,7 +149,7 @@ export default async function PinDetailPage({
             </div>
           )}
 
-          {/* Link */}
+          {}
           {pin.link && (
             <a
               href={pin.link}
@@ -161,7 +161,7 @@ export default async function PinDetailPage({
             </a>
           )}
 
-          {/* Back Button */}
+          {}
           <div className="mt-auto pt-6">
             <Link
               href="/feed"

@@ -6,7 +6,7 @@ import { pusherServer } from "@/lib/pusher";
 export async function POST(req: Request) {
     const { pinId } = await req.json();
 
-    // Get userId from server-side session, not from client
+    
     const userId = await getUserIdFromCookies();
 
     if (!userId) {
@@ -32,13 +32,13 @@ export async function POST(req: Request) {
 
         const allLike = await prisma.like.count({ where: { pinId: pinId } });
 
-        // Get pin owner to create notification
+        
         const pin = await prisma.pin.findUnique({
             where: { id: pinId },
             select: { userId: true }
         });
 
-        // Create notification for pin owner (only if it's not the same user)
+        
         if (pin && pin.userId !== userId) {
             await prisma.notification.create({
                 data: {
@@ -71,7 +71,7 @@ export async function POST(req: Request) {
             }
         });
 
-        // Delete the like notification if it exists
+        
         await prisma.notification.deleteMany({
             where: {
                 type: "LIKE",

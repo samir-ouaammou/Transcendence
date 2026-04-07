@@ -23,7 +23,7 @@ export default function PinPage() {
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
 
-  // Fetch user's boards on mount
+  
   useEffect(() => {
     async function fetchBoards() {
       try {
@@ -75,7 +75,7 @@ export default function PinPage() {
     dataToSend.append("link", formData.link);
     dataToSend.append("description", formData.description);
     
-    // Add boardId only if a board is selected
+    
     if (selectedBoardId) {
       dataToSend.append("boardId", selectedBoardId);
     }
