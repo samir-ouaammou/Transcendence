@@ -180,7 +180,7 @@ export function Pins({ userId }: { userId: string }) {
             <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
               <img
                 src={activePin.imageUrl}
-                alt={activePin.title || "Pinterest Pin"}
+                alt={activePin.title || "PinSpace Pin"}
                 className="max-w-full max-h-full object-contain p-4 cursor-pointer"
                 onClick={() => setShowFullImage(true)}
               />

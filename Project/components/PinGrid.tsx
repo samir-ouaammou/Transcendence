@@ -10,7 +10,7 @@ import { comment, Pin } from "@/lib/types";
 import { pusherClient } from "@/lib/pusher";
 // ksjadbgfisukjgfiskgb
 // sauhfiaesu
-// 
+//
 export default function PinGrid({ userId }: { userId: string | undefined }) {
   const router = useRouter();
 
@@ -26,10 +26,8 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
   const [followLoading, setFollowLoading] = useState(false);
   const [showFullImage, setShowFullImage] = useState(false);
 
-  const MIN_IMAGE_WIDTH = 200;
-  const MIN_IMAGE_HEIGHT = 300;
-  const MAX_PIN_IMAGE_HEIGHT = 540;
-  const [tooSmallPins, setTooSmallPins] = useState<Record<string, boolean>>({});
+  const MIN_PIN_IMAGE_HEIGHT = 50;
+  const MAX_PIN_IMAGE_HEIGHT = 450;
 
   const searchParamsHook = useSearchParams();
   const query = searchParamsHook.get("query")?.toLocaleLowerCase() || "";
@@ -293,29 +291,6 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 
     checkFollowStatus();
   }, [activePin?.user?.id, userId]);
-
-  const handlePinImageLoad = (
-    pinId: string,
-    event: React.SyntheticEvent<HTMLImageElement>,
-  ) => {
-    const img = event.currentTarget;
-    const isTooSmall =
-      img.naturalWidth < MIN_IMAGE_WIDTH ||
-      img.naturalHeight < MIN_IMAGE_HEIGHT;
-
-    setTooSmallPins((prev) => {
-      if (prev[pinId] === isTooSmall) return prev;
-      return { ...prev, [pinId]: isTooSmall };
-    });
-
-    if (isTooSmall) {
-      img.style.display = "none";
-      return;
-    }
-
-    img.style.backgroundColor = "transparent";
-    img.style.display = "block";
-  };
 
   const filterPins = allPin;
 
@@ -598,53 +573,41 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
       {}
       <div className="m-auto w-full max-w-[12440px] columns-[200px] gap-4">
         {filterPins.map((value) => {
-          const isTooSmall = tooSmallPins[value.id] === true;
-
           return (
             <article
               key={value.id}
               onClick={() => {
-                if (isTooSmall) return;
                 setActivePin(value);
                 setShowFullImage(false);
               }}
-              className="group relative mb-4 mx-auto w-[220px] break-inside-avoid rounded-2xl bg-gray-100 m-1 p-1 shadow-sm ring-1 ring-black/5 overflow-hidden transition-shadow duration-200 hover:shadow-md"
+              className="group relative mb-4 break-inside-avoid rounded-2xl bg-gray-100 p-1 shadow-sm ring-1 ring-black/5 overflow-hidden transition-shadow duration-200 hover:shadow-md"
             >
-              {!isTooSmall ? (
-                <>
-                  <div className="w-full overflow-hidden rounded-xl bg-gray-200">
-                    <img
-                      className="mx-auto h-auto w-full object-contain"
-                      style={{ maxHeight: `${MAX_PIN_IMAGE_HEIGHT}px` }}
-                      src={value.imageUrl}
-                      loading="lazy"
-                      alt={value.title || "Pinterest Pin"}
-                      onLoad={(e) => handlePinImageLoad(value.id, e)}
-                      onError={(e) => {
-                        e.currentTarget.style.display = "none";
-                        e.currentTarget.parentElement!.style.display = "none";
-                      }}
-                    />
-                  </div>
+              <div className="w-full overflow-hidden rounded-xl bg-gray-200">
+                <img
+  className="w-full block object-cover"
+  style={{
+    minHeight: MIN_PIN_IMAGE_HEIGHT + "px",
+    maxHeight: MAX_PIN_IMAGE_HEIGHT + "px",
+  }}
+  src={value.imageUrl}
+  loading="lazy"
+  alt={value.title || "PinSpace Pin"}
+  onError={(e) => {
+    e.currentTarget.style.display = "none";
+    e.currentTarget.parentElement!.style.display = "none";
+  }}
+/>
+              </div>
 
-                  <div className="pointer-events-none absolute inset-1.5 rounded-xl bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100">
-                    {value.title && (
-                      <div className="absolute bottom-0 left-0 right-0 p-3">
-                        <p className="truncate text-sm font-medium text-white">
-                          {value.title}
-                        </p>
-                      </div>
-                    )}
+              <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100">
+                {value.title && (
+                  <div className="absolute bottom-0 left-0 right-0 p-3">
+                    <p className="truncate text-sm font-medium text-white">
+                      {value.title}
+                    </p>
                   </div>
-                </>
-              ) : (
-                <div className="min-h-[100px] rounded-xl bg-white p-4">
-                  <p className="text-sm font-medium text-gray-700">
-                    Hmm...this image is too small. Make sure your images are at
-                    least 200 x 300 pixels.
-                  </p>
-                </div>
-              )}
+                )}
+              </div>
             </article>
           );
         })}
@@ -695,7 +658,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
             <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
               <img
                 src={activePin.imageUrl}
-                alt={activePin.title || "Pinterest Pin"}
+                alt={activePin.title || "PinSpace Pin"}
                 className="max-w-full max-h-full object-contain p-4 cursor-pointer"
                 onClick={() => setShowFullImage(true)}
               />
