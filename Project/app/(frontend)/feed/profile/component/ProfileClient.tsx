@@ -4,7 +4,7 @@ import { useState } from "react";
 import ProfileHeader from "./header";
 
 export default function ProfileClient({ profile }: { profile: any }) {
-  const [activeTab, setActiveTab] = useState<"boards" | "pins">("boards");
+  const [activeTab, setActiveTab] = useState<"boards" | "pins">("pins");
 
   return (
     <div className="flex flex-col h-full gap-1 p-3">
