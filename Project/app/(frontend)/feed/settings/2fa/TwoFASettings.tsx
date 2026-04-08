@@ -68,7 +68,7 @@ export default function TwoFASettings({ isEnabled }: TwoFASettings) {
 
           <button
             onClick={disable}
-            className="w-full bg-[#de3b40] hover:bg-[#f93d43] text-white py-2 rounded font-bold cursor-pointer"
+            className="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded font-bold cursor-pointer"
           >
             Disable 2FA
           </button>
@@ -79,7 +79,7 @@ export default function TwoFASettings({ isEnabled }: TwoFASettings) {
         <div className="flex flex-col gap-4">
           <button
             onClick={generate}
-            className="w-full bg-black hover:bg-gray-900 text-white py-2 rounded font-bold cursor-pointer"
+            className="w-full bg-black hover:bg-[#ffe5e5] text-white py-2 rounded font-bold cursor-pointer"
           >
             Enable 2FA
           </button>
@@ -98,7 +98,7 @@ export default function TwoFASettings({ isEnabled }: TwoFASettings) {
 
               <button
                 onClick={verify}
-                className="w-full bg-blue-600 hover:bg-blue-700 text-white py-2 rounded font-bold cursor-pointer"
+                className="w-full bg-red-500 hover:bg-red-600 text-white py-2 rounded font-bold cursor-pointer"
               >
                 Verify & Activate
               </button>

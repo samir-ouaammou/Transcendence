@@ -121,7 +121,7 @@ export default function ChatClient({
 
   return (
     <div className="flex flex-col h-full rounded-xl">
-      <div className="flex gap-4 !pl-[25px] !pt-[10px] !pb-[10px] border-b-2 border-b-[#dee1e6] shadow-sm rounded-t-xl">
+      <div className="flex gap-4 !pl-[25px] !pt-[10px] !pb-[10px] border-b-2 border-b-gray-300 shadow-sm rounded-t-xl">
         <button
           type="button"
           onClick={() =>
@@ -151,7 +151,7 @@ export default function ChatClient({
             <div
               key={msg.id}
               className={`px-3 py-2 rounded-lg w-fit max-w-[70%] ${
-                isMine ? "!ml-auto bg-[#DC2E4E] text-white" : "bg-gray-200"
+                isMine ? "!ml-auto bg-red-500 text-white" : "bg-gray-200"
               }`}
             >
               <p className="text-sm">{msg.content}</p>
@@ -161,7 +161,7 @@ export default function ChatClient({
         <div ref={messagesEndRef} />
       </div>
 
-      <div className="border-t-2 border-t-[#dee1e6] shadow-sm p-4 flex items-center gap-2">
+      <div className="border-t-2 border-t-gray-300 shadow-sm p-4 flex items-center gap-2">
         <input
           type="text"
           placeholder="Type your message here..."
@@ -173,13 +173,13 @@ export default function ChatClient({
               sendMessage();
             }
           }}
-          className="text-sm w-full h-[38px] rounded-xl pl-3 bg-[#f6f5f4] border-2 border-[#E5E7EB]"
+          className="text-sm w-full h-[38px] rounded-xl pl-3 bg-gray-100 border-2 border-gray-200"
         />
         <div
           onClick={() => sendMessage()}
-          className="bg-[#DC2E4E] rounded-full p-2 cursor-pointer transition-transform hover:scale-110 active:scale-95"
+          className="bg-red-500 rounded-full p-2 cursor-pointer transition-transform hover:scale-110 active:scale-95"
         >
-          <Icon size={22} color="#fff" />
+          <Icon size={22} color="#ffffff" />
         </div>
       </div>
     </div>

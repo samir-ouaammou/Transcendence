@@ -31,27 +31,27 @@ export default function LoginPage() {
           width={60}
           height={60}
         />
-        <h1 className="font-bold text-3xl text-slate-800 text-center header">
-          Welcome to <span className="text-[#de3b40]">PinSpace</span>
+        <h1 className="font-bold text-3xl text-gray-800 text-center header">
+          Welcome to <span className="text-red-500">PinSpace</span>
         </h1>
-        <p className="text-slate-500 m-auto w-fit">Login to your account</p>
-        <div className="w-1/1 flex justify-center items-center border border-slate-400 rounded-md">
+        <p className="text-gray-500 m-auto w-fit">Login to your account</p>
+        <div className="w-1/1 flex justify-center items-center border border-gray-400 rounded-md">
           <button
             disabled
-            className="w-1/2 p-2 rounded-md shadow-2xs cursor-not-allowed hover:bg-[#ffdcdc]"
+            className="w-1/2 p-2 rounded-md shadow-2xs cursor-not-allowed hover:bg-[#ffe5e5]"
           >
             Login
           </button>
-          <button className="w-1/2 p-2 rounded-md cursor-pointer bg-[#F3F4F6] hover:bg-[#ffdcdc] overflow-hidden">
+          <button className="w-1/2 p-2 rounded-md cursor-pointer bg-gray-100 hover:bg-[#ffe5e5] overflow-hidden">
             <Link href={"/register"} className="w-full h-full p-13">
               Register
             </Link>
           </button>
         </div>
         <LoginForm />
-        <p className=" text-slate-500 m-auto">
+        <p className=" text-gray-500 m-auto">
           Do not have an account?
-          <Link href={"/register"} className="text-[#de3b40] underline ml-2">
+          <Link href={"/register"} className="text-red-500 underline ml-2">
             Create one now
           </Link>
         </p>

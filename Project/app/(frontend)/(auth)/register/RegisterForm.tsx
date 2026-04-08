@@ -69,7 +69,7 @@ export default function RegisterForm() {
   return (
     <form onSubmit={formSubmitHandeler} className="flex flex-col gap-4">
       <div className="flex flex-col">
-        <label htmlFor="username" className="p-1 font-bold text-slate-700">
+        <label htmlFor="username" className="p-1 font-bold text-gray-700">
           Username
         </label>
         <input
@@ -78,12 +78,12 @@ export default function RegisterForm() {
           value={username}
           onChange={(event) => setUsername(event.target.value)}
           placeholder="Entre your username"
-          className="border border-slate-500 rounded-md px-2 py-1"
+          className="border border-gray-500 rounded-md px-2 py-1"
         />
       </div>
 
       <div className="flex flex-col">
-        <label htmlFor="email" className="p-1 font-bold text-slate-700">
+        <label htmlFor="email" className="p-1 font-bold text-gray-700">
           Email Address
         </label>
         <input
@@ -92,12 +92,12 @@ export default function RegisterForm() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Entre your email"
-          className="border border-slate-500 rounded-md px-2 py-1"
+          className="border border-gray-500 rounded-md px-2 py-1"
         />
       </div>
 
       <div className="flex flex-col">
-        <label htmlFor="password" className="p-1 font-bold text-slate-700">
+        <label htmlFor="password" className="p-1 font-bold text-gray-700">
           Password
         </label>
         <input
@@ -106,14 +106,14 @@ export default function RegisterForm() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Entre your password"
-          className="border border-slate-500 rounded-md px-2 py-1"
+          className="border border-gray-500 rounded-md px-2 py-1"
         />
       </div>
 
       <div className="flex flex-col">
         <label
           htmlFor="confirmPassword"
-          className="p-1 font-bold text-slate-700"
+          className="p-1 font-bold text-gray-700"
         >
           Confirm password
         </label>
@@ -123,7 +123,7 @@ export default function RegisterForm() {
           value={confirmPassword}
           onChange={(event) => setConfirmPassword(event.target.value)}
           placeholder="Confirm your password"
-          className="border border-slate-500 rounded-md px-2 py-1"
+          className="border border-gray-500 rounded-md px-2 py-1"
         />
       </div>
 
@@ -134,7 +134,7 @@ export default function RegisterForm() {
       <button
         type="submit"
         disabled={louding}
-        className="disabled:bg-[#fd9295] flex justify-center items-center bg-[#de3b40] hover:bg-[#f93d43] mt-2 text-white cursor-pointer rounded-md w-full p-2 text-xl"
+        className="disabled:bg-gray-300 flex justify-center items-center bg-red-500 hover:bg-red-600 mt-2 text-white cursor-pointer rounded-md w-full p-2 text-xl"
       >
         {louding ? (
           <Spinner />

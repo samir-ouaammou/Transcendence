@@ -32,9 +32,9 @@ export default function DeleteBoardButton({ boardId }: DeleteBoardButtonProps) {
     <button
       onClick={handleDelete}
       disabled={isPending}
-      className="px-5 py-2.5 bg-red-600 hover:bg-red-700 active:bg-red-800 text-white rounded-xl text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+      className="px-5 py-2.5 bg-red-500 hover:bg-red-600 active:bg-red-600 text-white rounded-xl text-sm font-medium transition-all disabled:opacity-50 disabled:cursor-not-allowed"
     >
-      {isPending ? "Deleting..." : "🗑️ Delete Board"}
+      {isPending ? "Deleting..." : "Delete Board"}
     </button>
   );
 }

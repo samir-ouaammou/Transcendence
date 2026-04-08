@@ -59,7 +59,7 @@ export default function CreateBoardPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Travel Ideas, Recipes, Design Inspiration"
-              className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-red-500"
               required
               minLength={3}
             />
@@ -72,7 +72,7 @@ export default function CreateBoardPage() {
             <button
               type="button"
               onClick={() => router.back()}
-              className="flex-1 py-3 text-gray-700 font-medium bg-gray-100 hover:bg-gray-200 rounded-xl transition"
+              className="flex-1 py-3 text-gray-700 font-medium bg-gray-100 hover:bg-[#ffe5e5] rounded-xl transition"
             >
               Cancel
             </button>
@@ -83,7 +83,7 @@ export default function CreateBoardPage() {
               className={`flex-1 py-3 font-medium rounded-xl transition ${
                 loading || !title.trim()
                   ? "bg-gray-300 text-gray-500 cursor-not-allowed"
-                  : "bg-red-600 hover:bg-red-700 text-white"
+                  : "bg-red-500 hover:bg-red-600 text-white"
               }`}
             >
               {loading ? "Creating..." : "Create Board"}

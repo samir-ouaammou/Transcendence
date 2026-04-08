@@ -32,7 +32,7 @@ export default function PinGrid({
   const [followLoading, setFollowLoading] = useState(false);
   const [showFullImage, setShowFullImage] = useState(false);
 
-  const MIN_PIN_IMAGE_HEIGHT = 50;
+  const MIN_PIN_IMAGE_HEIGHT = 80;
   const MAX_PIN_IMAGE_HEIGHT = 450;
 
   const searchParamsHook = useSearchParams();
@@ -667,7 +667,7 @@ export default function PinGrid({
                         if (value.user?.id)
                           router.push(`/feed/profile/${value.user.id}`);
                       }}
-                      className="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-white"
+                      className="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
                     >
                       <img
                         src={value.user?.image || "/default.png"}
@@ -681,7 +681,7 @@ export default function PinGrid({
                   <div className="absolute right-3 top-3 pointer-events-auto">
                     <button
                       onClick={(e) => handleSaveDownload(e, value.imageUrl, value.title)}
-                      className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700"
+                      className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-600"
                     >
                       Save
                     </button>
@@ -694,7 +694,7 @@ export default function PinGrid({
                         target="_blank"
                         rel="noopener noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-white"
+                        className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
                       >
                         Visit Site
                       </a>
@@ -725,7 +725,7 @@ export default function PinGrid({
         >
           <button
             onClick={() => setShowFullImage(false)}
-            className="absolute top-4 right-4 p-2 bg-white/10 hover:bg-white/20 rounded-full transition-colors"
+            className="absolute top-4 right-4 p-2 bg-white/10 hover:bg-[#ffe5e5] rounded-full transition-colors"
           >
             <X size={24} className="text-white" />
           </button>
@@ -752,7 +752,7 @@ export default function PinGrid({
             onClick={(e) => e.stopPropagation()}
           >
             {}
-            <div className="bg-[#1a1a1a] w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
+            <div className="bg-black w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
               <img
                 src={activePin.imageUrl}
                 alt={activePin.title || "PinSpace Pin"}
@@ -762,7 +762,7 @@ export default function PinGrid({
               {}
               <button
                 onClick={() => setShowFullImage(true)}
-                className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-white
+                className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-[#ffe5e5]
                                          rounded-full shadow-lg opacity-0 group-hover/image:opacity-100
                                          transition-opacity duration-200"
                 title="View full size"
@@ -823,8 +823,8 @@ export default function PinGrid({
                                                       followingUsers.has(
                                                         activePin.user.id,
                                                       )
-                                                        ? "bg-emerald-100 hover:bg-emerald-200 text-emerald-800"
-                                                        : "bg-gray-200 hover:bg-gray-300 text-black"
+                                                        ? "bg-green-100 hover:bg-[#ffe5e5] text-green-700"
+                                                        : "bg-gray-200 hover:bg-[#ffe5e5] text-black"
                                                     }
                                                     ${userId === activePin.user?.id ? "hidden" : ""}
                                                     disabled:opacity-50 disabled:cursor-not-allowed`}
@@ -854,7 +854,7 @@ export default function PinGrid({
                     <button
                       onClick={() => handleTags(value)}
                       key={value}
-                      className="px-3 py-1.5 bg-gray-100 hover:bg-gray-200
+                      className="px-3 py-1.5 bg-gray-100 hover:bg-[#ffe5e5]
                                             text-gray-700 text-xs font-semibold rounded-full
                                             cursor-pointer transition-colors"
                     >
@@ -868,7 +868,7 @@ export default function PinGrid({
                 <div className="flex gap-3 my-3">
                   <button
                     className="bg-gray-100 gap-1 px-5 py-2.5
-                                            rounded-full hover:bg-gray-200 flex items-center cursor-pointer "
+                                            rounded-full hover:bg-[#ffe5e5] flex items-center cursor-pointer "
                     onClick={handleLike}
                   >
                     <Heart
@@ -886,7 +886,7 @@ export default function PinGrid({
                   </button>
                   <button
                     className="bg-gray-100 gap-1 px-5 py-2.5
-                                            rounded-full hover:bg-gray-200 flex items-center"
+                                            rounded-full hover:bg-[#ffe5e5] flex items-center"
                   >
                     <MessageCircle size={18} className="text-gray-600" />
                     <span className="font-bold text-sm text-gray-900">

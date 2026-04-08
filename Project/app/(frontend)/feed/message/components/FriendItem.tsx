@@ -41,8 +41,8 @@ export default function FriendItem({
     <div
       className={
         isActive
-          ? "h-[70px] w-full flex items-center gap-3 px-4 py-2 hover:rounded-md cursor-pointer bg-[#FDF2F4]"
-          : "h-[70px] w-full flex items-center gap-3 px-4 py-2 hover:rounded-md cursor-pointer hover:bg-[#FDF2F4]"
+          ? "h-[70px] w-full flex items-center gap-3 px-4 py-2 hover:rounded-md cursor-pointer bg-gray-100"
+          : "h-[70px] w-full flex items-center gap-3 px-4 py-2 hover:rounded-md cursor-pointer hover:bg-[#ffe5e5]"
       }
       onClick={() => handleClick()}
     >

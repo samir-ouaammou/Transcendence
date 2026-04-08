@@ -61,7 +61,7 @@ export default function Login2FA() {
 
         <button
           type="submit"
-          className="bg-[#de3b40] hover:bg-[#f93d43] text-white p-3 rounded text-md font-bold cursor-pointer"
+          className="bg-red-500 hover:bg-red-600 text-white p-3 rounded text-md font-bold cursor-pointer"
         >
           Verify
         </button>

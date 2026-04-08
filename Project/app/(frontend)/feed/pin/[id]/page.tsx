@@ -52,7 +52,7 @@ export default async function PinDetailPage({
     <div className="max-w-5xl mx-auto p-6 md:p-10">
       <div className="flex flex-col md:flex-row gap-8 bg-white rounded-3xl shadow-lg overflow-hidden">
         {}
-        <div className="md:w-1/2 bg-[#1a1a1a] flex items-center justify-center">
+        <div className="md:w-1/2 bg-black flex items-center justify-center">
           <Image
             src={pin.imageUrl}
             alt={pin.title || "Pin image"}
@@ -152,7 +152,7 @@ export default async function PinDetailPage({
               <span className="text-sm text-gray-500">Saved in: </span>
               <Link
                 href={`/feed/board/${pin.board.id}`}
-                className="text-blue-600 hover:underline font-medium"
+                className="text-red-500 hover:underline font-medium"
               >
                 {pin.board.title}
               </Link>
@@ -165,7 +165,7 @@ export default async function PinDetailPage({
               href={pin.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-blue-600 hover:underline mb-6 break-all"
+              className="text-red-500 hover:underline mb-6 break-all"
             >
               {pin.link}
             </a>
@@ -175,7 +175,7 @@ export default async function PinDetailPage({
           <div className="mt-auto pt-6">
             <Link
               href="/feed"
-              className="inline-block px-6 py-2.5 bg-gray-100 hover:bg-gray-200 
+              className="inline-block px-6 py-2.5 bg-gray-100 hover:bg-[#ffe5e5] 
                         text-gray-800 rounded-full font-medium transition-colors"
             >
               Back to Feed

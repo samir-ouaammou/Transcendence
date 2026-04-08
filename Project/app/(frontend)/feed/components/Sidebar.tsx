@@ -74,7 +74,7 @@ const NavItemComponent = ({
         <Link
           href={item.path}
           className={`flex items-center gap-3 p-2 rounded-lg transition-colors w-full
-            ${isActive || KeepActivation ? "bg-[#ffe5e5] text-rose-600 font-medium" : "text-gray-700 hover:bg-[#ffe5e5]"}`}
+            ${isActive || KeepActivation ? "bg-[#ffe5e5] text-red-500 font-medium" : "text-gray-700 hover:bg-[#ffe5e5]"}`}
         >
           <Icon size={20} className="flex-shrink-0" />
           <span className="text-sm font-medium">{item.label}</span>
@@ -104,7 +104,7 @@ const NavItemComponent = ({
       <Link
         href={item.path}
         className={`flex items-center gap-2 p-2 rounded-lg transition-colors
-          ${isActive || KeepActivation ? "bg-[#ffe5e5] text-rose-600 font-medium" : "text-gray-700 hover:bg-[#ffe5e5]"}`}
+          ${isActive || KeepActivation ? "bg-[#ffe5e5] text-red-500 font-medium" : "text-gray-700 hover:bg-[#ffe5e5]"}`}
       >
         <Icon size={20} className="peer" />
 
@@ -189,7 +189,7 @@ export const MobileBurgerButton = ({
   return (
     <button
       onClick={onClick}
-      className="p-2 rounded-lg bg-white border border-[#dee1e6] shadow-sm hover:bg-gray-50 transition-colors"
+      className="p-2 rounded-lg bg-white border border-gray-300 shadow-sm hover:bg-[#ffe5e5] transition-colors"
       aria-label={isOpen ? "Close menu" : "Open menu"}
     >
       {isOpen ? <X size={24} /> : <Menu size={24} />}
@@ -379,7 +379,7 @@ export const MobileSidebar = ({
         <div className="flex justify-end p-4">
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 rounded-lg"
+            className="p-2 hover:bg-[#ffe5e5] rounded-lg"
           >
             <X size={24} />
           </button>
@@ -407,7 +407,7 @@ export const MobileSidebar = ({
             />
           ))}
 
-          <p className="text-[#565d6d] text-xs font-semibold mt-6 mb-2 px-2">
+          <p className="text-gray-600 text-xs font-semibold mt-6 mb-2 px-2">
             Insights
           </p>
           {INSIGHTS_ITEMS.map((item) => (
@@ -422,13 +422,13 @@ export const MobileSidebar = ({
             />
           ))}
 
-          <p className="text-[#565d6d] text-xs font-semibold mt-6 mb-2 px-2">
+          <p className="text-gray-600 text-xs font-semibold mt-6 mb-2 px-2">
             Settings
           </p>
           <div
             onClick={() => setOpenSettings(!openSettings)}
             className={`flex items-center gap-3 p-2 rounded-lg transition-colors cursor-pointer w-full
-              ${openSettings ? "bg-[#ffe5e5] text-rose-600 font-medium" : "text-gray-700 hover:bg-[#ffe5e5]"}`}
+              ${openSettings ? "bg-[#ffe5e5] text-red-500 font-medium" : "text-gray-700 hover:bg-[#ffe5e5]"}`}
           >
             <Settings size={20} className="flex-shrink-0" />
             <span className="text-sm font-medium">Settings</span>
@@ -439,28 +439,28 @@ export const MobileSidebar = ({
               <Link
                 href="/feed/settings/account/edit"
                 onClick={() => setOpenSettings(false)}
-                className="py-2 text-sm hover:text-rose-600 transition-colors"
+                className="py-2 text-sm hover:text-red-600 transition-colors"
               >
                 Edit Profile
               </Link>
               <Link
                 href="/feed/settings/account-management"
                 onClick={() => setOpenSettings(false)}
-                className="py-2 text-sm hover:text-rose-600 transition-colors"
+                className="py-2 text-sm hover:text-red-600 transition-colors"
               >
                 Account Management
               </Link>
               <Link
                 href="/feed/settings/2fa"
                 onClick={() => setOpenSettings(false)}
-                className="py-2 text-sm hover:text-rose-600 transition-colors"
+                className="py-2 text-sm hover:text-red-600 transition-colors"
               >
                 Two-Factor Auth
               </Link>
               <Link
                 href="/feed/settings/privacy-policy"
                 onClick={() => setOpenSettings(false)}
-                className="py-2 text-sm hover:text-rose-600 transition-colors"
+                className="py-2 text-sm hover:text-red-600 transition-colors"
               >
                 Privacy Policy
               </Link>
@@ -670,7 +670,7 @@ export const Sidebar = () => {
 
   return (
     <div className="w-[96px] shrink-0">
-      <aside className="fixed left-0 top-0 h-screen w-[96px] min-w-[96px] max-w-[96px] bg-white flex flex-col border border-[#dee1e6] shadow-md items-center py-4 z-20">
+      <aside className="fixed left-0 top-0 h-screen w-[96px] min-w-[96px] max-w-[96px] bg-white flex flex-col border border-gray-300 shadow-md items-center py-4 z-20">
       <Link href="/" className="flex flex-col items-center gap-1 mb-6">
         <img
           src="/logo.png"
@@ -688,7 +688,7 @@ export const Sidebar = () => {
             KeepActivation={false}
           />
         ))}
-        <p className="text-[#565d6d] text-[10px] font-semibold mt-4 w-full text-center">
+        <p className="text-gray-600 text-[10px] font-semibold mt-4 w-full text-center">
           Insights
         </p>
         {INSIGHTS_ITEMS.map((item) => (
@@ -702,7 +702,7 @@ export const Sidebar = () => {
           />
         ))}
 
-        <p className="text-[#565d6d] text-[10px] font-semibold mt-4 w-full text-center">
+        <p className="text-gray-600 text-[10px] font-semibold mt-4 w-full text-center">
           Settings
         </p>
         <div
@@ -774,8 +774,8 @@ export const Sidebar = () => {
         />
 
         {openUserMenu && (
-          <div className="absolute left-[200%] bottom-0 w-[150px] bg-white border border-[#dee1e6] rounded-md shadow-md z-30">
-            <div className="flex items-center gap-2 p-3 border-b border-[#dee1e6]">
+          <div className="absolute left-[200%] bottom-0 w-[150px] bg-white border border-gray-300 rounded-md shadow-md z-30">
+            <div className="flex items-center gap-2 p-3 border-b border-gray-300">
               <UserSide
                 display="block"
                 onMouseEnter={() => {}}

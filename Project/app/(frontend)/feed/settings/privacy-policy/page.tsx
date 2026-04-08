@@ -44,7 +44,7 @@ export default function PrivacyPolicyPage() {
   return (
     <section className="w-full p-5 bg-gray-100 flex justify-center items-center">
       <div className="w-full bg-white m-2 p-8 rounded-md shadow-md flex flex-col gap-10">
-        <h1 className="text-[#f93d43] text-3xl font-bold mb-6">
+        <h1 className="text-red-500 text-3xl font-bold mb-6">
           Privacy Policy for PinSpace
         </h1>
 
@@ -256,7 +256,7 @@ export default function PrivacyPolicyPage() {
                   <a
                     href={member.github}
                     target="_blank"
-                    className="text-blue-600 hover:underline"
+                    className="text-red-500 hover:underline"
                   >
                     GitHub
                   </a>
@@ -264,7 +264,7 @@ export default function PrivacyPolicyPage() {
                   <a
                     href={member.linkedin}
                     target="_blank"
-                    className="text-blue-600 hover:underline"
+                    className="text-red-500 hover:underline"
                   >
                     LinkedIn
                   </a>

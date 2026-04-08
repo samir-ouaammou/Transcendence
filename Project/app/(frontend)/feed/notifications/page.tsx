@@ -309,7 +309,7 @@ export default function Notifications() {
         <div className="flex justify-end mb-2">
           <button
             onClick={markAllAsRead}
-            className="text-sm text-blue-500 hover:text-blue-600 transition-colors"
+            className="text-sm text-red-500 hover:text-red-600 transition-colors"
           >
             Mark all as read
           </button>
@@ -323,10 +323,10 @@ export default function Notifications() {
           <div key={item.id ?? index}>
             {item.type === "LIKE" && (
               <div
-                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-blue-100"}`}
+                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 font-semibold text-red-600 overflow-hidden">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-red-100 font-semibold text-red-500 overflow-hidden">
                     {item.Sender.userImage ? (
                       <img
                         src={item.Sender.userImage}
@@ -356,7 +356,7 @@ export default function Notifications() {
 
             {item.type === "COMMENT" && (
               <div
-                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-blue-100"}`}
+                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex max-w-[80%] items-start gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-green-100 font-semibold text-green-600 overflow-hidden">
@@ -396,10 +396,10 @@ export default function Notifications() {
 
             {item.type === "FRIEND_REQUEST" && (
               <div
-                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-blue-100"}`}
+                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-full bg-purple-100 flex items-center justify-center text-sm font-semibold text-purple-600 overflow-hidden">
+                  <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold text-red-500 overflow-hidden">
                     {item.Sender.userImage ? (
                       <img
                         src={item.Sender.userImage}
@@ -419,13 +419,13 @@ export default function Notifications() {
                 </div>
                 <div className="flex gap-2">
                   <button
-                    className="rounded-lg bg-green-500 hover:bg-green-600 transition-colors px-3 py-1.5 text-sm font-medium text-white"
+                    className="rounded-lg bg-green-500 hover:bg-[#ffe5e5] transition-colors px-3 py-1.5 text-sm font-medium text-white"
                     onClick={() => handleAcceptFriendRequest(item)}
                   >
                     Accept
                   </button>
                   <button
-                    className="rounded-lg bg-gray-100 hover:bg-gray-200 transition-colors px-3 py-1.5 text-sm font-medium text-gray-700"
+                    className="rounded-lg bg-gray-100 hover:bg-[#ffe5e5] transition-colors px-3 py-1.5 text-sm font-medium text-gray-700"
                     onClick={() => handleDeclineFriendRequest(item)}
                   >
                     Decline
@@ -436,10 +436,10 @@ export default function Notifications() {
 
             {item.type === "FRIEND_ACCEPTED" && (
               <div
-                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-blue-100"}`}
+                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600 overflow-hidden">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 font-semibold text-red-500 overflow-hidden">
                     {item.Sender.userImage ? (
                       <img
                         src={item.Sender.userImage}
@@ -462,10 +462,10 @@ export default function Notifications() {
 
             {item.type === "NEW_FOLLOWER" && (
               <div
-                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-blue-100"}`}
+                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-100 font-semibold text-blue-600 overflow-hidden">
+                  <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 font-semibold text-red-500 overflow-hidden">
                     {item.Sender.userImage ? (
                       <img
                         src={item.Sender.userImage}
@@ -488,7 +488,7 @@ export default function Notifications() {
 
             {item.type === "NEW_UNFOLLOWER" && (
               <div
-                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-blue-100"}`}
+                className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">
                   <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gray-100 font-semibold text-gray-600 overflow-hidden">

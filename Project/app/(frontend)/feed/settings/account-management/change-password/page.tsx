@@ -62,7 +62,7 @@ export default function ChangePasswordPage() {
         <div className="flex flex-col">
           <label
             htmlFor="currentPassword"
-            className="p-1 font-bold text-slate-700"
+            className="p-1 font-bold text-gray-700"
           >
             Current password
           </label>
@@ -77,7 +77,7 @@ export default function ChangePasswordPage() {
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="newPassword" className="p-1 font-bold text-slate-700">
+          <label htmlFor="newPassword" className="p-1 font-bold text-gray-700">
             New password
           </label>
 
@@ -94,7 +94,7 @@ export default function ChangePasswordPage() {
         <div className="flex flex-col">
           <label
             htmlFor="confirmNewPassword"
-            className="p-1 font-bold text-slate-700"
+            className="p-1 font-bold text-gray-700"
           >
             Confirm new password
           </label>
@@ -111,7 +111,7 @@ export default function ChangePasswordPage() {
 
         <button
           disabled={loading}
-          className="bg-[#de3b40] hover:bg-[#f93d43] font-bold text-white p-2 rounded-md mt-2 cursor-pointer disabled:opacity-50"
+          className="bg-red-500 hover:bg-red-600 font-bold text-white p-2 rounded-md mt-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? "Updating..." : "Change Password"}
         </button>

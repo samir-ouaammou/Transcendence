@@ -19,12 +19,12 @@ export function EmptyChatState() {
   const Icon = icon;
   return (
     <div className="flex flex-col items-center justify-center h-full">
-      <Icon size={150} color="#D1D5DB" />
-      <span className="text-[#1F2937] font-bold text-4xl">
+      <Icon size={150} color="#9ca3af" />
+      <span className="text-gray-800 font-bold text-4xl">
         {" "}
         Select a convesation{" "}
       </span>
-      <p className="text-[#6B7280] text-base tracking-widest">
+      <p className="text-gray-500 text-base tracking-widest">
         {" "}
         choose a friend from the list to start chatting
       </p>
@@ -47,7 +47,7 @@ export function GetChats({
       onMouseLeave={onMouseLeave}
       className={`flex-1 py-3 text-center font-medium
         border-b-2 transition  cursor-pointer
-        ${highlighted ? "border-rose-600 text-rose-600 text-black" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+        ${highlighted ? "border-red-500 text-red-500 text-black" : "border-transparent text-gray-500 hover:text-gray-700"}`}
     >
       Chats
     </button>
@@ -68,7 +68,7 @@ export function GetFriends({
       onMouseEnter={onMouseEnter}
       onMouseLeave={onMouseLeave}
       className={`flex-1 py-3 text-center font-medium border-b-2 transition cursor-pointer
-        ${highlighted ? "border-rose-600 text-rose-600 text-black" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+        ${highlighted ? "border-red-500 text-red-500 text-black" : "border-transparent text-gray-500 hover:text-gray-700"}`}
     >
       Friends
     </button>
@@ -77,7 +77,7 @@ export function GetFriends({
 
 export function GetSearch({ search, setSearch }: searchProps) {
   return (
-    <div className=" !m-2 flex items-center gap-1 w-full h-8 rounded-full border border-gray-200 focus-within:border-blue-200 transition ">
+    <div className=" !m-2 flex items-center gap-1 w-full h-8 rounded-full border border-gray-200 focus-within:border-gray-300 transition ">
       <Search size={18} className=" !m-2 text-gray-400 flex-shrink-0" />
 
       <input

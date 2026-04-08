@@ -61,7 +61,7 @@ export default function LoginForm() {
   return (
     <form onSubmit={formSubmitHandeler} className="flex flex-col gap-2">
       <div className="flex flex-col mb-3">
-        <label htmlFor="email" className="p-1 font-bold text-slate-700">
+        <label htmlFor="email" className="p-1 font-bold text-gray-700">
           Email Address
         </label>
         <input
@@ -70,12 +70,12 @@ export default function LoginForm() {
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="Entre your email"
-          className="border border-slate-500 rounded-lg px-2 py-1"
+          className="border border-gray-500 rounded-lg px-2 py-1"
         />
       </div>
 
       <div className="flex flex-col">
-        <label htmlFor="password" className="p-1 font-bold text-slate-700">
+        <label htmlFor="password" className="p-1 font-bold text-gray-700">
           Password
         </label>
         <input
@@ -84,11 +84,11 @@ export default function LoginForm() {
           value={password}
           onChange={(event) => setPassword(event.target.value)}
           placeholder="Entre your password"
-          className="border border-slate-500 rounded-lg px-2 py-1"
+          className="border border-gray-500 rounded-lg px-2 py-1"
         />
         <div className="flex flex-col mt-2">
           <Link href={"/forgot-password"}>
-            <p className="text-[#de3b40] underline hover:text-[#ff0008]">
+            <p className="text-red-500 underline hover:text-red-600">
               Forgot password
             </p>
           </Link>
@@ -102,7 +102,7 @@ export default function LoginForm() {
       <button
         type="submit"
         disabled={louding}
-        className="disabled:bg-[#fd9295] flex justify-center items-center bg-[#de3b40] hover:bg-[#f93d43] mt-4 mb-3 text-white cursor-pointer rounded-lg w-full p-2 text-xl"
+        className="disabled:bg-gray-300 flex justify-center items-center bg-red-500 hover:bg-red-600 mt-4 mb-3 text-white cursor-pointer rounded-lg w-full p-2 text-xl"
       >
         {louding ? (
           <Spinner />

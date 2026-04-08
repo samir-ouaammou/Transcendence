@@ -57,7 +57,7 @@ export default function ChangeEmailPage() {
         className="flex flex-col gap-4 max-w-md w-full bg-white p-8 rounded-md shadow"
       >
         <div className="flex flex-col">
-          <label htmlFor="email" className="p-1 font-bold text-slate-700">
+          <label htmlFor="email" className="p-1 font-bold text-gray-700">
             New Email
           </label>
 
@@ -72,7 +72,7 @@ export default function ChangeEmailPage() {
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="password" className="p-1 font-bold text-slate-700">
+          <label htmlFor="password" className="p-1 font-bold text-gray-700">
             Password
           </label>
 
@@ -88,7 +88,7 @@ export default function ChangeEmailPage() {
 
         <button
           disabled={loading}
-          className="bg-[#de3b40] hover:bg-[#f93d43] font-bold text-white p-2 rounded-md mt-2 cursor-pointer disabled:opacity-50"
+          className="bg-red-500 hover:bg-red-600 font-bold text-white p-2 rounded-md mt-2 cursor-pointer disabled:opacity-50"
         >
           {loading ? "Updating..." : "Change Email"}
         </button>

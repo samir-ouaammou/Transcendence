@@ -48,9 +48,9 @@ export default async function BoardPage({
           <div className="flex gap-3">
             <Link
               href={`/feed/create?boardId=${board.id}`}
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-sm font-medium transition-all"
+              className="px-5 py-2.5 bg-red-500 hover:bg-red-600 active:bg-red-500 text-white rounded-xl text-sm font-medium transition-all"
             >
-              ➕ Add Pin
+              Add Pin
             </Link>
             <DeleteBoardButton boardId={board.id} />
           </div>

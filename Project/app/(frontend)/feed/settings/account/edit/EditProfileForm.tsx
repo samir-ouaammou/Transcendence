@@ -137,13 +137,13 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         <h1 className="font-bold text-3xl mb-6">Edit Profile</h1>
         <p className="mb-3">
           Update your profile information and customize how others see you on
-          <span className="text-[#de3b40] font-bold"> PinSpace</span>
+          <span className="text-red-500 font-bold"> PinSpace</span>
         </p>
         <p className="mb-6">
           Keep your personal details private. Information you add here is
           visible to anyone who can view your profile.
         </p>
-        <hr className="text-slate-400" />
+        <hr className="text-gray-400" />
       </div>
 
       <div className="flex items-center gap-10">
@@ -161,13 +161,13 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
           />
           {isUploading && (
             <div className="absolute inset-0 flex items-center justify-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[#de3b40]"></div>
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-red-500"></div>
             </div>
           )}
         </div>
         <label
           htmlFor="avatar-upload"
-          className={`py-1 px-2 flex justify-center rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] ${isUploading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
+          className={`py-1 px-2 flex justify-center rounded-md border-2 font-bold border-red-500 text-red-500 hover:text-white hover:bg-red-600 ${isUploading ? "opacity-50 cursor-not-allowed" : "cursor-pointer"}`}
         >
           {isUploading ? "Uploading..." : "Change my avatar"}
         </label>
@@ -183,7 +183,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
 
       <form onSubmit={formSubmitHandler} className="flex flex-col gap-3">
         <div className="flex flex-col">
-          <label htmlFor="username" className="p-1 font-bold text-slate-700">
+          <label htmlFor="username" className="p-1 font-bold text-gray-700">
             Username
           </label>
           <input
@@ -192,12 +192,12 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
             value={username ?? ""}
             onChange={(event) => setUsername(event.target.value)}
             placeholder="Your username"
-            className="border border-slate-500 rounded-md px-2 py-1"
+            className="border border-gray-500 rounded-md px-2 py-1"
           />
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="about" className="p-1 font-bold text-slate-700">
+          <label htmlFor="about" className="p-1 font-bold text-gray-700">
             About
           </label>
           <textarea
@@ -205,12 +205,12 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
             value={about ?? ""}
             onChange={(event) => setAbout(event.target.value)}
             placeholder="Your about"
-            className="border border-slate-500 rounded-md px-2 py-1"
+            className="border border-gray-500 rounded-md px-2 py-1"
           />
         </div>
 
         <div className="flex flex-col">
-          <label htmlFor="website" className="p-1 font-bold text-slate-700">
+          <label htmlFor="website" className="p-1 font-bold text-gray-700">
             Website
           </label>
           <input
@@ -219,13 +219,13 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
             value={website ?? ""}
             onChange={(event) => setWebsite(event.target.value)}
             placeholder="Your website"
-            className="border border-slate-500 rounded-md px-2 py-1"
+            className="border border-gray-500 rounded-md px-2 py-1"
           />
         </div>
 
         <div className="flex justify-end items-center mt-5 gap-10">
           <button
-            className="py-2 px-4 text-white font-bold rounded-md bg-slate-900 hover:bg-slate-800 cursor-pointer"
+            className="py-2 px-4 text-black font-bold rounded-md bg-gray-200 hover:bg-[#ffe5e5] cursor-pointer"
             type="button"
             onClick={resetInfo}
           >
@@ -233,7 +233,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
           </button>
           <button
             type="submit"
-            className="py-2 px-4 text-white font-bold rounded-md bg-[#de3b40] hover:bg-[#f93d43] cursor-pointer"
+            className="py-2 px-4 text-white font-bold rounded-md bg-red-500 hover:bg-red-600 cursor-pointer"
           >
             Save
           </button>

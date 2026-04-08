@@ -32,7 +32,7 @@ function ResetPasswordForm() {
         className="flex justify-center items-center min-h-screen cursor-pointer"
         onClick={handleBackgroundClick}
       >
-        <h2 className="text-[#de3b40] text-xl font-bold">
+        <h2 className="text-red-500 text-xl font-bold">
           Invalid or missing token.
         </h2>
       </div>
@@ -113,7 +113,7 @@ function ResetPasswordForm() {
           <button
             type="submit"
             disabled={loading}
-            className="bg-[#de3b40] text-white p-2 rounded-md hover:bg-[#ff0008] disabled:bg-red-300"
+            className="bg-red-500 text-white p-2 rounded-md hover:bg-red-600 disabled:bg-red-300"
           >
             {loading ? <Spinner /> : "Update Password"}
           </button>

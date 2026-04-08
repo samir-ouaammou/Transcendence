@@ -95,7 +95,7 @@ export default function SetPasswordPage() {
         <button
           type="submit"
           disabled={loading}
-          className="disabled:bg-red-300 flex justify-center items-center bg-[#de3b40] hover:bg-[#f93d43] text-white p-2 rounded"
+          className="disabled:bg-red-300 flex justify-center items-center bg-red-500 hover:bg-red-600 text-white p-2 rounded"
         >
           {loading ? <Spinner /> : "Save Password"}
         </button>

@@ -40,13 +40,13 @@ export default function AccountManagementForm({ user }: EditProfileFormProps) {
     <div className="flex flex-col gap-6">
       <h3 className="font-bold text-3xl">Account Security</h3>
       <p>Manage your email and password settings</p>
-      <hr className="text-slate-400" />
+      <hr className="text-gray-400" />
       <div>
-        <p className="font-bold text-slate-700">Email Address</p>
+        <p className="font-bold text-gray-700">Email Address</p>
         <div className="flex justify-between items-center">
           <p className="break-all">{user.email}</p>
           <Link
-            className="ml-3 py-1 px-2 rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
+            className="ml-3 py-1 px-2 rounded-md border-2 font-bold border-red-500 text-red-500 hover:text-white hover:bg-red-600 cursor-pointer"
             href="/feed/settings/account-management/change-email"
           >
             Change
@@ -54,11 +54,11 @@ export default function AccountManagementForm({ user }: EditProfileFormProps) {
         </div>
       </div>
       <div>
-        <p className="font-bold text-slate-700">Password</p>
+        <p className="font-bold text-gray-700">Password</p>
         <div className="flex justify-between items-center">
           <p>**********</p>
           <Link
-            className="py-1 px-2 rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
+            className="py-1 px-2 rounded-md border-2 font-bold border-red-500 text-red-500 hover:text-white hover:bg-red-600 cursor-pointer"
             href={"/feed/settings/account-management/change-password"}
           >
             Change
@@ -69,7 +69,7 @@ export default function AccountManagementForm({ user }: EditProfileFormProps) {
       <div className="fixed bottom-12 right-12">
         <button
           onClick={() => setConfirmDelete(true)}
-          className="bg-[#de3b40] text-white px-4 py-2 rounded-md hover:bg-[#f93d43] cursor-pointer"
+          className="bg-red-500 text-white px-4 py-2 rounded-md hover:bg-red-600 cursor-pointer"
         >
           Delete Account
         </button>
@@ -87,14 +87,14 @@ export default function AccountManagementForm({ user }: EditProfileFormProps) {
               <div className="flex justify-around gap-3">
                 <button
                   onClick={() => setConfirmDelete(false)}
-                  className="py-1 px-2 rounded-md border-2 font-bold border-[#de3b40] text-[#de3b40] hover:text-white hover:bg-[#de3b40] cursor-pointer"
+                  className="py-1 px-2 rounded-md border-2 font-bold border-red-500 text-red-500 hover:text-white hover:bg-red-600 cursor-pointer"
                 >
                   Cancel
                 </button>
 
                 <button
                   onClick={handleDelete}
-                  className="px-4 py-2 bg-[#de3b40] text-white rounded-md hover:bg-[#f93d43] cursor-pointer"
+                  className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 cursor-pointer"
                 >
                   Yes, Delete
                 </button>

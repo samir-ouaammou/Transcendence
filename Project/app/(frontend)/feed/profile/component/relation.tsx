@@ -41,7 +41,7 @@ export function renderButtons({
 
   if (!relationship) {
     return (
-      <div className="flex gap-10 mt-10 text-center text-red-600">
+      <div className="flex gap-10 mt-10 text-center text-red-500">
         Could not load follow/friend status
       </div>
     );
@@ -70,8 +70,8 @@ export function renderButtons({
           border rounded-xl w-32 h-8 flex items-center justify-center font-medium transition
           ${
             relationship.isFollowing
-              ? "bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100"
-              : "bg-gray-100 border-gray-300 hover:bg-gray-200"
+              ? "bg-green-50 border-green-300 text-green-700 hover:bg-[#ffe5e5]"
+              : "bg-gray-100 border-gray-300 hover:bg-[#ffe5e5]"
           }
           disabled:opacity-50 disabled:cursor-not-allowed
         `}
@@ -86,10 +86,10 @@ export function renderButtons({
           border rounded-xl w-32 h-8 flex items-center justify-center font-medium transition
           ${
             relationship.friendStatus === "accepted"
-              ? "bg-blue-50 border-blue-300 text-blue-800 hover:bg-blue-100"
+              ? "bg-gray-50 border-gray-300 text-red-500 hover:bg-[#ffe5e5]"
               : relationship.friendStatus === "pending"
-                ? "bg-amber-50 border-amber-300 text-amber-800 hover:bg-amber-100"
-                : "bg-gray-100 border-gray-300 hover:bg-gray-200"
+                ? "bg-gray-50 border-gray-300 text-gray-700 hover:bg-[#ffe5e5]"
+                : "bg-gray-100 border-gray-300 hover:bg-[#ffe5e5]"
           }
           disabled:opacity-50 disabled:cursor-not-allowed
         `}

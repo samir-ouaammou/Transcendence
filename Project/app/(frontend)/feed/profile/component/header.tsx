@@ -100,7 +100,7 @@ export function EditProfile() {
     <div className="mt-14">
       <Link
         href="/feed/settings/account/edit"
-        className="px-4 py-2 border border-gray-300 rounded-xl text-sm hover:bg-gray-100 transition "
+        className="px-4 py-2 border border-gray-300 rounded-xl text-sm hover:bg-[#ffe5e5] transition "
       >
         Edit Profile
       </Link>

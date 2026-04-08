@@ -132,7 +132,7 @@ export default function PinPage() {
     <div className="flex flex-col items-center justify-center p-4">
       <Toaster />
       <div className="flex bg-white w-full max-w-5xl rounded-3xl shadow-xl overflow-hidden min-h-[600px]">
-        <div className="group relative w-3/5 border-2 border-dashed border-gray-200 bg-gray-50 rounded-3xl flex items-center justify-center overflow-hidden hover:bg-gray-100 transition-colors">
+        <div className="group relative w-3/5 border-2 border-dashed border-gray-200 bg-gray-50 rounded-3xl flex items-center justify-center overflow-hidden hover:bg-[#ffe5e5] transition-colors">
           <label
             htmlFor="pin-upload"
             className="relative z-10 w-full h-full flex items-center justify-center flex-col cursor-pointer"
@@ -307,7 +307,7 @@ export default function PinPage() {
               className={`px-6 py-2 font-bold rounded-full transition-colors 
               ${
                 isFormValid && !loading
-                  ? "bg-red-600 text-white cursor-pointer hover:bg-red-700"
+                  ? "bg-red-500 text-white cursor-pointer hover:bg-red-600"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
             >

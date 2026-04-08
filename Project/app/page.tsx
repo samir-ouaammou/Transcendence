@@ -6,7 +6,7 @@ import Link from "next/link";
 const ideas = [
   {
     text: "weeknight dinner idea",
-    color: "text-amber-600",
+    color: "text-red-500",
     tags: [
       "dinner",
       "food",
@@ -20,7 +20,7 @@ const ideas = [
   },
   {
     text: "home decor idea",
-    color: "text-emerald-600",
+    color: "text-green-600",
     tags: [
       "homedecor",
       "interior",
@@ -34,7 +34,7 @@ const ideas = [
   },
   {
     text: "new outfit idea",
-    color: "text-blue-600",
+    color: "text-red-500",
     tags: [
       "mensfashion",
       "womenswear",
@@ -77,10 +77,10 @@ export default function LandingPage() {
       {}
       <nav className="fixed top-0 w-full flex items-center justify-between p-6 px-8 z-50 bg-white/80 backdrop-blur-md">
         <div className="flex items-center gap-2 relative z-10">
-          <div className="w-10 h-10 bg-red-600 rounded-full flex items-center justify-center text-white font-bold text-xl cursor-default">
+          <div className="w-10 h-10 bg-red-500 rounded-full flex items-center justify-center text-white font-bold text-xl cursor-default">
             P
           </div>
-          <span className="text-xl font-bold text-red-600 tracking-tight cursor-default">
+          <span className="text-xl font-bold text-red-500 tracking-tight cursor-default">
             PinSpace
           </span>
         </div>
@@ -102,13 +102,13 @@ export default function LandingPage() {
         <div className="flex items-center gap-4 relative z-10">
           <Link
             href="/login"
-            className="px-4 py-2 bg-red-600 text-white font-semibold rounded-full hover:bg-red-700 transition"
+            className="px-4 py-2 bg-red-500 text-white font-semibold rounded-full hover:bg-red-600 transition"
           >
             Log in
           </Link>
           <Link
             href="/register"
-            className="px-4 py-2 bg-gray-200 text-gray-900 font-semibold rounded-full hover:bg-gray-300 transition"
+            className="px-4 py-2 bg-gray-200 text-gray-900 font-semibold rounded-full hover:bg-[#ffe5e5] transition"
           >
             Sign up
           </Link>
@@ -213,10 +213,10 @@ export default function LandingPage() {
       {}
       <section
         id="about"
-        className="w-full bg-slate-50 border-t border-gray-200 py-32 px-8 flex flex-col justify-center items-center text-center mt-20 relative z-20"
+        className="w-full bg-gray-50 border-t border-gray-200 py-32 px-8 flex flex-col justify-center items-center text-center mt-20 relative z-20"
       >
         <div className="max-w-4xl mx-auto flex flex-col items-center gap-8">
-          <div className="w-20 h-20 bg-red-600 rounded-full flex flex-shrink-0 items-center justify-center text-white font-bold text-4xl shadow-xl shadow-red-600/40">
+          <div className="w-20 h-20 bg-red-500 rounded-full flex flex-shrink-0 items-center justify-center text-white font-bold text-4xl shadow-xl shadow-red-600/40">
             P
           </div>
           <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight leading-tight">
@@ -231,7 +231,7 @@ export default function LandingPage() {
           </p>
           <Link
             href="/register"
-            className="mt-8 px-8 py-3 bg-red-600 text-white font-bold rounded-full text-lg hover:bg-red-700 transition shadow-xl shadow-red-600/30 hover:scale-105 transform duration-300"
+            className="mt-8 px-8 py-3 bg-red-500 text-white font-bold rounded-full text-lg hover:bg-red-600 transition shadow-xl shadow-red-600/30 hover:scale-105 transform duration-300"
           >
             Start Exploring Today
           </Link>
