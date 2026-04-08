@@ -17,11 +17,10 @@ ENV NEXT_PUBLIC_PUSHER_APP_KEY=dummy
 ENV PUSHER_APP_SECRET=dummy
 ENV NEXT_PUBLIC_PUSHER_CLUSTER=dummy
 
-
 ENV NEXT_TURBOPACK_EXPERIMENTAL_USE_SYSTEM_TLS_CERTS=1
 
 RUN npm run build
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]
+CMD ["sh", "-c", "if [ -d prisma/migrations ] && [ \"$(ls -A prisma/migrations 2>/dev/null)\" ]; then npx prisma migrate deploy; else npx prisma db push; fi && node server.js"]
