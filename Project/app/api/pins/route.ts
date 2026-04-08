@@ -9,6 +9,7 @@ export async function GET(req: Request) {
   const query = searchParams.get("query")?.toLowerCase().trim() || "";
   const sort = searchParams.get("sort") || "";
   const tag = searchParams.get("tag")?.toLowerCase().trim() || "";
+  const boardId = searchParams.get("boardId");
 
   const page = pageParam ? parseInt(pageParam, 10) : 1;
   const take = 10;
@@ -25,6 +26,10 @@ export async function GET(req: Request) {
 
   if (tag) {
     where.tags = { has: tag };
+  }
+
+  if (boardId) {
+    where.boardId = boardId;
   }
 
   let orderBy: Prisma.PinOrderByWithRelationInput;

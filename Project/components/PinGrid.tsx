@@ -11,7 +11,13 @@ import { pusherClient } from "@/lib/pusher";
 // ksjadbgfisukjgfiskgb
 // sauhfiaesu
 //
-export default function PinGrid({ userId }: { userId: string | undefined }) {
+export default function PinGrid({
+  userId,
+  boardId,
+}: {
+  userId: string | undefined;
+  boardId?: string;
+}) {
   const router = useRouter();
 
   const [allPin, setAllPin] = useState<Pin[]>([]);
@@ -183,6 +189,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
       try {
         const params = new URLSearchParams();
         if (userId) params.set("userId", userId);
+        if (boardId) params.set("boardId", boardId);
         params.set("page", "1");
         if (query) params.set("query", query);
         if (sort) params.set("sort", sort);
@@ -213,7 +220,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     return () => {
       cancelled = true;
     };
-  }, [userId, query, sort, tag]);
+  }, [userId, query, sort, tag, boardId]);
 
   useEffect(() => {
     if (page === 1) return;
@@ -226,6 +233,7 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
       try {
         const params = new URLSearchParams();
         if (userId) params.set("userId", userId);
+        if (boardId) params.set("boardId", boardId);
         params.set("page", String(page));
         if (query) params.set("query", query);
         if (sort) params.set("sort", sort);

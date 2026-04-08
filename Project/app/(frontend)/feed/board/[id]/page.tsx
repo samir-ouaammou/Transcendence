@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import PinGrid from "@/components/PinGrid";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/user.service";
 import DeleteBoardButton from "./component/DeleteBoardButton";
@@ -18,10 +18,12 @@ export default async function BoardPage({
   const board = await prisma.board.findUnique({
     where: { id },
     include: {
-      pins: {
-        orderBy: { createdAt: "desc" },
-      },
       user: true,
+      _count: {
+        select: {
+          pins: true,
+        },
+      },
     },
   });
 
@@ -42,41 +44,22 @@ export default async function BoardPage({
           </p>
         </div>
 
-        {}
         {isOwner && (
           <div className="flex gap-3">
-            {}
             <Link
               href={`/feed/create?boardId=${board.id}`}
-              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 
-                        text-white rounded-xl text-sm font-medium transition-all"
+              className="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white rounded-xl text-sm font-medium transition-all"
             >
               ➕ Add Pin
             </Link>
-
-            {}
             <DeleteBoardButton boardId={board.id} />
           </div>
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6">
-        {board.pins.map((pin) => (
-          <Link key={pin.id} href={`/feed/pin/${pin.id}`}>
-            <div className="rounded-2xl overflow-hidden hover:opacity-90 transition-all duration-200 group">
-              <Image
-                src={pin.imageUrl}
-                alt={pin.title || "Pin"}
-                width={400}
-                height={400}
-                className="object-cover w-full aspect-square group-hover:scale-105 transition-transform duration-300"
-              />
-            </div>
-          </Link>
-        ))}
-      </div>
+      <PinGrid userId={currentUser?.id} boardId={board.id} />
 
-      {board.pins.length === 0 && (
+      {board._count.pins === 0 && (
         <p className="text-center text-gray-500 mt-12">
           This board has no pins yet.
         </p>
