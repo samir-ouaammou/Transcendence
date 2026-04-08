@@ -116,8 +116,7 @@ export default function PinPage() {
         if (fileInput) fileInput.value = "";
 
         toast.success(selectedBoardId ? "Pin saved to board!" : "Pin saved!");
-
-        router.refresh();
+        router.replace("/feed")
       } else {
         toast.error(response.error || "Error creating a pin!");
       }
@@ -130,22 +129,22 @@ export default function PinPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen items-center justify-center p-4">
+    <div className="flex flex-col items-center justify-center p-4">
       <Toaster />
       <div className="flex bg-white w-full max-w-5xl rounded-3xl shadow-xl overflow-hidden min-h-[600px]">
-        <div className="w-3/5 border-2 border-dashed border-gray-200 bg-gray-50 rounded-2xl flex items-center justify-center overflow-hidden hover:bg-gray-100 transition-colors">
+        <div className="relative w-3/5 border-2 border-dashed border-gray-200 bg-gray-50 rounded-3xl flex items-center justify-center overflow-hidden hover:bg-gray-100 transition-colors">
           <label
             htmlFor="pin-upload"
-            className="w-full h-full flex items-center justify-center flex-col cursor-pointer"
+            className="relative z-10 w-full h-full flex items-center justify-center flex-col cursor-pointer"
           >
             {imagePreview ? (
               <img
                 src={imagePreview}
                 alt="Preview"
-                className="w-full h-full object-cover"
+                className="absolute inset-0 h-full w-full object-contain p-6"
               />
             ) : (
-              <div className="flex flex-col items-center justify-center text-center p-6">
+              <div className="relative z-10 flex flex-col items-center justify-center text-center p-6">
                 <div className="mb-4 text-gray-400">
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
