@@ -23,4 +23,4 @@ RUN npm run build
 
 EXPOSE 3000
 
-CMD ["sh", "-c", "if [ -d prisma/migrations ] && [ \"$(ls -A prisma/migrations 2>/dev/null)\" ]; then npx prisma migrate deploy; else npx prisma db push; fi && node server.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node server.js"]
