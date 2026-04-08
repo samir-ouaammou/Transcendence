@@ -230,9 +230,12 @@ export default function FrontendLayout({
               <Filter />
               <Link
                 href={"/feed/create"}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e53e4f] transition-colors hover:cursor-pointer hover:bg-[#d73445]"
+                className="group relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#e53e4f] transition-colors hover:cursor-pointer hover:bg-[#d73445]"
               >
                 <HiOutlinePlusSm size={28} color="white" />
+                <span className="pointer-events-none absolute left-1/2 top-full z-50 mt-2 -translate-x-1/2 whitespace-nowrap rounded-md bg-black px-2 py-1 text-xs font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover:opacity-100 group-hover:-translate-y-0.5">
+                  Create
+                </span>
               </Link>
             </div>
           )}
