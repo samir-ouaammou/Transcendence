@@ -7,7 +7,9 @@ import { getUserIdFromCookies } from "@/lib/user.service";
 
 export async function createPin(formData: FormData) {
   const title = formData.get("title") as string;
-  const link = formData.get("link") as string;
+  const linkValue = formData.get("link");
+  const link =
+    typeof linkValue === "string" ? linkValue.trim() || undefined : undefined;
   const tags = formData.getAll("tags") as string[];
   const imageUrl = formData.get("image") as File;
   const description = formData.get("description") as string;
@@ -29,11 +31,12 @@ export async function createPin(formData: FormData) {
     await prisma.pin.create({
       data: {
         title,
-        link,
         imageUrl: blob.url,
         description,
         userId: userId,
         tags,
+
+        ...(link ? { link } : {}),
 
         ...(boardId && boardId !== "" ? { boardId } : {}),
       },

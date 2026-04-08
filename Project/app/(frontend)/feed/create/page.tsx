@@ -70,13 +70,14 @@ export default function PinPage() {
     setFormData((prev) => ({ ...prev, [name]: value }));
   };
 
-  const isFormValid =
-    formData.link.startsWith("https://") && formData.title.trim().length >= 5;
+  const isFormValid = formData.title.trim().length >= 3;
+  const hasSelectedImage = imagePreview !== null;
+  const canSubmit = isFormValid && hasSelectedImage;
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
-    if (loading || submitGuardRef.current || !isFormValid) {
+    if (loading || submitGuardRef.current || !canSubmit) {
       return;
     }
 
@@ -85,8 +86,12 @@ export default function PinPage() {
 
     const dataToSend = new FormData();
     dataToSend.append("title", formData.title);
-    dataToSend.append("link", formData.link);
     dataToSend.append("description", formData.description);
+
+    const trimmedLink = formData.link.trim();
+    if (trimmedLink) {
+      dataToSend.append("link", trimmedLink);
+    }
 
     if (selectedBoardId) {
       dataToSend.append("boardId", selectedBoardId);
@@ -205,7 +210,7 @@ export default function PinPage() {
                 onChange={handleChange}
                 id="pin-title"
                 type="text"
-                placeholder="give your pin a good title! (min. 5 characters)"
+                placeholder="give your pin a good title! (min. 3 characters)"
                 className="border p-3 rounded-lg"
               />
             </div>
@@ -214,7 +219,7 @@ export default function PinPage() {
                 htmlFor="pin-Link"
                 className="text-[10px] uppercase font-bold "
               >
-                Link
+                Link (optional)
               </label>
               <input
                 name="link"
@@ -222,7 +227,7 @@ export default function PinPage() {
                 value={formData.link}
                 onChange={handleChange}
                 type="text"
-                placeholder="add a link, e.g, 'htts://example.com'"
+                placeholder="add a link if you have one"
                 className="border p-3 rounded-lg"
               />
             </div>
@@ -302,11 +307,11 @@ export default function PinPage() {
               Cancel
             </button>
             <button
-              disabled={!isFormValid || loading}
+              disabled={!canSubmit || loading}
               type="submit"
               className={`px-6 py-2 font-bold rounded-full transition-colors 
               ${
-                isFormValid && !loading
+                canSubmit && !loading
                   ? "bg-red-500 text-white cursor-pointer hover:bg-red-600"
                   : "bg-gray-300 text-gray-500 cursor-not-allowed"
               }`}
