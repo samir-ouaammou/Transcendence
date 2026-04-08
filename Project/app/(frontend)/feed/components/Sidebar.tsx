@@ -438,24 +438,28 @@ export const MobileSidebar = ({
             <div className="flex flex-col ml-6 mt-2 border-l-2 border-gray-200 pl-4">
               <Link
                 href="/feed/settings/account/edit"
+                onClick={() => setOpenSettings(false)}
                 className="py-2 text-sm hover:text-rose-600 transition-colors"
               >
                 Edit Profile
               </Link>
               <Link
                 href="/feed/settings/account-management"
+                onClick={() => setOpenSettings(false)}
                 className="py-2 text-sm hover:text-rose-600 transition-colors"
               >
                 Account Management
               </Link>
               <Link
                 href="/feed/settings/2fa"
+                onClick={() => setOpenSettings(false)}
                 className="py-2 text-sm hover:text-rose-600 transition-colors"
               >
                 Two-Factor Auth
               </Link>
               <Link
                 href="/feed/settings/privacy-policy"
+                onClick={() => setOpenSettings(false)}
                 className="py-2 text-sm hover:text-rose-600 transition-colors"
               >
                 Privacy Policy
@@ -718,24 +722,28 @@ export const Sidebar = () => {
               <div className="flex flex-col w-[230px] bg-white rounded-xl shadow-md p-2">
                 <Link
                   href="/feed/settings/account/edit"
+                  onClick={() => setOpenSettings(false)}
                   className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
                 >
                   Edit Profile
                 </Link>
                 <Link
                   href="/feed/settings/account-management"
+                  onClick={() => setOpenSettings(false)}
                   className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
                 >
                   Account Management
                 </Link>
                 <Link
                   href="/feed/settings/2fa"
+                  onClick={() => setOpenSettings(false)}
                   className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
                 >
                   Two-Factor Authentication
                 </Link>
                 <Link
                   href="/feed/settings/privacy-policy"
+                  onClick={() => setOpenSettings(false)}
                   className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
                 >
                   Privacy Policy
