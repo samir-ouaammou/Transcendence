@@ -71,6 +71,7 @@ function Filter() {
   };
 
   const handleClicks = (option: string) => {
+    isOpen(false);
     if (option === "clear") {
       updateParams((params) => {
         params.delete("sort");
