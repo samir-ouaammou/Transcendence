@@ -568,6 +568,49 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
     window.location.href = `${pathName}?${param.toString()}`;
   };
 
+  const handleSaveDownload = async (
+    e: React.MouseEvent<HTMLElement>,
+    imageUrl: string,
+    title?: string | null,
+  ) => {
+    e.stopPropagation();
+
+    const baseName = (title?.trim() || "pin").replace(/[\\/:*?"<>|]+/g, "_");
+    let ext = "jpg";
+
+    try {
+      const parsed = new URL(imageUrl, window.location.origin);
+      const match = parsed.pathname.match(/\.([a-zA-Z0-9]+)$/);
+      if (match?.[1]) ext = match[1].toLowerCase();
+    } catch {}
+
+    const fileName = baseName + "." + ext;
+
+    try {
+      const res = await fetch(imageUrl);
+      if (!res.ok) throw new Error("download failed");
+
+      const blob = await res.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = blobUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch {
+      const anchor = document.createElement("a");
+      anchor.href = imageUrl;
+      anchor.download = fileName;
+      anchor.target = "_blank";
+      anchor.rel = "noreferrer";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+    }
+  };
+
   return (
     <div className="relative">
       {}
@@ -599,15 +642,61 @@ export default function PinGrid({ userId }: { userId: string | undefined }) {
 />
               </div>
 
-              <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100">
-                {value.title && (
-                  <div className="absolute bottom-0 left-0 right-0 p-3">
-                    <p className="truncate text-sm font-medium text-white">
-                      {value.title}
-                    </p>
+                <div className="absolute bottom-3 left-3 z-10 max-w-[60%] rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm">
+                  {(() => {
+                    const pinName = (value.title || "Pin").trim();
+                    return pinName.length > 5
+                      ? `${pinName.slice(0, 5)}...`
+                      : pinName;
+                  })()}
+                </div>
+
+                <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100">
+                  <div className="absolute left-3 top-3 pointer-events-auto">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (value.user?.id)
+                          router.push(`/feed/profile/${value.user.id}`);
+                      }}
+                      className="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-white"
+                    >
+                      <img
+                        src={value.user?.image || "/default.png"}
+                        alt={value.user?.username || "Profile"}
+                        className="h-5 w-5 rounded-full object-cover"
+                      />
+                      <span>Profile</span>
+                    </button>
                   </div>
-                )}
-              </div>
+
+                  <div className="absolute right-3 top-3 pointer-events-auto">
+                    <button
+                      onClick={(e) => handleSaveDownload(e, value.imageUrl, value.title)}
+                      className="rounded-full bg-red-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-700"
+                    >
+                      Save
+                    </button>
+                  </div>
+
+                  <div className="absolute bottom-3 right-3 pointer-events-auto">
+                    {value.link ? (
+                      <a
+                        href={value.link}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-white"
+                      >
+                        Visit Site
+                      </a>
+                    ) : (
+                      <span className="pointer-events-none rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-gray-900 opacity-70">
+                        Visit Site
+                      </span>
+                    )}
+                  </div>
+                </div>
             </article>
           );
         })}

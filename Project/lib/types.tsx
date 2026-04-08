@@ -113,6 +113,7 @@ export interface comment {
 export interface Pin {
   id: string;
   imageUrl: string;
+  link?: string | null;
   title?: string | null;
   tags?: string[];
   description?: string | null;
