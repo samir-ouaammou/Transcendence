@@ -35,5 +35,5 @@ export function GetTabs({
 }
 
 export function Pins({ userId }: { userId: string }) {
-  return <PinGrid userId={userId} />;
+  return <PinGrid userId={userId} ownerId={userId} />;
 }

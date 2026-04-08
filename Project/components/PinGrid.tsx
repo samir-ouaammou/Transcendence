@@ -13,9 +13,11 @@ import { pusherClient } from "@/lib/pusher";
 //
 export default function PinGrid({
   userId,
+  ownerId,
   boardId,
 }: {
   userId: string | undefined;
+  ownerId?: string;
   boardId?: string;
 }) {
   const router = useRouter();
@@ -189,6 +191,7 @@ export default function PinGrid({
       try {
         const params = new URLSearchParams();
         if (userId) params.set("userId", userId);
+        if (ownerId) params.set("ownerId", ownerId);
         if (boardId) params.set("boardId", boardId);
         params.set("page", "1");
         if (query) params.set("query", query);
@@ -220,7 +223,7 @@ export default function PinGrid({
     return () => {
       cancelled = true;
     };
-  }, [userId, query, sort, tag, boardId]);
+  }, [userId, ownerId, query, sort, tag, boardId]);
 
   useEffect(() => {
     if (page === 1) return;
@@ -233,6 +236,7 @@ export default function PinGrid({
       try {
         const params = new URLSearchParams();
         if (userId) params.set("userId", userId);
+        if (ownerId) params.set("ownerId", ownerId);
         if (boardId) params.set("boardId", boardId);
         params.set("page", String(page));
         if (query) params.set("query", query);

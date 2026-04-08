@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const userId = searchParams.get("userId");
+  const ownerId = searchParams.get("ownerId");
   const pageParam = searchParams.get("page");
   const query = searchParams.get("query")?.toLowerCase().trim() || "";
   const sort = searchParams.get("sort") || "";
@@ -30,6 +31,10 @@ export async function GET(req: Request) {
 
   if (boardId) {
     where.boardId = boardId;
+  }
+
+  if (ownerId) {
+    where.userId = ownerId;
   }
 
   let orderBy: Prisma.PinOrderByWithRelationInput;
