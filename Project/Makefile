@@ -4,13 +4,11 @@ COMPOSE ?= docker compose
 
 all: prisma build start
 
-
 install:
 	@echo "[INFO] Installing dependencies..."
 	npm install
 	@echo "[INFO] Restarting Docker containers..."
 	$(MAKE) restart
-
 
 up:
 	@echo "[INFO] Starting Docker containers..."
@@ -25,7 +23,6 @@ restart: down up prisma build start
 logs:
 	$(COMPOSE) logs -f
 
-
 prisma:
 	@echo "[INFO] Running Prisma..."
 	npx prisma generate
@@ -39,8 +36,6 @@ build:
 start:
 	@echo "[INFO] Starting app..."
 	npm run start
-
-
 
 dev:
 	@echo "[INFO] Starting dev server..."

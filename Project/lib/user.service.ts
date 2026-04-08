@@ -205,10 +205,10 @@ export async function getUserProfile(id: string) {
   if (!user) return null;
 
   const pinsCount = await prisma.pin.count({
-      where: {
-        userId: id,
-      },
-    });
+    where: {
+      userId: id,
+    },
+  });
 
   return {
     id: user.id,

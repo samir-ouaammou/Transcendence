@@ -8,9 +8,7 @@ import useSocket from "@/lib/socket";
 import { fetchCurrentUser, CurrentUser } from "@/lib/client-user";
 import { comment, Pin } from "@/lib/types";
 import { pusherClient } from "@/lib/pusher";
-// ksjadbgfisukjgfiskgb
-// sauhfiaesu
-//
+
 export default function PinGrid({
   userId,
   ownerId,
@@ -639,76 +637,78 @@ export default function PinGrid({
             >
               <div className="w-full overflow-hidden rounded-xl bg-gray-200">
                 <img
-  className="w-full block object-cover"
-  style={{
-    minHeight: MIN_PIN_IMAGE_HEIGHT + "px",
-    maxHeight: MAX_PIN_IMAGE_HEIGHT + "px",
-  }}
-  src={value.imageUrl}
-  loading="lazy"
-  alt={value.title || "PinSpace Pin"}
-  onError={(e) => {
-    e.currentTarget.style.display = "none";
-    e.currentTarget.parentElement!.style.display = "none";
-  }}
-/>
+                  className="w-full block object-cover"
+                  style={{
+                    minHeight: MIN_PIN_IMAGE_HEIGHT + "px",
+                    maxHeight: MAX_PIN_IMAGE_HEIGHT + "px",
+                  }}
+                  src={value.imageUrl}
+                  loading="lazy"
+                  alt={value.title || "PinSpace Pin"}
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                    e.currentTarget.parentElement!.style.display = "none";
+                  }}
+                />
               </div>
 
-                <div className="absolute bottom-3 left-3 z-10 max-w-[60%] rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm">
-                  {(() => {
-                    const pinName = (value.title || "Pin").trim();
-                    return pinName.length > 5
-                      ? `${pinName.slice(0, 5)}...`
-                      : pinName;
-                  })()}
+              <div className="absolute bottom-3 left-3 z-10 max-w-[60%] rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm">
+                {(() => {
+                  const pinName = (value.title || "Pin").trim();
+                  return pinName.length > 5
+                    ? `${pinName.slice(0, 5)}...`
+                    : pinName;
+                })()}
+              </div>
+
+              <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100">
+                <div className="absolute left-3 top-3 pointer-events-auto">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (value.user?.id)
+                        router.push(`/feed/profile/${value.user.id}`);
+                    }}
+                    className="flex items-center gap-2 rounded-full bg-white/90 px-1.5 py-1 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
+                  >
+                    <img
+                      src={value.user?.image || "/default.png"}
+                      alt={value.user?.username || "Profile"}
+                      className="h-5 w-5 rounded-full object-cover"
+                    />
+                    <span>Profile</span>
+                  </button>
                 </div>
 
-                <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100">
-                  <div className="absolute left-3 top-3 pointer-events-auto">
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (value.user?.id)
-                          router.push(`/feed/profile/${value.user.id}`);
-                      }}
-                      className="flex items-center gap-2 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
-                    >
-                      <img
-                        src={value.user?.image || "/default.png"}
-                        alt={value.user?.username || "Profile"}
-                        className="h-5 w-5 rounded-full object-cover"
-                      />
-                      <span>Profile</span>
-                    </button>
-                  </div>
-
-                  <div className="absolute right-3 top-3 pointer-events-auto">
-                    <button
-                      onClick={(e) => handleSaveDownload(e, value.imageUrl, value.title)}
-                      className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-600"
-                    >
-                      Save
-                    </button>
-                  </div>
-
-                  <div className="absolute bottom-3 right-3 pointer-events-auto">
-                    {value.link ? (
-                      <a
-                        href={value.link}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        onClick={(e) => e.stopPropagation()}
-                        className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
-                      >
-                        Visit Site
-                      </a>
-                    ) : (
-                      <span className="pointer-events-none rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-gray-900 opacity-70">
-                        Visit Site
-                      </span>
-                    )}
-                  </div>
+                <div className="absolute right-3 top-3 pointer-events-auto">
+                  <button
+                    onClick={(e) =>
+                      handleSaveDownload(e, value.imageUrl, value.title)
+                    }
+                    className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-600"
+                  >
+                    Save
+                  </button>
                 </div>
+
+                <div className="absolute bottom-4 right-3 pointer-events-auto">
+                  {value.link ? (
+                    <a
+                      href={value.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
+                    >
+                      Visit Site
+                    </a>
+                  ) : (
+                    <span className="pointer-events-none rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-gray-900 opacity-70">
+                      Visit Site
+                    </span>
+                  )}
+                </div>
+              </div>
             </article>
           );
         })}

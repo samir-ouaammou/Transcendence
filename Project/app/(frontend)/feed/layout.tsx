@@ -5,9 +5,8 @@ import {
   MobileSidebar,
   MobileBurgerButton,
 } from "./components/Sidebar";
-import { ToastContainer } from "react-toastify";
 import SocketProvider from "./providers/SocketProvider";
-import { Search, SlidersHorizontal, Check } from "lucide-react";
+import { Search, SlidersHorizontal } from "lucide-react";
 import { HiOutlinePlusSm } from "react-icons/hi";
 import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";

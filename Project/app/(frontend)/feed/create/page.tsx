@@ -116,7 +116,7 @@ export default function PinPage() {
         if (fileInput) fileInput.value = "";
 
         toast.success(selectedBoardId ? "Pin saved to board!" : "Pin saved!");
-        router.replace("/feed")
+        router.replace("/feed");
       } else {
         toast.error(response.error || "Error creating a pin!");
       }

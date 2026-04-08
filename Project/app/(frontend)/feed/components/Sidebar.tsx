@@ -671,134 +671,135 @@ export const Sidebar = () => {
   return (
     <div className="w-[96px] shrink-0">
       <aside className="fixed left-0 top-0 h-screen w-[96px] min-w-[96px] max-w-[96px] bg-white flex flex-col border border-gray-300 shadow-md items-center py-4 z-20">
-      <Link href="/" className="flex flex-col items-center gap-1 mb-6">
-        <img
-          src="/logo.png"
-          alt="PinSpace logo"
-          className="h-[40px] w-[40px] object-contain"
-        />
-      </Link>
-
-      <nav className="flex-1 flex flex-col items-center w-full">
-        {NAV_ITEMS.map((item) => (
-          <NavItemComponent
-            key={item.id}
-            item={item}
-            isExpanded={sidebarExpanded}
-            KeepActivation={false}
+        <Link href="/" className="flex flex-col items-center gap-1 mb-6">
+          <img
+            src="/logo.png"
+            alt="PinSpace logo"
+            className="h-[40px] w-[40px] object-contain"
           />
-        ))}
-        <p className="text-gray-600 text-[10px] font-semibold mt-4 w-full text-center">
-          Insights
-        </p>
-        {INSIGHTS_ITEMS.map((item) => (
-          <NavItemComponent
-            key={item.id}
-            item={item}
-            isExpanded={sidebarExpanded}
-            KeepActivation={false}
-            notifCount={item.id === "notifications" ? notifCount : undefined}
-            messageCount={item.id === "message" ? messageCount : undefined}
-          />
-        ))}
+        </Link>
 
-        <p className="text-gray-600 text-[10px] font-semibold mt-4 w-full text-center">
-          Settings
-        </p>
+        <nav className="flex-1 flex flex-col items-center w-full">
+          {NAV_ITEMS.map((item) => (
+            <NavItemComponent
+              key={item.id}
+              item={item}
+              isExpanded={sidebarExpanded}
+              KeepActivation={false}
+            />
+          ))}
+          <p className="text-gray-600 text-[10px] font-semibold mt-4 w-full text-center">
+            Insights
+          </p>
+          {INSIGHTS_ITEMS.map((item) => (
+            <NavItemComponent
+              key={item.id}
+              item={item}
+              isExpanded={sidebarExpanded}
+              KeepActivation={false}
+              notifCount={item.id === "notifications" ? notifCount : undefined}
+              messageCount={item.id === "message" ? messageCount : undefined}
+            />
+          ))}
+
+          <p className="text-gray-600 text-[10px] font-semibold mt-4 w-full text-center">
+            Settings
+          </p>
+          <div
+            className="relative w-full flex justify-center"
+            onClick={() => setOpenSettings(!openSettings)}
+          >
+            <NavItemComponent
+              item={BOTTOM_NAV_ITEMS[0]}
+              isExpanded={sidebarExpanded}
+              KeepActivation={openSettings}
+            />
+            {openSettings && (
+              <section
+                className="absolute left-[100%] top-0 ml-2 z-30 rounded-xl shadow-md"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="flex flex-col w-[230px] bg-white rounded-xl shadow-md p-2">
+                  <Link
+                    href="/feed/settings/account/edit"
+                    onClick={() => setOpenSettings(false)}
+                    className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
+                  >
+                    Edit Profile
+                  </Link>
+                  <Link
+                    href="/feed/settings/account-management"
+                    onClick={() => setOpenSettings(false)}
+                    className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
+                  >
+                    Account Management
+                  </Link>
+                  <Link
+                    href="/feed/settings/2fa"
+                    onClick={() => setOpenSettings(false)}
+                    className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
+                  >
+                    Two-Factor Authentication
+                  </Link>
+                  <Link
+                    href="/feed/settings/privacy-policy"
+                    onClick={() => setOpenSettings(false)}
+                    className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
+                  >
+                    Privacy Policy
+                  </Link>
+                </div>
+              </section>
+            )}
+          </div>
+        </nav>
+
         <div
-          className="relative w-full flex justify-center"
-          onClick={() => setOpenSettings(!openSettings)}
+          className="relative flex flex-col items-center mt-4"
+          onMouseEnter={() => {
+            if (userCloseTimeout.current)
+              clearTimeout(userCloseTimeout.current);
+            setOpenUserMenu(true);
+          }}
+          onMouseLeave={() => {
+            userCloseTimeout.current = setTimeout(
+              () => setOpenUserMenu(false),
+              200,
+            );
+          }}
         >
-          <NavItemComponent
-            item={BOTTOM_NAV_ITEMS[0]}
-            isExpanded={sidebarExpanded}
-            KeepActivation={openSettings}
+          <UserSide
+            display={Display}
+            onMouseEnter={() => {}}
+            onMouseLeave={() => {}}
           />
-          {openSettings && (
-            <section
-              className="absolute left-[100%] top-0 ml-2 z-30 rounded-xl shadow-md"
-              onClick={(e) => e.stopPropagation()}
-            >
-              <div className="flex flex-col w-[230px] bg-white rounded-xl shadow-md p-2">
-                <Link
-                  href="/feed/settings/account/edit"
-                  onClick={() => setOpenSettings(false)}
-                  className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
-                >
-                  Edit Profile
-                </Link>
-                <Link
-                  href="/feed/settings/account-management"
-                  onClick={() => setOpenSettings(false)}
-                  className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
-                >
-                  Account Management
-                </Link>
-                <Link
-                  href="/feed/settings/2fa"
-                  onClick={() => setOpenSettings(false)}
-                  className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
-                >
-                  Two-Factor Authentication
-                </Link>
-                <Link
-                  href="/feed/settings/privacy-policy"
-                  onClick={() => setOpenSettings(false)}
-                  className="flex items-center gap-2 p-2 hover:bg-[#ffe5e5] rounded-md"
-                >
-                  Privacy Policy
-                </Link>
+
+          {openUserMenu && (
+            <div className="absolute left-[200%] bottom-0 w-[150px] bg-white border border-gray-300 rounded-md shadow-md z-30">
+              <div className="flex items-center gap-2 p-3 border-b border-gray-300">
+                <UserSide
+                  display="block"
+                  onMouseEnter={() => {}}
+                  onMouseLeave={() => {}}
+                />
+                <CloseIcon
+                  size={18}
+                  className="absolute top-1 right-1 hover:cursor-pointer"
+                  onClick={() => setOpenUserMenu(false)}
+                />
               </div>
-            </section>
+              <div className="flex flex-col">
+                <div
+                  className="flex items-center gap-2 p-3 hover:bg-[#ffe5e5] cursor-pointer"
+                  onClick={handleLogout}
+                >
+                  <LogoutIcon size={18} />
+                  <p className="text-sm font-semibold">Logout</p>
+                </div>
+              </div>
+            </div>
           )}
         </div>
-      </nav>
-
-      <div
-        className="relative flex flex-col items-center mt-4"
-        onMouseEnter={() => {
-          if (userCloseTimeout.current) clearTimeout(userCloseTimeout.current);
-          setOpenUserMenu(true);
-        }}
-        onMouseLeave={() => {
-          userCloseTimeout.current = setTimeout(
-            () => setOpenUserMenu(false),
-            200,
-          );
-        }}
-      >
-        <UserSide
-          display={Display}
-          onMouseEnter={() => {}}
-          onMouseLeave={() => {}}
-        />
-
-        {openUserMenu && (
-          <div className="absolute left-[200%] bottom-0 w-[150px] bg-white border border-gray-300 rounded-md shadow-md z-30">
-            <div className="flex items-center gap-2 p-3 border-b border-gray-300">
-              <UserSide
-                display="block"
-                onMouseEnter={() => {}}
-                onMouseLeave={() => {}}
-              />
-              <CloseIcon
-                size={18}
-                className="absolute top-1 right-1 hover:cursor-pointer"
-                onClick={() => setOpenUserMenu(false)}
-              />
-            </div>
-            <div className="flex flex-col">
-              <div
-                className="flex items-center gap-2 p-3 hover:bg-[#ffe5e5] cursor-pointer"
-                onClick={handleLogout}
-              >
-                <LogoutIcon size={18} />
-                <p className="text-sm font-semibold">Logout</p>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
       </aside>
     </div>
   );

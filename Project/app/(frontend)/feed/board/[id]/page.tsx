@@ -3,6 +3,7 @@ import PinGrid from "@/components/PinGrid";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/user.service";
 import DeleteBoardButton from "./component/DeleteBoardButton";
+import { Plus } from "lucide-react";
 
 export default async function BoardPage({
   params,
@@ -45,12 +46,12 @@ export default async function BoardPage({
         </div>
 
         {isOwner && (
-          <div className="flex gap-3">
+          <div className="flex items-center gap-4">
             <Link
               href={`/feed/create?boardId=${board.id}`}
-              className="px-5 py-2.5 bg-red-500 hover:bg-red-600 active:bg-red-500 text-white rounded-xl text-sm font-medium transition-all"
+              className="flex items-center px-3 py-2.5 bg-red-500 hover:bg-red-600 active:bg-red-500 text-white rounded-xl text-sm font-medium transition-all"
             >
-              Add Pin
+              <Plus className="w-5 h-5 mr-2" /> Add Pin
             </Link>
             <DeleteBoardButton boardId={board.id} />
           </div>
