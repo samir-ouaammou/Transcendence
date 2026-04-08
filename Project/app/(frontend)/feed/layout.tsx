@@ -12,7 +12,6 @@ import { HiOutlinePlusSm } from "react-icons/hi";
 import Link from "next/link";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
 import { useState, useEffect } from "react";
-import { escape } from "querystring";
 
 function SearchBar() {
   const router = useRouter();
@@ -24,7 +23,9 @@ function SearchBar() {
     if (str.trim()) params.set("query", str.trim());
     else params.delete("query");
 
-    router.replace(`${pathname}?${params.toString()}`);
+    const targetPath = pathname === "/feed" ? pathname : "/feed";
+    const next = params.toString();
+    router.replace(next ? `${targetPath}?${next}` : targetPath);
   };
   return (
     <div className="mx-2 flex flex-1 sm:ml-[1.4%] sm:w-[93.5%]">
