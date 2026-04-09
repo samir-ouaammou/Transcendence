@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { loginUserSchema } from "../utils/validationSchema";
 import { generateToken } from "../utils/generateToken";
 import { JWTPayload } from "../utils/types";
+import jwt from "jsonwebtoken";
 
 export async function POST(request: NextRequest) {
   try {
@@ -67,10 +68,24 @@ export async function POST(request: NextRequest) {
     }
 
     if (user.twoFAEnabled) {
-      return Response.json(
+      const twoFALoginToken = jwt.sign(
+        { id: user.id, purpose: "2fa_login" },
+        process.env.JWT_SECRET!,
+        { expiresIn: "10m" },
+      );
+
+      const response = NextResponse.json(
         { requires2FA: true, userId: user.id },
         { status: 200 },
       );
+
+      response.cookies.set("twoFALoginToken", twoFALoginToken, {
+        httpOnly: true,
+        path: "/",
+        maxAge: 60 * 10,
+      });
+
+      return response;
     }
 
     const { password, ...safeUser } = user;

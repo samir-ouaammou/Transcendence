@@ -21,6 +21,7 @@ export async function POST() {
     cookieStore.delete("jwtToken");
     cookieStore.delete("userId");
     cookieStore.delete("User");
+    cookieStore.delete("twoFALoginToken");
 
     return NextResponse.json({
       success: true,

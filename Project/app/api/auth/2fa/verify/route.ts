@@ -4,36 +4,32 @@ import speakeasy from "speakeasy";
 import { generateToken } from "../../utils/generateToken";
 import { JWTPayload } from "../../utils/types";
 import { getCurrentUser } from "@/lib/user.service";
+import { cookies } from "next/headers";
+import jwt from "jsonwebtoken";
+
+type TwoFALoginPayload = {
+  id?: string;
+  purpose?: string;
+};
 
 export async function POST(request: NextRequest) {
   try {
-    const currentUser = await getCurrentUser();
-    if (!currentUser) {
-      return NextResponse.json(
-        { success: false, message: "Unauthorized" },
-        { status: 401 },
-      );
-    }
-
     const { token } = await request.json();
-    if (!currentUser.id || !token) {
+
+    if (!token) {
       return NextResponse.json(
         { success: false, message: "Missing required fields" },
         { status: 400 },
       );
     }
 
-    const user = await prisma.user.findUnique({
-      where: { id: currentUser.id },
-    });
-    if (!user) {
-      return NextResponse.json(
-        { success: false, message: "User not found" },
-        { status: 404 },
-      );
-    }
+    const currentUser = await getCurrentUser();
 
-    if (currentUser.twoFASecret && !currentUser.twoFAEnabled) {
+    if (
+      currentUser?.id &&
+      currentUser.twoFASecret &&
+      !currentUser.twoFAEnabled
+    ) {
       const verified = speakeasy.totp.verify({
         secret: currentUser.twoFASecret,
         encoding: "base32",
@@ -56,6 +52,42 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { success: true, message: "2FA enabled successfully" },
         { status: 200 },
+      );
+    }
+
+    let pendingUserId: string | null = null;
+    const cookieStore = await cookies();
+    const twoFALoginToken = cookieStore.get("twoFALoginToken")?.value;
+
+    if (twoFALoginToken) {
+      try {
+        const payload = jwt.verify(
+          twoFALoginToken,
+          process.env.JWT_SECRET!,
+        ) as TwoFALoginPayload;
+
+        if (payload?.purpose === "2fa_login" && payload?.id) {
+          pendingUserId = payload.id;
+        }
+      } catch {
+        pendingUserId = null;
+      }
+    }
+
+    if (!pendingUserId) {
+      return NextResponse.json(
+        { success: false, message: "Unauthorized" },
+        { status: 401 },
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { id: pendingUserId },
+    });
+    if (!user) {
+      return NextResponse.json(
+        { success: false, message: "User not found" },
+        { status: 404 },
       );
     }
 
@@ -103,6 +135,7 @@ export async function POST(request: NextRequest) {
     };
     response.cookies.set("jwtToken", jwtToken, cookieOptions);
     response.cookies.set("User", jwtToken, cookieOptions);
+    response.cookies.delete("twoFALoginToken");
 
     return response;
   } catch (error) {
