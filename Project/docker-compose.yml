@@ -1,13 +1,14 @@
 services:
   app:
     build: .
-    container_name: nextjs-app
+    container_name: app
     ports:
       - "3000:3000"
     env_file:
       - .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+      LOGSTASH_HOST: logstash
     depends_on:
       db:
         condition: service_healthy
@@ -20,8 +21,6 @@ services:
     container_name: postgres-db
     expose:
       - "5432"
-    ports:
-      - "127.0.0.1:5432:5432"
     env_file:
       - .env
     volumes:
@@ -35,9 +34,68 @@ services:
       timeout: 5s
       retries: 5
 
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - action.auto_create_index=.watches,.triggered_watches,.watcher-history-*,.logstash*
+    ports:
+      - "9200:9200"
+    volumes:
+      - elasticsearch_data:/usr/share/elasticsearch/data
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  logstash:
+    image: docker.elastic.co/logstash/logstash:8.11.0
+    container_name: logstash
+    volumes:
+      - ./devops/logstash/pipeline:/usr/share/logstash/pipeline:ro
+    ports:
+      - "5044:5044"
+    environment:
+      - "LS_JAVA_OPTS=-Xms256m -Xmx256m"
+    depends_on:
+      - elasticsearch
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  kibana:
+    image: docker.elastic.co/kibana/kibana:8.11.0
+    container_name: kibana
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - app-network
+    restart: unless-stopped
+
+  elk-setup:
+    image: alpine:latest
+    container_name: elk-setup
+    volumes:
+      - ./devops/setup-elasticsearch.sh:/setup.sh:ro
+    environment:
+      - ES_HOST=http://elasticsearch:9200
+    command: /bin/sh -c "apk add --no-cache curl && /bin/sh /setup.sh"
+    depends_on:
+      - elasticsearch
+    networks:
+      - app-network
+    restart: "no"
+
 networks:
   app-network:
     driver: bridge
 
 volumes:
   postgres_data:
+  elasticsearch_data:
