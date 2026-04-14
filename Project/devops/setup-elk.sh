@@ -45,35 +45,15 @@ curl -X PUT "$ES_HOST/_cluster/settings" \
   -d '{
     "transient": {
       "cluster.max_shards_per_node": 10000,
-      "cluster.routing.allocation.disk.threshold_enabled": false
+      "cluster.routing.allocation.disk.threshold_enabled": false,
+      "action.auto_create_index": ".watches,.triggered_watches,.watcher-history-*,.logstash*,logs-*"
     }
   }' 2>/dev/null
 echo "✓ Cluster settings applied"
 echo ""
 
-# Create index template for logs
-echo "Creating logs index template..."
-curl -X PUT "$ES_HOST/_index_template/logs" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "index_patterns": ["logs-*"],
-    "template": {
-      "settings": {
-        "number_of_shards": 1,
-        "number_of_replicas": 0
-      },
-      "mappings": {
-        "properties": {
-          "message": {"type": "text"},
-          "level": {"type": "keyword"},
-          "timestamp": {"type": "date"},
-          "@timestamp": {"type": "date"}
-        }
-      }
-    }
-  }' 2>/dev/null
-echo "✓ Index template created"
-echo ""
+
+
 
 echo "[1/3] Elasticsearch setup complete"
 echo ""
@@ -110,18 +90,27 @@ curl -X PUT "$ES_HOST/_ilm/policy/logs-policy" \
 echo "✓ ILM policy created"
 echo ""
 
-# Create Index Template with ILM policy
+# Update the existing logs index template to include ILM policy
 echo "Applying ILM policy to index template..."
-curl -X PUT "$ES_HOST/_index_template/logs-template" \
+curl -X PUT "$ES_HOST/_index_template/logs" \
   -H 'Content-Type: application/json' \
   -d '{
     "index_patterns": ["logs-*"],
+    "priority": 1,
     "template": {
       "settings": {
         "number_of_shards": 1,
         "number_of_replicas": 0,
         "index.lifecycle.name": "logs-policy",
         "index.lifecycle.rollover_alias": "logs"
+      },
+      "mappings": {
+        "properties": {
+          "message": {"type": "text"},
+          "level": {"type": "keyword"},
+          "timestamp": {"type": "date"},
+          "@timestamp": {"type": "date"}
+        }
       }
     }
   }' 2>/dev/null
