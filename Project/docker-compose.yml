@@ -82,12 +82,16 @@ services:
     image: alpine:latest
     container_name: elk-setup
     volumes:
-      - ./devops/setup-elasticsearch.sh:/setup.sh:ro
+      - ./devops/setup-elk.sh:/setup.sh:ro
     environment:
       - ES_HOST=http://elasticsearch:9200
+      - KIBANA_HOST=http://kibana:5601
     command: /bin/sh -c "apk add --no-cache curl && /bin/sh /setup.sh"
     depends_on:
-      - elasticsearch
+      elasticsearch:
+        condition: service_started
+      kibana:
+        condition: service_started
     networks:
       - app-network
     restart: "no"
