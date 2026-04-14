@@ -2,14 +2,14 @@
 
 set -e
 
-ES_HOST="${ES_HOST}"
+ELASTICSEARCH_HOSTS="${ELASTICSEARCH_HOSTS}"
 KIBANA_HOST="${KIBANA_HOST}"
 
-until curl -s "$ES_HOST" > /dev/null 2>&1; do
+until curl -s "$ELASTICSEARCH_HOSTS" > /dev/null 2>&1; do
   sleep 5
 done
 
-curl -X PUT "$ES_HOST/_settings" \
+curl -X PUT "$ELASTICSEARCH_HOSTS/_settings" \
   -H "Content-Type: application/json" \
   -d '{
     "index": {
@@ -17,7 +17,7 @@ curl -X PUT "$ES_HOST/_settings" \
     }
   }' 2>/dev/null
 
-curl -X PUT "$ES_HOST/_cluster/settings" \
+curl -X PUT "$ELASTICSEARCH_HOSTS/_cluster/settings" \
   -H "Content-Type: application/json" \
   -d '{
     "transient": {
@@ -27,7 +27,7 @@ curl -X PUT "$ES_HOST/_cluster/settings" \
     }
   }' 2>/dev/null
 
-curl -X PUT "$ES_HOST/_ilm/policy/logs-policy" \
+curl -X PUT "$ELASTICSEARCH_HOSTS/_ilm/policy/logs-policy" \
   -H 'Content-Type: application/json' \
   -d '{
     "policy": {
@@ -51,7 +51,7 @@ curl -X PUT "$ES_HOST/_ilm/policy/logs-policy" \
     }
    }' 2>/dev/null
 
-curl -X PUT "$ES_HOST/_index_template/logs" \
+curl -X PUT "$ELASTICSEARCH_HOSTS/_index_template/logs" \
   -H 'Content-Type: application/json' \
   -d '{
     "index_patterns": ["logs-*"],
