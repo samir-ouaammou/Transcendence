@@ -6,3 +6,10 @@ Dockerfile
 
 devops/
 
+node_modules/
+
+.next/
+
+dist/
+
+build/

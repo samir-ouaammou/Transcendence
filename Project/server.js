@@ -1,31 +1,8 @@
+import "./otel-config.js";
 import { createServer } from "http";
-import { createRequire } from "module";
 import next from "next";
 import { Server } from "socket.io";
-import winston from "winston";
-
-const require = createRequire(import.meta.url);
-const { LogstashTransport: WinstonLogstash } = require("winston-logstash-transport");
-
-const logger = winston.createLogger({
-  level: "info",
-  format: winston.format.combine(
-    winston.format.timestamp(),
-    winston.format.json()
-  ),
-  transports: [
-    new winston.transports.Console({
-      format: winston.format.combine(
-        winston.format.colorize(),
-        winston.format.simple()
-      ),
-    }),
-    new WinstonLogstash({
-      port: 5044,
-      host: process.env.LOGSTASH_HOST || "logstash",
-    }),
-  ],
-});
+import { logger } from "./otel-config.js";
 
 const dev = process.env.NODE_ENV !== "production";
 const app = next({ dev });
