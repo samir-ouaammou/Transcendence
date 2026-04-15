@@ -91,13 +91,14 @@ else
   :
 fi
 
-RESPONSE=$(curl -s -X POST "$KIBANA_HOST/api/index_patterns/index_pattern" \
+RESPONSE=$(curl -s -X POST "$KIBANA_HOST/api/data_views/data_view" \
   -H "Content-Type: application/json" \
   -H "kbn-xsrf: true" \
   -d '{
-    "index_pattern": {
+    "data_view": {
       "title": "logs-*",
-      "timeFieldName": "@timestamp"
+      "timeFieldName": "@timestamp",
+      "name": "Application Logs"
     }
   }' 2>/dev/null)
 
