@@ -421,7 +421,7 @@ This project was built collaboratively. Each feature was assigned to one or more
 | **Abderrahim** | Real-time collaborative features, advanced search with filters / sorting / pagination, file upload & management system, SSR integration, user interaction flows |
 | **Samia** | Real-time features (WebSockets / Socket.io), user-to-user interaction flows, notification system (create / update / delete events) |
 | **Amal** | Real-time features, public API with secured API key + rate limiting, ORM setup (Prisma), user interaction flows, SSR integration |
-| **Youssef** | DevOps — full ELK stack (Elasticsearch, Logstash, Kibana) for log management, health check & status page, automated backups and disaster recovery procedures |
+| **Youssef** | DevOps — ELK stack (Elasticsearch, Logstash, Kibana) for log management |
 
 > **Score breakdown** (project spec): Web features — 14 pts · Accessibility & i18n — 1 pt · User Management — 4 pts · DevOps — 4 pts · **Total: 23 pts**
 
@@ -435,7 +435,7 @@ These conventions were adopted to keep the codebase consistent across the team:
 - All work happens on **feature branches** (`feature/<name>`, `fix/<name>`, `devops/<name>`)
 - **Pull requests are mandatory** before merging into `main` — no direct pushes
 - Every PR requires **at least one review** from another team member before merging
-- Commit messages follow the **Conventional Commits** format:  
+- Commit messages follow the **Conventional Commits** format:
   `feat:`, `fix:`, `chore:`, `docs:`, `style:`, `refactor:`, `test:`
 
 ### Code Standards
