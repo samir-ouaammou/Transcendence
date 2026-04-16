@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
@@ -11,6 +11,7 @@ export async function GET(req: Request) {
   const sort = searchParams.get("sort") || "";
   const tag = searchParams.get("tag")?.toLowerCase().trim() || "";
   const boardId = searchParams.get("boardId");
+  const pinId = searchParams.get("pinId");
 
   const page = pageParam ? parseInt(pageParam, 10) : 1;
   const take = 10;
@@ -35,6 +36,10 @@ export async function GET(req: Request) {
 
   if (ownerId) {
     where.userId = ownerId;
+  }
+
+  if (pinId) {
+    where.id = pinId;
   }
 
   let orderBy: Prisma.PinOrderByWithRelationInput;
@@ -68,9 +73,9 @@ export async function GET(req: Request) {
         },
         likes: userId
           ? {
-              where: { userId },
-              select: { userId: true },
-            }
+            where: { userId },
+            select: { userId: true },
+          }
           : false,
         comments: {
           include: {
@@ -89,12 +94,39 @@ export async function GET(req: Request) {
             },
           },
           orderBy: {
-            createdAt: "desc",
+            createdAt: "asc", // ASC to process parents before children
           },
         },
       },
     });
-    return NextResponse.json(pins);
+
+    const transformedPins = pins.map((pin) => {
+      const commentsMap = new Map();
+      pin.comments.forEach((c) => {
+        commentsMap.set(c.id, { ...c, replies: [] });
+      });
+      const tree: any[] = [];
+      pin.comments.forEach((c) => {
+        // Assume schema has parentId available natively because it's selected automatically or via model
+        const current = commentsMap.get(c.id);
+        const parentId = (c as any).parentId;
+        if (parentId) {
+          const parent = commentsMap.get(parentId);
+          if (parent) {
+            parent.replies.push(current);
+          } else {
+            tree.push(current);
+          }
+        } else {
+          tree.push(current);
+        }
+      });
+      // Reverse tree to preserve descending order of root comments
+      tree.reverse();
+      return { ...pin, comments: tree };
+    });
+
+    return NextResponse.json(transformedPins);
   } catch (error) {
     return NextResponse.json(
       { error: "Failed to fetch pins" },

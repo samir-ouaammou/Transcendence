@@ -134,6 +134,8 @@ const NavItemComponent = ({
 
 function GetUser() {
   const [user, setUser] = useState<User | null>(null);
+  const pathname = usePathname();
+
   useEffect(() => {
     async function getUser() {
       const res = await fetch(`/api/auth/me`);
@@ -146,7 +148,16 @@ function GetUser() {
       });
     }
     getUser();
-  }, []);
+
+    const handleProfileUpdate = () => {
+      getUser();
+    };
+
+    window.addEventListener("profileUpdated", handleProfileUpdate);
+    return () => {
+      window.removeEventListener("profileUpdated", handleProfileUpdate);
+    };
+  }, [pathname]);
   return user;
 }
 
@@ -361,41 +372,19 @@ export const MobileSidebar = ({
 
   return (
     <>
-      {}
+      { }
       <div
-        className={`fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${
-          isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
-        }`}
+        className={`fixed inset-0 bg-black/50 z-40 transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0 pointer-events-none"
+          }`}
         onClick={onClose}
       />
 
-      {}
+      { }
       <aside
-        className={`fixed top-0 left-0 h-full w-64 bg-white z-50 shadow-xl transform transition-transform duration-300 ease-in-out ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`fixed top-0 left-0 h-full w-64 bg-white z-50 shadow-xl transform transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
-        {}
-        <div className="flex justify-end p-4">
-          <button
-            onClick={onClose}
-            className="p-2 hover:bg-[#ffe5e5] rounded-lg"
-          >
-            <X size={24} />
-          </button>
-        </div>
-
-        {}
-        <Link href="/" className="flex items-center gap-3 px-4 mb-6">
-          <img
-            src="/logo.png"
-            alt="PinSpace logo"
-            className="h-10 w-10 object-contain"
-          />
-          <span className="font-bold text-xl">PinSpace</span>
-        </Link>
-
-        {}
+        { }
         <nav className="flex flex-col px-4 overflow-y-auto pb-24">
           {NAV_ITEMS.map((item) => (
             <NavItemComponent
@@ -468,22 +457,15 @@ export const MobileSidebar = ({
           )}
         </nav>
 
-        {}
-        <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 bg-white">
-          <div className="flex items-center gap-3">
-            <UserSide
-              display="none"
-              onMouseEnter={() => {}}
-              onMouseLeave={() => {}}
-            />
-            <button
-              onClick={handleLogout}
-              className="flex items-center gap-2 ml-auto p-2 hover:bg-[#ffe5e5] rounded-lg transition-colors"
-            >
-              <LogoutIcon size={20} />
-              <span className="text-sm font-medium">Logout</span>
-            </button>
-          </div>
+        { }
+        <div className="absolute bottom-0 left-0 right-0 p-4 bg-white">
+          <button
+            onClick={handleLogout}
+            className="flex items-center gap-2 w-full p-2 hover:bg-[#ffe5e5] rounded-lg transition-colors"
+          >
+            <LogoutIcon size={20} />
+            <span className="text-sm font-medium">Logout</span>
+          </button>
         </div>
       </aside>
     </>
@@ -770,24 +752,12 @@ export const Sidebar = () => {
         >
           <UserSide
             display={Display}
-            onMouseEnter={() => {}}
-            onMouseLeave={() => {}}
+            onMouseEnter={() => { }}
+            onMouseLeave={() => { }}
           />
 
           {openUserMenu && (
             <div className="absolute left-[200%] bottom-0 w-[150px] bg-white border border-gray-300 rounded-md shadow-md z-30">
-              <div className="flex items-center gap-2 p-3 border-b border-gray-300">
-                <UserSide
-                  display="block"
-                  onMouseEnter={() => {}}
-                  onMouseLeave={() => {}}
-                />
-                <CloseIcon
-                  size={18}
-                  className="absolute top-1 right-1 hover:cursor-pointer"
-                  onClick={() => setOpenUserMenu(false)}
-                />
-              </div>
               <div className="flex flex-col">
                 <div
                   className="flex items-center gap-2 p-3 hover:bg-[#ffe5e5] cursor-pointer"

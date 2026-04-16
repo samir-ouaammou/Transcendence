@@ -79,6 +79,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         setUsername(response.data.data.username);
         setAbout(response.data.data.about);
         setWebsite(response.data.data.website);
+        window.dispatchEvent(new Event("profileUpdated"));
         router.refresh();
       } else {
         toast.error(response.data.message);
@@ -116,6 +117,7 @@ export default function EditProfileForm({ user }: EditProfileFormProps) {
         toast.success("Profile picture updated successfully!");
         setImage(result.data?.image || null);
         setImageFile(null);
+        window.dispatchEvent(new Event("profileUpdated"));
         router.refresh();
       } else {
         toast.error(result.error || "Failed to upload image");

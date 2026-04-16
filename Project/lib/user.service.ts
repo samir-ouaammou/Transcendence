@@ -190,6 +190,7 @@ export async function getUserProfile(id: string) {
     select: {
       id: true,
       name: true,
+      username: true,
       bio: true,
       image: true,
       coverImage: true,
@@ -212,7 +213,7 @@ export async function getUserProfile(id: string) {
 
   return {
     id: user.id,
-    name: user.name,
+    name: user.name || user.username,
     bio: user.bio,
     image: user.image,
     coverImage: user.coverImage,
