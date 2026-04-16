@@ -4,6 +4,7 @@ import AuthProvider from "./providers/AuthProvider";
 import { ToastContainer } from "react-toastify";
 import { Geist } from "next/font/google";
 import { cn } from "@/lib/utils";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 
 export const metadata: Metadata = {
   title: "PinSpace",
@@ -25,6 +26,7 @@ export default function RootLayout({
       <body>
         <ToastContainer theme="colored" position="top-center" />
         <AuthProvider>{children}</AuthProvider>
+        <SpeedInsights />
       </body>
     </html>
   );
