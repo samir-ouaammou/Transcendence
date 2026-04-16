@@ -758,18 +758,6 @@ export const Sidebar = () => {
 
           {openUserMenu && (
             <div className="absolute left-[200%] bottom-0 w-[150px] bg-white border border-gray-300 rounded-md shadow-md z-30">
-              <div className="flex items-center gap-2 p-3 border-b border-gray-300">
-                <UserSide
-                  display="block"
-                  onMouseEnter={() => { }}
-                  onMouseLeave={() => { }}
-                />
-                <CloseIcon
-                  size={18}
-                  className="absolute top-1 right-1 hover:cursor-pointer"
-                  onClick={() => setOpenUserMenu(false)}
-                />
-              </div>
               <div className="flex flex-col">
                 <div
                   className="flex items-center gap-2 p-3 hover:bg-[#ffe5e5] cursor-pointer"
