@@ -30,24 +30,31 @@ export async function GET() {
 
   const seen = new Set<string>();
   const idsToDelete: string[] = [];
-  const deduplicated = notifications.filter((n) => {
-    const key =
-      n.type === "LIKE" || n.type === "COMMENT"
-        ? `${n.type}-${n.fromUserId}-${n.pinId ?? "null"}`
-        : `${n.type}-${n.fromUserId}`;
+  const deduplicated = notifications.filter(
+    (n: {
+      id: string;
+      type: string;
+      fromUserId: string | null;
+      pinId: string | null;
+    }) => {
+      const key =
+        n.type === "LIKE" || n.type === "COMMENT"
+          ? `${n.type}-${n.fromUserId}-${n.pinId ?? "null"}`
+          : `${n.type}-${n.fromUserId}`;
 
-    if (seen.has(key)) {
-      idsToDelete.push(n.id);
-      return false;
-    }
-    seen.add(key);
-    return true;
-  });
+      if (seen.has(key)) {
+        idsToDelete.push(n.id);
+        return false;
+      }
+      seen.add(key);
+      return true;
+    },
+  );
 
   if (idsToDelete.length > 0) {
     prisma.notification
       .deleteMany({ where: { id: { in: idsToDelete } } })
-      .catch((e) =>
+      .catch((e: unknown) =>
         console.error("Failed to cleanup duplicate notifications:", e),
       );
   }

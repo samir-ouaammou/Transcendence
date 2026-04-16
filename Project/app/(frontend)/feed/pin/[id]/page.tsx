@@ -109,7 +109,7 @@ export default async function PinDetailPage({
           {}
           {pin.tags && pin.tags.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-6">
-              {pin.tags.map((tag) => (
+              {pin.tags.map((tag: string) => (
                 <span
                   key={tag}
                   className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm font-medium rounded-full"

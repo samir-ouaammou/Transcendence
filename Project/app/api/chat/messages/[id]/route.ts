@@ -73,7 +73,7 @@ export async function GET(
   }
 
   const friend = conversation.participants.find(
-    (p) => p.user.id !== currentUser.id,
+    (p: { user: { id: string } }) => p.user.id !== currentUser.id,
   );
 
   return NextResponse.json({
@@ -129,7 +129,7 @@ export async function POST(
   }
 
   const otherParticipant = conversation.participants.find(
-    (p) => p.user.id !== currentUser.id,
+    (p: { user: { id: string } }) => p.user.id !== currentUser.id,
   );
 
   if (otherParticipant) {

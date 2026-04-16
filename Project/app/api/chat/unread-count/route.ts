@@ -24,7 +24,7 @@ export async function GET() {
       },
     });
 
-    const conversationIds = conversations.map((c) => c.id);
+    const conversationIds = conversations.map((c: { id: string }) => c.id);
 
     const unreadCount = await prisma.message.count({
       where: {

@@ -44,7 +44,7 @@ export async function POST(req: Request) {
       });
 
       const currUser = updateComment?.likeComments.some(
-        (like) => like.userId === userId,
+        (like: { userId: string }) => like.userId === userId,
       );
 
       void pusherServer
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
       });
 
       const currUser = updateComment?.likeComments.some(
-        (like) => like.userId === userId,
+        (like: { userId: string }) => like.userId === userId,
       );
 
       void pusherServer

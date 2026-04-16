@@ -106,7 +106,7 @@ export async function DELETE(req: Request) {
     return new Response("No pending request found", { status: 404 });
   }
 
-  const friendshipIds = friendships.map((f) => f.id);
+  const friendshipIds = friendships.map((f: { id: string }) => f.id);
 
   await prisma.notification.deleteMany({
     where: {

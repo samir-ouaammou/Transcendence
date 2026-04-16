@@ -4,9 +4,9 @@ import { prisma } from "@/lib/prisma";
 import { updateUserInfoSchema } from "@/app/api/auth/utils/validationSchema";
 import { z } from "zod";
 import bcrypt from "bcryptjs";
-import { User } from "@prisma/client";
 
-type SafeUser = Omit<User, "password">;
+type DbUser = NonNullable<Awaited<ReturnType<typeof prisma.user.findUnique>>>;
+type SafeUser = Omit<DbUser, "password">;
 
 export async function getUserIdFromCookies(): Promise<string | null> {
   try {
@@ -20,7 +20,15 @@ export async function getUserIdFromCookies(): Promise<string | null> {
     const payload = jwt.verify(token, secret) as { id: string };
     return payload.id;
   } catch (error) {
-    console.error("Invalid token: ", error);
+    if (
+      error &&
+      typeof error === "object" &&
+      "digest" in error &&
+      (error as { digest?: string }).digest === "DYNAMIC_SERVER_USAGE"
+    ) {
+      return null;
+    }
+
     return null;
   }
 }

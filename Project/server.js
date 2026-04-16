@@ -28,13 +28,15 @@ app.prepare().then(async () => {
     try {
       const res = await fetch(
         `http://localhost:${port}/api/auth/resetAllOnlineStatus`,
-        { method: "POST" }
+        { method: "POST" },
       );
       if (res.ok) {
         logger.info("All users set to offline on server startup");
       }
     } catch (error) {
-      logger.warn("Will reset online status when users connect", { error: error.message });
+      logger.warn("Will reset online status when users connect", {
+        error: error.message,
+      });
     }
   });
 
@@ -61,7 +63,10 @@ app.prepare().then(async () => {
 
     socket.on("joinUserRoom", (roomUserId) => {
       socket.join(roomUserId);
-      logger.info("Socket joined room manually", { socketId: socket.id, roomUserId });
+      logger.info("Socket joined room manually", {
+        socketId: socket.id,
+        roomUserId,
+      });
     });
 
     socket.on("getOnlineUsers", () => {
@@ -77,19 +82,31 @@ app.prepare().then(async () => {
     socket.on("sendMessage", (data) => {
       const { conversationId, message, senderId, receiverId } = data;
       const receiverRoom = io.sockets.adapter.rooms.get(receiverId);
-      const senderRoom   = io.sockets.adapter.rooms.get(senderId);
-      const convRoom     = io.sockets.adapter.rooms.get(conversationId);
+      const senderRoom = io.sockets.adapter.rooms.get(senderId);
+      const convRoom = io.sockets.adapter.rooms.get(conversationId);
       logger.info("New message", {
         conversationId,
         senderId,
         receiverId,
         receiverSockets: receiverRoom ? receiverRoom.size : 0,
-        senderSockets:   senderRoom   ? senderRoom.size   : 0,
-        convSockets:     convRoom     ? convRoom.size      : 0,
+        senderSockets: senderRoom ? senderRoom.size : 0,
+        convSockets: convRoom ? convRoom.size : 0,
       });
-      io.to(receiverId).emit("sidebarMessage", { message, conversationId, senderId });
-      io.to(senderId).emit("sidebarMessage", { message, conversationId, senderId });
-      io.to(conversationId).emit("receiveMessage", { message, conversationId, senderId });
+      io.to(receiverId).emit("sidebarMessage", {
+        message,
+        conversationId,
+        senderId,
+      });
+      io.to(senderId).emit("sidebarMessage", {
+        message,
+        conversationId,
+        senderId,
+      });
+      io.to(conversationId).emit("receiveMessage", {
+        message,
+        conversationId,
+        senderId,
+      });
       logger.info("Message events emitted", { conversationId });
     });
 
@@ -108,31 +125,48 @@ app.prepare().then(async () => {
       io.to(PinOwnerId).emit("addLikeNotification", currentUser, pinImage);
     });
 
-    socket.on("sendComment", (PinOwnerId, currentUser, pinImage, commentaire) => {
-      const targetRoom = io.sockets.adapter.rooms.get(PinOwnerId);
-      logger.info("Comment notification", {
-        socketId: socket.id,
-        PinOwnerId,
-        sender: currentUser?.userName || "unknown",
-        targetSockets: targetRoom ? targetRoom.size : 0,
-      });
-      io.to(PinOwnerId).emit("addcommentNotification", currentUser, pinImage, commentaire);
-    });
+    socket.on(
+      "sendComment",
+      (PinOwnerId, currentUser, pinImage, commentaire) => {
+        const targetRoom = io.sockets.adapter.rooms.get(PinOwnerId);
+        logger.info("Comment notification", {
+          socketId: socket.id,
+          PinOwnerId,
+          sender: currentUser?.userName || "unknown",
+          targetSockets: targetRoom ? targetRoom.size : 0,
+        });
+        io.to(PinOwnerId).emit(
+          "addcommentNotification",
+          currentUser,
+          pinImage,
+          commentaire,
+        );
+      },
+    );
 
-    socket.on("sendFriendRequest", (currentUser, requestReceiverId, friendshipId) => {
-      if (!requestReceiverId) {
-        logger.error("Missing requestReceiverId for sendFriendRequest", { socketId: socket.id });
-        return;
-      }
-      const targetRoom = io.sockets.adapter.rooms.get(requestReceiverId);
-      logger.info("Friend request notification", {
-        socketId: socket.id,
-        requestReceiverId,
-        friendshipId,
-        targetSockets: targetRoom ? targetRoom.size : 0,
-      });
-      io.to(requestReceiverId).emit("FriendRequestNotification", currentUser, friendshipId);
-    });
+    socket.on(
+      "sendFriendRequest",
+      (currentUser, requestReceiverId, friendshipId) => {
+        if (!requestReceiverId) {
+          logger.error("Missing requestReceiverId for sendFriendRequest", {
+            socketId: socket.id,
+          });
+          return;
+        }
+        const targetRoom = io.sockets.adapter.rooms.get(requestReceiverId);
+        logger.info("Friend request notification", {
+          socketId: socket.id,
+          requestReceiverId,
+          friendshipId,
+          targetSockets: targetRoom ? targetRoom.size : 0,
+        });
+        io.to(requestReceiverId).emit(
+          "FriendRequestNotification",
+          currentUser,
+          friendshipId,
+        );
+      },
+    );
 
     socket.on("newFriendRequest", ({ notifReceiver, sender }) => {
       const targetRoom = io.sockets.adapter.rooms.get(notifReceiver);

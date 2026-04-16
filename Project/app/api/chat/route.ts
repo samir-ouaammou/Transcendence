@@ -38,19 +38,29 @@ export async function GET() {
     },
   });
 
-  const chats = conversations.map((conv) => {
-    const other = conv.participants.find((p) => p.userId !== currentUser.id);
+  const chats = conversations.map(
+    (conv: {
+      id: string;
+      participants: Array<{ userId: string } & Record<string, unknown>>;
+      lastMessageText: string | null;
+      lastMessageAt: Date | null;
+      _count: { messages: number };
+    }) => {
+      const other = conv.participants.find(
+        (p: { userId: string }) => p.userId !== currentUser.id,
+      );
 
-    if (!other) return null;
+      if (!other) return null;
 
-    return {
-      id: conv.id,
-      user: other,
-      lastMessageText: conv.lastMessageText,
-      lastMessageAt: conv.lastMessageAt,
-      unreadCount: conv._count.messages,
-    };
-  });
+      return {
+        id: conv.id,
+        user: other,
+        lastMessageText: conv.lastMessageText,
+        lastMessageAt: conv.lastMessageAt,
+        unreadCount: conv._count.messages,
+      };
+    },
+  );
 
   return NextResponse.json(chats);
 }

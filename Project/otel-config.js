@@ -15,13 +15,16 @@ export class LogstashLogger {
 
   connect() {
     try {
-      this.socket = net.createConnection({ host: this.host, port: this.port }, () => {
-        this.connected = true;
-        while (this.queue.length > 0) {
-          const log = this.queue.shift();
-          this.send(log);
-        }
-      });
+      this.socket = net.createConnection(
+        { host: this.host, port: this.port },
+        () => {
+          this.connected = true;
+          while (this.queue.length > 0) {
+            const log = this.queue.shift();
+            this.send(log);
+          }
+        },
+      );
 
       this.socket.on("error", () => {
         this.connected = false;
@@ -89,7 +92,7 @@ export class LogstashLogger {
 
 export const logger = new LogstashLogger(
   process.env.LOGSTASH_HOST || "logstash",
-  parseInt(process.env.LOGSTASH_PORT || "5044", 10)
+  parseInt(process.env.LOGSTASH_PORT || "5044", 10),
 );
 
 process.on("SIGTERM", () => {

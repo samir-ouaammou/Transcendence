@@ -16,7 +16,7 @@ export async function GET(req: Request) {
   const take = 10;
   const skip = (page - 1) * take;
 
-  const where: Prisma.PinWhereInput = {};
+  const where = {} as Prisma.PinWhereInput;
 
   if (query) {
     where.OR = [
@@ -37,7 +37,7 @@ export async function GET(req: Request) {
     where.userId = ownerId;
   }
 
-  let orderBy: Prisma.PinOrderByWithRelationInput;
+  let orderBy = { createdAt: "desc" } as Prisma.PinOrderByWithRelationInput;
   if (sort === "old") {
     orderBy = { createdAt: "asc" };
   } else if (sort === "liked") {

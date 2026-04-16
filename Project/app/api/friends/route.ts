@@ -19,8 +19,9 @@ export async function GET() {
     },
   });
 
-  const friends = friendships.map((f) =>
-    f.userAId === user.id ? f.userB : f.userA,
+  const friends = friendships.map(
+    (f: { userAId: string; userBId: string } & Record<string, unknown>) =>
+      f.userAId === user.id ? f.userB : f.userA,
   );
 
   return Response.json(friends);

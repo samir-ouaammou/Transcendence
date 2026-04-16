@@ -28,8 +28,8 @@ export async function GET(
     });
 
     return NextResponse.json({
-      followers: followers.map((f) => f.follower),
-      following: following.map((f) => f.following),
+      followers: followers.map((f: { follower: unknown }) => f.follower),
+      following: following.map((f: { following: unknown }) => f.following),
     });
   } catch (error) {
     console.error("Error fetching connections:", error);
