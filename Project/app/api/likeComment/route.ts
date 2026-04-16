@@ -32,11 +32,8 @@ export async function POST(req: Request) {
 
       const updateComment = await prisma.comment.findUnique({
         where: { id: commentId },
-        select: {
-          likeComments: {
-            where: { userId: userId },
-            select: { userId: true },
-          },
+        include: {
+          likeComments: true,
           _count: {
             select: { likeComments: true },
           },
@@ -67,11 +64,8 @@ export async function POST(req: Request) {
 
       const updateComment = await prisma.comment.findUnique({
         where: { id: commentId },
-        select: {
-          likeComments: {
-            where: { userId: userId },
-            select: { userId: true },
-          },
+        include: {
+          likeComments: true,
           _count: {
             select: { likeComments: true },
           },

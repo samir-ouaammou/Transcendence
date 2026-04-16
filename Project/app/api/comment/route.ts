@@ -78,7 +78,7 @@ export async function POST(req: Request) {
       .trigger("pin-interaction", "pin-Comment", {
         pinId: pinId,
         newLikeCount: allLike,
-        comment: { ...createdComment, parentId: createdComment.parentId },
+        comment: { ...createdComment, parentId: createdComment.parentId, replies: [] },
         userId: userId,
       })
       .catch((error) => {

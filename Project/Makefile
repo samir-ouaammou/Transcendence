@@ -30,30 +30,6 @@ force-restart:
 	@echo "Starting docker compose..."
 	docker compose up -d
 
-logs:
-	@echo "Showing all logs..."
-	docker compose logs -f
-
-logs-app:
-	@echo "Showing app logs..."
-	docker compose logs -f app
-
-logs-db:
-	@echo "Showing database logs..."
-	docker compose logs -f postgres-db
-
-ps:
-	@echo "Listing running containers..."
-	docker compose ps
-
-exec-app:
-	@echo "Accessing app container..."
-	docker compose exec app sh
-
-exec-db:
-	@echo "Accessing database container..."
-	docker compose exec postgres-db sh
-
 docker-clean:
 	@echo "Stopping all containers..."
 	docker stop $$(docker ps -aq) || true

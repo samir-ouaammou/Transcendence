@@ -551,11 +551,10 @@ export default function PinGrid({
            },
            parentId: replyingTo?.commentId || null,
            replies: [],
-           likeComments: [],
-           _count: {
-             likeComments: 0,
-             replies: 0,
-           },
+            likeComments: [],
+            _count: {
+              likeComments: 0,
+            },
          };
 
         if (replyingTo) {
