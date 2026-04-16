@@ -39,6 +39,10 @@ model Comment {
   pin          Pin           @relation(fields: [pinId], references: [id], onDelete: Cascade)
   pinId        String
   likeComments LikeComment[]
+
+  parentId String?
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
 }
 
 model Like {
@@ -243,26 +247,26 @@ model Notification {
   read      Boolean          @default(false)
   createdAt DateTime         @default(now())
 
-  
+
   userId    String
   user      User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Cascade)
 
-  
+
   fromUserId String
   fromUser   User             @relation("NotificationsSent", fields: [fromUserId], references: [id], onDelete: Cascade)
 
-  
+
   friendshipId String?
-  
-  
+
+
   pinId String?
   pin   Pin?    @relation(fields: [pinId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([fromUserId])
-  
-  
-  
-  
+
+
+
+
   @@unique([userId, fromUserId, type, friendshipId, pinId])
 }

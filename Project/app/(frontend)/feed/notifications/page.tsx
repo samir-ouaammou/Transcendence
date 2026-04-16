@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import useSocket from "@/lib/socket";
 import { fetchCurrentUser, CurrentUser } from "@/lib/client-user";
 import { Notification, NotificationType } from "@/lib/types";
+import { useRouter } from "next/navigation";
 
 interface DBNotification {
   id: string;
@@ -31,6 +32,7 @@ export default function Notifications() {
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const router = useRouter();
 
   useEffect(() => {
     async function loadCurrentUser() {
@@ -66,6 +68,7 @@ export default function Notifications() {
             read: n.read,
             type: n.type,
             friendshipId: n.friendshipId,
+            pinId: n.pinId || n.pin?.id || null,
           }));
 
           const seen = new Set<string>();
@@ -117,6 +120,21 @@ export default function Notifications() {
     }
   }
 
+  const handleNotificationClick = (item: Notification) => {
+    if ((item.type === "LIKE" || item.type === "COMMENT") && item.pinId) {
+      router.push(`/feed?pinId=${item.pinId}`);
+    } else if (
+      item.type === "FRIEND_REQUEST" ||
+      item.type === "FRIEND_ACCEPTED" ||
+      item.type === "NEW_FOLLOWER" ||
+      item.type === "NEW_UNFOLLOWER"
+    ) {
+      if (item.Sender.userId) {
+        router.push(`/feed/profile/${item.Sender.userId}`);
+      }
+    }
+  };
+
   const handleAcceptFriendRequest = async (notification: Notification) => {
     if (!currentUser || !notification.fromUserId) return;
 
@@ -136,10 +154,10 @@ export default function Notifications() {
           prev.map((n) =>
             n.id === notification.id || n.fromUserId === notification.fromUserId
               ? {
-                  ...n,
-                  type: "FRIEND_ACCEPTED" as NotificationType,
-                  read: true,
-                }
+                ...n,
+                type: "FRIEND_ACCEPTED" as NotificationType,
+                read: true,
+              }
               : n,
           ),
         );
@@ -222,6 +240,7 @@ export default function Notifications() {
           read: n.read,
           type: n.type,
           friendshipId: n.friendshipId,
+          pinId: n.pinId || n.pin?.id || null,
         }));
 
         const seen = new Set<string>();
@@ -323,6 +342,7 @@ export default function Notifications() {
           <div key={item.id ?? index}>
             {item.type === "LIKE" && (
               <div
+                onClick={() => handleNotificationClick(item)}
                 className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">
@@ -356,6 +376,7 @@ export default function Notifications() {
 
             {item.type === "COMMENT" && (
               <div
+                onClick={() => handleNotificationClick(item)}
                 className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex max-w-[80%] items-start gap-3">
@@ -398,7 +419,10 @@ export default function Notifications() {
               <div
                 className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
-                <div className="flex items-center gap-3">
+                <div
+                  className="flex items-center gap-3 cursor-pointer"
+                  onClick={() => handleNotificationClick(item)}
+                >
                   <div className="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-sm font-semibold text-red-500 overflow-hidden">
                     {item.Sender.userImage ? (
                       <img
@@ -420,13 +444,19 @@ export default function Notifications() {
                 <div className="flex gap-2">
                   <button
                     className="rounded-lg bg-green-500 hover:bg-[#ffe5e5] transition-colors px-3 py-1.5 text-sm font-medium text-white"
-                    onClick={() => handleAcceptFriendRequest(item)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleAcceptFriendRequest(item);
+                    }}
                   >
                     Accept
                   </button>
                   <button
                     className="rounded-lg bg-gray-100 hover:bg-[#ffe5e5] transition-colors px-3 py-1.5 text-sm font-medium text-gray-700"
-                    onClick={() => handleDeclineFriendRequest(item)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleDeclineFriendRequest(item);
+                    }}
                   >
                     Decline
                   </button>
@@ -436,6 +466,7 @@ export default function Notifications() {
 
             {item.type === "FRIEND_ACCEPTED" && (
               <div
+                onClick={() => handleNotificationClick(item)}
                 className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">
@@ -462,6 +493,7 @@ export default function Notifications() {
 
             {item.type === "NEW_FOLLOWER" && (
               <div
+                onClick={() => handleNotificationClick(item)}
                 className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">
@@ -488,6 +520,7 @@ export default function Notifications() {
 
             {item.type === "NEW_UNFOLLOWER" && (
               <div
+                onClick={() => handleNotificationClick(item)}
                 className={`flex items-center justify-between rounded-2xl p-4 shadow-sm hover:shadow-md transition-shadow border cursor-pointer ${item.read ? "bg-gray-50 border-gray-100" : "bg-white border-gray-300"}`}
               >
                 <div className="flex items-center gap-3">

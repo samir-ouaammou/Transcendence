@@ -108,6 +108,8 @@ export interface comment {
   };
   likeComments?: { userId: string }[];
   _count?: { likeComments: number };
+  parentId?: string | null;
+  replies?: comment[];
 }
 
 export interface Pin {
@@ -157,4 +159,5 @@ export type Notification = {
   read: boolean;
   type: NotificationType;
   friendshipId?: string | null;
+  pinId?: string | null;
 };

@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 import { pusherServer } from "@/lib/pusher";
 
 export async function POST(req: Request) {
-  const { content, pinId } = await req.json();
+  const { content, pinId, parentId } = await req.json();
 
   const userId = await getUserIdFromCookies();
 
@@ -21,6 +21,7 @@ export async function POST(req: Request) {
         content: content,
         userId: userId,
         pinId: pinId,
+        parentId: parentId || null,
       },
       include: {
         user: {
@@ -37,7 +38,6 @@ export async function POST(req: Request) {
       where: { id: pinId },
       select: { userId: true },
     });
-
     if (pin && pin.userId !== userId) {
       await prisma.notification.create({
         data: {
@@ -48,6 +48,22 @@ export async function POST(req: Request) {
         },
       });
     }
+    if (parentId) {
+      const parentComment = await prisma.comment.findUnique({
+        where: { id: parentId },
+        select: { userId: true },
+      });
+      if (parentComment && parentComment.userId !== userId && parentComment.userId !== pin?.userId) {
+        await prisma.notification.create({
+          data: {
+            type: "COMMENT",
+            userId: parentComment.userId,
+            fromUserId: userId,
+            pinId: pinId,
+          },
+        });
+      }
+    }
 
     const allLike = await prisma.comment.count({ where: { pinId: pinId } });
 
@@ -55,7 +71,7 @@ export async function POST(req: Request) {
       .trigger("pin-interaction", "pin-Comment", {
         pinId: pinId,
         newLikeCount: allLike,
-        comment: createdComment,
+        comment: { ...createdComment, parentId: createdComment.parentId },
         userId: userId,
       })
       .catch((error) => {
