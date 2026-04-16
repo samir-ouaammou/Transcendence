@@ -31,6 +31,13 @@ export async function POST(req: Request) {
             image: true,
           },
         },
+        likeComments: true,
+        _count: {
+          select: {
+            likeComments: true,
+            replies: true,
+          },
+        },
       },
     });
 

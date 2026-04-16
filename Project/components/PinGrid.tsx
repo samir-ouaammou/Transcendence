@@ -538,20 +538,25 @@ export default function PinGrid({
         }
       }
 
-      const res = await response.json();
-      if (res.status === 200) {
-        const newComment: comment = {
-          id: res.Comment.id,
-          content: commentText,
-          createdAt: new Date(),
-          user: {
-            id: getUserId() || "",
-            username: username,
-            image: image,
-          },
-          parentId: replyingTo?.commentId || null,
-          replies: [],
-        };
+       const res = await response.json();
+       if (res.status === 200) {
+         const newComment: comment = {
+           id: res.Comment.id,
+           content: commentText,
+           createdAt: new Date(),
+           user: {
+             id: getUserId() || "",
+             username: username,
+             image: image,
+           },
+           parentId: replyingTo?.commentId || null,
+           replies: [],
+           likeComments: [],
+           _count: {
+             likeComments: 0,
+             replies: 0,
+           },
+         };
 
         if (replyingTo) {
           const addReplyToComments = (comments: comment[]): comment[] => {
