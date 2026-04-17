@@ -646,6 +646,7 @@ export const Sidebar = () => {
       if (data.success) {
         toast.success(data.message);
         router.push("/");
+        router.refresh();
       } else toast.error(data.message);
     } catch {
       toast.error("Logout failed");
