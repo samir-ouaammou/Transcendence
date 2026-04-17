@@ -40,7 +40,7 @@ clean:
 	@echo "Running full system prune..."
 	docker system prune -a --volumes -f
 
-reset: install clean up-build
+reset: clean up-build
 	@echo "Full reset completed successfully."
 
 .PHONY: all clean docker-clean down up up-build restart force-restart reset
