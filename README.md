@@ -1,3 +1,5 @@
+*This project has been created as part of the 42 curriculum by Samir, Abderrahim, Youssef, Samia, Amal.*
+
 <div align="center">
 
 <img src="Project/public/logo.png" alt="PinSpace Logo" width="120" />
