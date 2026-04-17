@@ -41,7 +41,7 @@ export default function ChangePasswordPage() {
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
-        router.push("/feed/settings/profile/edit");
+        router.push("/feed/settings/account-management");
         router.refresh();
       } else {
         toast.error(response.data.message);

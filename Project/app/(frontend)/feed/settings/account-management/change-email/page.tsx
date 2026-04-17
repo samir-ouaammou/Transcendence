@@ -38,7 +38,7 @@ export default function ChangeEmailPage() {
         setEmail("");
         setPassword("");
         setLoading(false);
-        router.push("/feed/settings/profile/edit");
+        router.push("/feed/settings/account-management");
         router.refresh();
       } else {
         toast.error(response.data.message);
