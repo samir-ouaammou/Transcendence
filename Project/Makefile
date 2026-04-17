@@ -12,10 +12,6 @@ down:
 	@echo "Stopping docker compose..."
 	docker compose down -v
 
-install:
-	@echo "Installing dependencies..."
-	npm install
-
 restart:
 	@echo "Restarting docker compose..."
 	$(MAKE) down
@@ -47,4 +43,4 @@ clean:
 reset: install clean up-build
 	@echo "Full reset completed successfully."
 
-.PHONY: all install clean docker-clean down up up-build restart force-restart logs logs-app logs-db ps exec-app exec-db reset
+.PHONY: all clean docker-clean down up up-build restart force-restart reset
