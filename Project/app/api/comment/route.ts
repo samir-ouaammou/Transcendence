@@ -60,7 +60,11 @@ export async function POST(req: Request) {
         where: { id: parentId },
         select: { userId: true },
       });
-      if (parentComment && parentComment.userId !== userId && parentComment.userId !== pin?.userId) {
+      if (
+        parentComment &&
+        parentComment.userId !== userId &&
+        parentComment.userId !== pin?.userId
+      ) {
         await prisma.notification.create({
           data: {
             type: "COMMENT",
@@ -78,7 +82,11 @@ export async function POST(req: Request) {
       .trigger("pin-interaction", "pin-Comment", {
         pinId: pinId,
         newLikeCount: allLike,
-        comment: { ...createdComment, parentId: createdComment.parentId, replies: [] },
+        comment: {
+          ...createdComment,
+          parentId: createdComment.parentId,
+          replies: [],
+        },
         userId: userId,
       })
       .catch((error) => {

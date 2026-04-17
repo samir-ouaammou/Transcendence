@@ -154,10 +154,10 @@ export default function Notifications() {
           prev.map((n) =>
             n.id === notification.id || n.fromUserId === notification.fromUserId
               ? {
-                ...n,
-                type: "FRIEND_ACCEPTED" as NotificationType,
-                read: true,
-              }
+                  ...n,
+                  type: "FRIEND_ACCEPTED" as NotificationType,
+                  read: true,
+                }
               : n,
           ),
         );

@@ -15,7 +15,10 @@ export async function DELETE(
 
     const { id } = await params;
     if (!id) {
-      return NextResponse.json({ error: "Pin id is required" }, { status: 400 });
+      return NextResponse.json(
+        { error: "Pin id is required" },
+        { status: 400 },
+      );
     }
 
     const pin = await prisma.pin.findUnique({
@@ -46,6 +49,9 @@ export async function DELETE(
     return NextResponse.json({ success: true, id: pin.id });
   } catch (error) {
     console.error("Delete pin route error:", error);
-    return NextResponse.json({ error: "Failed to delete pin" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Failed to delete pin" },
+      { status: 500 },
+    );
   }
 }

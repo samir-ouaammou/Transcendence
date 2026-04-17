@@ -13,4 +13,3 @@ export default async function PinDetailPage({
 
   redirect(`/feed?pinId=${id}`);
 }
-

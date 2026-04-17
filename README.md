@@ -49,69 +49,74 @@ The entire application runs in a single Next.js process — the API routes serve
 ## Features
 
 ### 🎨 Core Content
-| Feature | Description |
-|---|---|
-| **Pins** | Create, view, like, comment, and tag image-based posts with optional links and descriptions |
-| **Boards** | Organise pins into named collections; manage and delete boards |
-| **Feed** | Personalised, paginated home feed based on who you follow |
-| **Search** | Advanced search with filters, sorting, and pagination |
-| **File Upload** | Upload and manage images via Vercel Blob Storage |
+
+| Feature         | Description                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------- |
+| **Pins**        | Create, view, like, comment, and tag image-based posts with optional links and descriptions |
+| **Boards**      | Organise pins into named collections; manage and delete boards                              |
+| **Feed**        | Personalised, paginated home feed based on who you follow                                   |
+| **Search**      | Advanced search with filters, sorting, and pagination                                       |
+| **File Upload** | Upload and manage images via Vercel Blob Storage                                            |
 
 ### 👥 Social
-| Feature | Description |
-|---|---|
-| **Follow system** | Follow/unfollow any user; followers & following counts on profiles |
-| **Friend system** | Send, accept, and remove friend requests (PENDING → ACCEPTED) |
-| **User profiles** | Public profiles with cover image, bio, website, pins, and boards |
+
+| Feature              | Description                                                         |
+| -------------------- | ------------------------------------------------------------------- |
+| **Follow system**    | Follow/unfollow any user; followers & following counts on profiles  |
+| **Friend system**    | Send, accept, and remove friend requests (PENDING → ACCEPTED)       |
+| **User profiles**    | Public profiles with cover image, bio, website, pins, and boards    |
 | **Direct messaging** | Real-time 1-to-1 conversations with read receipts and unread counts |
 
 ### 🔐 Authentication & Security
-| Feature | Description |
-|---|---|
-| **Email/Password auth** | Register, login, email verification, forgot/reset password |
-| **OAuth 2.0** | One-click sign-in with Google, GitHub (and 42 School) |
-| **Two-Factor Auth (2FA)** | TOTP-based 2FA with QR code setup and toggle in settings |
-| **Custom JWT** | HTTP-only cookie-based JWT for session management |
-| **API Key auth** | Secured public API access using generated API keys with rate limiting |
-| **Account management** | Change email, change password, delete account |
+
+| Feature                   | Description                                                           |
+| ------------------------- | --------------------------------------------------------------------- |
+| **Email/Password auth**   | Register, login, email verification, forgot/reset password            |
+| **OAuth 2.0**             | One-click sign-in with Google, GitHub (and 42 School)                 |
+| **Two-Factor Auth (2FA)** | TOTP-based 2FA with QR code setup and toggle in settings              |
+| **Custom JWT**            | HTTP-only cookie-based JWT for session management                     |
+| **API Key auth**          | Secured public API access using generated API keys with rate limiting |
+| **Account management**    | Change email, change password, delete account                         |
 
 ### 🔔 Real-time
-| Feature | Description |
-|---|---|
-| **Live notifications** | Instant alerts for likes, comments, friend requests, follows |
-| **Online presence** | See which users are online/offline in real time |
+
+| Feature                 | Description                                                   |
+| ----------------------- | ------------------------------------------------------------- |
+| **Live notifications**  | Instant alerts for likes, comments, friend requests, follows  |
+| **Online presence**     | See which users are online/offline in real time               |
 | **Real-time messaging** | Messages and read-receipts delivered instantly over WebSocket |
-| **Sidebar updates** | Conversation sidebar refreshes live on new messages |
+| **Sidebar updates**     | Conversation sidebar refreshes live on new messages           |
 
 ### 🏗️ Infrastructure & Observability
-| Feature | Description |
-|---|---|
-| **ELK Stack** | Structured JSON logs shipped from the app → Logstash → Elasticsearch → Kibana |
-| **ILM policy** | Automatic log rotation (7-day rollover, 30-day deletion) |
-| **Health checks** | Status page and automated backup/disaster-recovery procedures |
-| **Docker Compose** | One-command spin-up of app, PostgreSQL, Elasticsearch, Logstash, and Kibana |
-| **SSR** | Every page is server-rendered for fast initial load and SEO |
+
+| Feature            | Description                                                                   |
+| ------------------ | ----------------------------------------------------------------------------- |
+| **ELK Stack**      | Structured JSON logs shipped from the app → Logstash → Elasticsearch → Kibana |
+| **ILM policy**     | Automatic log rotation (7-day rollover, 30-day deletion)                      |
+| **Health checks**  | Status page and automated backup/disaster-recovery procedures                 |
+| **Docker Compose** | One-command spin-up of app, PostgreSQL, Elasticsearch, Logstash, and Kibana   |
+| **SSR**            | Every page is server-rendered for fast initial load and SEO                   |
 
 ---
 
 ## Tech Stack
 
-| Layer | Technology |
-|---|---|
-| **Framework** | [Next.js 16](https://nextjs.org/) (App Router, SSR, API Routes) |
-| **Language** | [TypeScript 5](https://www.typescriptlang.org/) |
-| **Styling** | [Tailwind CSS 4](https://tailwindcss.com/) + shadcn/ui components |
-| **ORM** | [Prisma 7](https://www.prisma.io/) |
-| **Database** | [PostgreSQL 14](https://www.postgresql.org/) |
-| **Real-time (server)** | [Socket.io 4](https://socket.io/) |
-| **Real-time (push)** | [Pusher](https://pusher.com/) |
-| **Authentication** | Custom JWT + [NextAuth.js 4](https://next-auth.js.org/) (OAuth) |
-| **2FA** | [Speakeasy](https://github.com/speakeasyjs/speakeasy) + [QRCode](https://github.com/soldair/node-qrcode) |
-| **Email** | [Resend](https://resend.com/) |
-| **File Storage** | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) |
-| **Validation** | [Zod 4](https://zod.dev/) |
-| **Logging** | Custom Logstash logger → Elasticsearch 8.11 → Kibana 8.11 |
-| **Containerisation** | Docker + Docker Compose |
+| Layer                  | Technology                                                                                               |
+| ---------------------- | -------------------------------------------------------------------------------------------------------- |
+| **Framework**          | [Next.js 16](https://nextjs.org/) (App Router, SSR, API Routes)                                          |
+| **Language**           | [TypeScript 5](https://www.typescriptlang.org/)                                                          |
+| **Styling**            | [Tailwind CSS 4](https://tailwindcss.com/) + shadcn/ui components                                        |
+| **ORM**                | [Prisma 7](https://www.prisma.io/)                                                                       |
+| **Database**           | [PostgreSQL 14](https://www.postgresql.org/)                                                             |
+| **Real-time (server)** | [Socket.io 4](https://socket.io/)                                                                        |
+| **Real-time (push)**   | [Pusher](https://pusher.com/)                                                                            |
+| **Authentication**     | Custom JWT + [NextAuth.js 4](https://next-auth.js.org/) (OAuth)                                          |
+| **2FA**                | [Speakeasy](https://github.com/speakeasyjs/speakeasy) + [QRCode](https://github.com/soldair/node-qrcode) |
+| **Email**              | [Resend](https://resend.com/)                                                                            |
+| **File Storage**       | [Vercel Blob](https://vercel.com/docs/storage/vercel-blob)                                               |
+| **Validation**         | [Zod 4](https://zod.dev/)                                                                                |
+| **Logging**            | Custom Logstash logger → Elasticsearch 8.11 → Kibana 8.11                                                |
+| **Containerisation**   | Docker + Docker Compose                                                                                  |
 
 ---
 
@@ -199,23 +204,23 @@ new/
 
 The Prisma schema defines **14 models** covering the full data domain:
 
-| Model | Purpose |
-|---|---|
-| `User` | Core user identity, profile, 2FA, online status |
-| `Account` | OAuth provider accounts linked to a user |
-| `Session` | NextAuth sessions |
-| `VerificationToken` | Email verification tokens |
-| `ResetPasswordToken` | Password reset tokens |
-| `Pin` | User-created image posts with tags |
-| `Board` | Named collections of pins |
-| `Like` | User ↔ Pin likes (unique constraint) |
-| `Comment` | User comments on pins |
-| `LikeComment` | Likes on comments (unique constraint) |
-| `Friendship` | Bidirectional friend requests (PENDING / ACCEPTED) |
-| `Follow` | Unidirectional follow relationships |
-| `Conversation` + `ConversationParticipant` | Private messaging threads |
-| `Message` | Individual chat messages with read status |
-| `Notification` | Typed notifications (LIKE, COMMENT, FRIEND_REQUEST, etc.) |
+| Model                                      | Purpose                                                   |
+| ------------------------------------------ | --------------------------------------------------------- |
+| `User`                                     | Core user identity, profile, 2FA, online status           |
+| `Account`                                  | OAuth provider accounts linked to a user                  |
+| `Session`                                  | NextAuth sessions                                         |
+| `VerificationToken`                        | Email verification tokens                                 |
+| `ResetPasswordToken`                       | Password reset tokens                                     |
+| `Pin`                                      | User-created image posts with tags                        |
+| `Board`                                    | Named collections of pins                                 |
+| `Like`                                     | User ↔ Pin likes (unique constraint)                      |
+| `Comment`                                  | User comments on pins                                     |
+| `LikeComment`                              | Likes on comments (unique constraint)                     |
+| `Friendship`                               | Bidirectional friend requests (PENDING / ACCEPTED)        |
+| `Follow`                                   | Unidirectional follow relationships                       |
+| `Conversation` + `ConversationParticipant` | Private messaging threads                                 |
+| `Message`                                  | Individual chat messages with read status                 |
+| `Notification`                             | Typed notifications (LIKE, COMMENT, FRIEND_REQUEST, etc.) |
 
 ---
 
@@ -224,7 +229,7 @@ The Prisma schema defines **14 models** covering the full data domain:
 ### Prerequisites
 
 - **Node.js** ≥ 20
-- **PostgreSQL** ≥ 14  _or_ **Docker + Docker Compose**
+- **PostgreSQL** ≥ 14 _or_ **Docker + Docker Compose**
 - A [Pusher](https://pusher.com/) account (free tier works)
 - A [Resend](https://resend.com/) account for transactional email
 - A [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) token for file uploads
@@ -271,11 +276,11 @@ docker compose up --build -d
 docker compose logs -f app
 ```
 
-| Service | URL |
-|---|---|
-| Application | http://localhost:3000 |
+| Service       | URL                   |
+| ------------- | --------------------- |
+| Application   | http://localhost:3000 |
 | Elasticsearch | http://localhost:9200 |
-| Kibana | http://localhost:5601 |
+| Kibana        | http://localhost:5601 |
 
 ---
 
@@ -328,58 +333,64 @@ KIBANA_HOST=http://kibana:5601
 All routes are under `/api`. Protected routes require a valid `jwtToken` HTTP-only cookie (or `Authorization: Bearer <api-key>` for public endpoints).
 
 ### Auth
-| Method | Route | Description |
-|---|---|---|
-| `POST` | `/api/auth/register` | Create a new account |
-| `POST` | `/api/auth/login` | Login and receive JWT cookie |
-| `GET` | `/api/auth/me` | Get the authenticated user |
-| `POST` | `/api/auth/verify` | Verify email address |
-| `POST` | `/api/auth/forgot-password` | Send reset-password email |
-| `POST` | `/api/auth/reset-password` | Set a new password via token |
-| `GET/POST` | `/api/auth/[...nextauth]` | NextAuth OAuth endpoints |
-| `POST` | `/api/auth/2fa/generate` | Generate TOTP secret + QR code |
-| `POST` | `/api/auth/2fa/verify` | Verify a TOTP code |
-| `POST` | `/api/auth/2fa/toggle` | Enable or disable 2FA |
+
+| Method     | Route                       | Description                    |
+| ---------- | --------------------------- | ------------------------------ |
+| `POST`     | `/api/auth/register`        | Create a new account           |
+| `POST`     | `/api/auth/login`           | Login and receive JWT cookie   |
+| `GET`      | `/api/auth/me`              | Get the authenticated user     |
+| `POST`     | `/api/auth/verify`          | Verify email address           |
+| `POST`     | `/api/auth/forgot-password` | Send reset-password email      |
+| `POST`     | `/api/auth/reset-password`  | Set a new password via token   |
+| `GET/POST` | `/api/auth/[...nextauth]`   | NextAuth OAuth endpoints       |
+| `POST`     | `/api/auth/2fa/generate`    | Generate TOTP secret + QR code |
+| `POST`     | `/api/auth/2fa/verify`      | Verify a TOTP code             |
+| `POST`     | `/api/auth/2fa/toggle`      | Enable or disable 2FA          |
 
 ### Pins & Boards
-| Method | Route | Description |
-|---|---|---|
-| `GET/POST` | `/api/pins` | List / create pins |
-| `GET` | `/api/feed` | Personalised feed |
-| `GET/POST` | `/api/boards` | List / create boards |
-| `DELETE` | `/api/boards/[id]/delete_board` | Delete a board |
-| `GET` | `/api/boards/[id]/pins` | List pins in a board |
+
+| Method     | Route                           | Description          |
+| ---------- | ------------------------------- | -------------------- |
+| `GET/POST` | `/api/pins`                     | List / create pins   |
+| `GET`      | `/api/feed`                     | Personalised feed    |
+| `GET/POST` | `/api/boards`                   | List / create boards |
+| `DELETE`   | `/api/boards/[id]/delete_board` | Delete a board       |
+| `GET`      | `/api/boards/[id]/pins`         | List pins in a board |
 
 ### Social
-| Method | Route | Description |
-|---|---|---|
-| `POST` | `/api/like` | Toggle like on a pin |
-| `POST` | `/api/comment` | Add a comment |
-| `POST` | `/api/likeComment` | Toggle like on a comment |
-| `GET/POST` | `/api/friends` | List friends / send request |
-| `POST` | `/api/friends/accept` | Accept a friend request |
-| `POST` | `/api/friends/follow` | Follow a user |
-| `DELETE` | `/api/friends/remove` | Remove friend / unfollow |
+
+| Method     | Route                 | Description                 |
+| ---------- | --------------------- | --------------------------- |
+| `POST`     | `/api/like`           | Toggle like on a pin        |
+| `POST`     | `/api/comment`        | Add a comment               |
+| `POST`     | `/api/likeComment`    | Toggle like on a comment    |
+| `GET/POST` | `/api/friends`        | List friends / send request |
+| `POST`     | `/api/friends/accept` | Accept a friend request     |
+| `POST`     | `/api/friends/follow` | Follow a user               |
+| `DELETE`   | `/api/friends/remove` | Remove friend / unfollow    |
 
 ### Messaging
-| Method | Route | Description |
-|---|---|---|
-| `GET` | `/api/chat/conversations` | List conversations |
-| `GET` | `/api/chat/conversations/create-or-get/[friendId]` | Get or create DM thread |
-| `GET/POST` | `/api/chat/messages/[id]` | Fetch / send messages |
-| `GET` | `/api/chat/unread-count` | Unread message count |
+
+| Method     | Route                                              | Description             |
+| ---------- | -------------------------------------------------- | ----------------------- |
+| `GET`      | `/api/chat/conversations`                          | List conversations      |
+| `GET`      | `/api/chat/conversations/create-or-get/[friendId]` | Get or create DM thread |
+| `GET/POST` | `/api/chat/messages/[id]`                          | Fetch / send messages   |
+| `GET`      | `/api/chat/unread-count`                           | Unread message count    |
 
 ### Notifications
-| Method | Route | Description |
-|---|---|---|
-| `GET` | `/api/notifications` | List notifications |
-| `GET` | `/api/notifications/count` | Unread notification count |
+
+| Method   | Route                        | Description               |
+| -------- | ---------------------------- | ------------------------- |
+| `GET`    | `/api/notifications`         | List notifications        |
+| `GET`    | `/api/notifications/count`   | Unread notification count |
 | `DELETE` | `/api/notifications/cleanup` | Delete read notifications |
 
 ### Public API _(API-key secured, rate-limited)_
-| Method | Route | Description |
-|---|---|---|
-| `GET` | `/api/public/pins` | Browse public pins |
+
+| Method | Route              | Description        |
+| ------ | ------------------ | ------------------ |
+| `GET`  | `/api/public/pins` | Browse public pins |
 
 ---
 
@@ -398,6 +409,7 @@ Log fields: `timestamp`, `level` (`INFO` | `WARN` | `ERROR`), `message`, plus ar
 ### Index Lifecycle Management
 
 The `setup-elk.sh` bootstrap script configures:
+
 - **ILM policy** — roll over after 7 days or 5 GB; delete after 30 days
 - **Index template** — `logs-*` pattern with typed field mappings
 - **Kibana index pattern** — auto-created for immediate dashboard use
@@ -415,13 +427,13 @@ The `setup-elk.sh` bootstrap script configures:
 
 This project was built collaboratively. Each feature was assigned to one or more team members.
 
-| Member | Contributions |
-|---|---|
-| **Samir** | Standard user management & authentication, OAuth 2.0 (Google, GitHub, 42 School), complete Two-Factor Authentication (2FA) system |
+| Member         | Contributions                                                                                                                                                   |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Samir**      | Standard user management & authentication, OAuth 2.0 (Google, GitHub, 42 School), complete Two-Factor Authentication (2FA) system                               |
 | **Abderrahim** | Real-time collaborative features, advanced search with filters / sorting / pagination, file upload & management system, SSR integration, user interaction flows |
-| **Samia** | Real-time features (WebSockets / Socket.io), user-to-user interaction flows, notification system (create / update / delete events) |
-| **Amal** | Real-time features, public API with secured API key + rate limiting, ORM setup (Prisma), user interaction flows, SSR integration |
-| **Youssef** | DevOps — ELK stack (Elasticsearch, Logstash, Kibana) for log management |
+| **Samia**      | Real-time features (WebSockets / Socket.io), user-to-user interaction flows, notification system (create / update / delete events)                              |
+| **Amal**       | Real-time features, public API with secured API key + rate limiting, ORM setup (Prisma), user interaction flows, SSR integration                                |
+| **Youssef**    | DevOps — ELK stack (Elasticsearch, Logstash, Kibana) for log management                                                                                         |
 
 > **Score breakdown** (project spec): Web features — 14 pts · Accessibility & i18n — 1 pt · User Management — 4 pts · DevOps — 4 pts · **Total: 23 pts**
 
@@ -432,6 +444,7 @@ This project was built collaboratively. Each feature was assigned to one or more
 These conventions were adopted to keep the codebase consistent across the team:
 
 ### Git Workflow
+
 - All work happens on **feature branches** (`feature/<name>`, `fix/<name>`, `devops/<name>`)
 - **Pull requests are mandatory** before merging into `main` — no direct pushes
 - Every PR requires **at least one review** from another team member before merging
@@ -439,6 +452,7 @@ These conventions were adopted to keep the codebase consistent across the team:
   `feat:`, `fix:`, `chore:`, `docs:`, `style:`, `refactor:`, `test:`
 
 ### Code Standards
+
 - All code is written in **TypeScript** — `any` types are forbidden unless strictly necessary
 - **Zod schemas** are used for all API input validation
 - API routes must **always** return typed JSON responses and use correct HTTP status codes
@@ -446,12 +460,14 @@ These conventions were adopted to keep the codebase consistent across the team:
 - Secrets and credentials are stored in **`.env`** only — never hard-coded or committed
 
 ### Architecture Rules
+
 - Frontend pages live under `app/(frontend)/`; API handlers live under `app/api/`
 - Reusable logic (auth, database, utilities) belongs in the `lib/` directory
 - Shared UI components live in `components/`; page-local components stay co-located with their route
 - Real-time events are handled by the custom **Socket.io server** in `server.js`
 
 ### Environment & Deployment
+
 - The `.env.example` file must be kept up to date whenever a new environment variable is added
 - The application must run cleanly with `docker compose up --build` without manual steps
 - All services must start and pass health checks before the app is considered ready

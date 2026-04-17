@@ -1,7 +1,16 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Heart, MessageCircle, Maximize2, X, Reply, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import {
+  Heart,
+  MessageCircle,
+  Maximize2,
+  X,
+  Reply,
+  ChevronDown,
+  ChevronUp,
+  Trash2,
+} from "lucide-react";
 import { toast } from "react-toastify";
 import { getUserId } from "@/app/utils/auth";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
@@ -69,19 +78,22 @@ function CommentItem({
             >
               <Heart
                 size={12}
-                className={`text-[10px] font-bold transition-colors ${value.likeComments?.some(
-                  (curr) => curr.userId === getUserId(),
-                )
-                  ? `fill-red-500 text-red-500`
-                  : `text-gray-600`
-                  }`}
+                className={`text-[10px] font-bold transition-colors ${
+                  value.likeComments?.some(
+                    (curr) => curr.userId === getUserId(),
+                  )
+                    ? `fill-red-500 text-red-500`
+                    : `text-gray-600`
+                }`}
               />
               <span className="text-[10px] font-bold text-gray-900">
                 {value._count?.likeComments || 0}
               </span>
             </button>
             <button
-              onClick={() => onReply(value.id, value.user.username || "", value.user.id)}
+              onClick={() =>
+                onReply(value.id, value.user.username || "", value.user.id)
+              }
               className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity text-gray-500 hover:text-gray-700"
             >
               <Reply size={12} />
@@ -92,9 +104,14 @@ function CommentItem({
                 onClick={() => setShowReplies(!showReplies)}
                 className="flex items-center gap-1 text-blue-500 hover:text-blue-600 transition-colors"
               >
-                {showReplies ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
+                {showReplies ? (
+                  <ChevronUp size={12} />
+                ) : (
+                  <ChevronDown size={12} />
+                )}
                 <span className="text-[10px] font-bold">
-                  {value.replies!.length} {value.replies!.length === 1 ? "reply" : "replies"}
+                  {value.replies!.length}{" "}
+                  {value.replies!.length === 1 ? "reply" : "replies"}
                 </span>
               </button>
             )}
@@ -139,7 +156,11 @@ export default function PinGrid({
   const [hasMore, sethasMore] = useState(true);
   const [activePin, setActivePin] = useState<Pin | null>(null);
   const [commentText, setCommentText] = useState("");
-  const [replyingTo, setReplyingTo] = useState<{ commentId: string; username: string; parentUserId: string } | null>(null);
+  const [replyingTo, setReplyingTo] = useState<{
+    commentId: string;
+    username: string;
+    parentUserId: string;
+  } | null>(null);
   const [page, setPage] = useState(1);
   const loadingRef = useRef(false);
   const myRef = useRef(null);
@@ -178,7 +199,7 @@ export default function PinGrid({
                 return [data[0], ...prev];
               });
             }
-          } catch (e) { }
+          } catch (e) {}
         };
         fetchDeep();
       }
@@ -207,9 +228,9 @@ export default function PinGrid({
           curr.map((p) =>
             p.id === data.pinId
               ? {
-                ...p,
-                _count: { ...p._count, likes: data.newLikeCount },
-              }
+                  ...p,
+                  _count: { ...p._count, likes: data.newLikeCount },
+                }
               : p,
           ),
         );
@@ -242,7 +263,9 @@ export default function PinGrid({
             if (c.id === data.commentId) {
               return {
                 ...c,
-                likeComments: data.currUser ? [{ userId: data.userId }] : c.likeComments,
+                likeComments: data.currUser
+                  ? [{ userId: data.userId }]
+                  : c.likeComments,
                 _count: {
                   ...c._count,
                   likeComments: data.comment._count?.likeComments ?? 0,
@@ -303,10 +326,10 @@ export default function PinGrid({
             curr.map((p) =>
               p.id === data.pinId
                 ? {
-                  ...p,
-                  comments: addReplyToComments(p.comments || []),
-                  _count: { ...p._count, comments: data.newLikeCount },
-                }
+                    ...p,
+                    comments: addReplyToComments(p.comments || []),
+                    _count: { ...p._count, comments: data.newLikeCount },
+                  }
                 : p,
             ),
           );
@@ -325,10 +348,13 @@ export default function PinGrid({
             curr.map((p) =>
               p.id === data.pinId
                 ? {
-                  ...p,
-                  comments: [{ ...data.comment, replies: [] }, ...(p?.comments || [])],
-                  _count: { ...p._count, comments: data.newLikeCount },
-                }
+                    ...p,
+                    comments: [
+                      { ...data.comment, replies: [] },
+                      ...(p?.comments || []),
+                    ],
+                    _count: { ...p._count, comments: data.newLikeCount },
+                  }
                 : p,
             ),
           );
@@ -338,7 +364,10 @@ export default function PinGrid({
             if (prev.id !== data.pinId) return prev;
             return {
               ...prev,
-              comments: [{ ...data.comment, replies: [] }, ...(prev.comments || [])],
+              comments: [
+                { ...data.comment, replies: [] },
+                ...(prev.comments || []),
+              ],
               _count: {
                 ...prev._count,
                 comments: data.newLikeCount,
@@ -481,7 +510,11 @@ export default function PinGrid({
 
   const filterPins = allPin;
 
-  const handleReply = (rootId: string, replyUsername: string, parentUserId: string) => {
+  const handleReply = (
+    rootId: string,
+    replyUsername: string,
+    parentUserId: string,
+  ) => {
     setReplyingTo({ commentId: rootId, username: replyUsername, parentUserId });
     setCommentText(`@${replyUsername} `);
     commentInputRef.current?.focus();
@@ -506,12 +539,7 @@ export default function PinGrid({
         }),
       });
 
-      if (
-        response.ok &&
-        socket &&
-        currentUser &&
-        activePin
-      ) {
+      if (response.ok && socket && currentUser && activePin) {
         const senderData = {
           odUserId: currentUser.id,
           userName: currentUser.username || currentUser.name,
@@ -530,7 +558,11 @@ export default function PinGrid({
           );
         }
 
-        if (replyingTo && replyingTo.parentUserId !== currentUser.id && replyingTo.parentUserId !== activePin.user?.id) {
+        if (
+          replyingTo &&
+          replyingTo.parentUserId !== currentUser.id &&
+          replyingTo.parentUserId !== activePin.user?.id
+        ) {
           socket.emit(
             "sendComment",
             replyingTo.parentUserId,
@@ -633,7 +665,9 @@ export default function PinGrid({
               ...comm,
               likeComments: isLike
                 ? [...(comm.likeComments || []), { userId: getUserId() }]
-                : (comm.likeComments || []).filter((l) => l.userId !== getUserId()),
+                : (comm.likeComments || []).filter(
+                    (l) => l.userId !== getUserId(),
+                  ),
               _count: {
                 ...comm._count,
                 likeComments: isLike
@@ -656,609 +690,628 @@ export default function PinGrid({
           comments: updateCommentLikes(prev.comments || []),
         };
         setAllPin((tmp) =>
-          tmp.map((currPin) => (currPin.id === updatePin.id ? updatePin : currPin))
+          tmp.map((currPin) =>
+            currPin.id === updatePin.id ? updatePin : currPin,
+          ),
         );
         return updatePin;
       });
     } catch (err) {}
   };
 
-const handleLike = async () => {
-  try {
-    const response = await fetch("/api/like", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        pinId: activePin?.id,
-      }),
-    });
+  const handleLike = async () => {
+    try {
+      const response = await fetch("/api/like", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          pinId: activePin?.id,
+        }),
+      });
 
-    if (
-      response.ok &&
-      socket &&
-      currentUser &&
-      activePin &&
-      activePin.user?.id !== currentUser.id
-    ) {
-      const senderData = {
-        userId: currentUser.id,
-        userName: currentUser.username || currentUser.name,
-        userImage: currentUser.image || "",
-        userEmail: "",
-        userState: true,
-      };
-      socket.emit(
-        "sendLike",
-        activePin?.user?.id,
-        senderData,
-        activePin?.imageUrl,
-      );
-    }
-
-    const data = await response.json();
-    if (data.action === "like") {
-      setActivePin((prev) => {
-        if (!prev) return null;
-        const updated = {
-          ...prev,
-          _count: {
-            ...prev._count,
-            likes: data.newLikeCount,
-          },
-          likes: [{ visitorMarked: true }],
-        } as Pin;
-        setAllPin((curr) =>
-          curr.map((p) => (p.id === updated.id ? updated : p)),
+      if (
+        response.ok &&
+        socket &&
+        currentUser &&
+        activePin &&
+        activePin.user?.id !== currentUser.id
+      ) {
+        const senderData = {
+          userId: currentUser.id,
+          userName: currentUser.username || currentUser.name,
+          userImage: currentUser.image || "",
+          userEmail: "",
+          userState: true,
+        };
+        socket.emit(
+          "sendLike",
+          activePin?.user?.id,
+          senderData,
+          activePin?.imageUrl,
         );
-        return updated;
-      });
-    } else {
-      setActivePin((prev) => {
-        if (!prev) return null;
-        const updated = {
-          ...prev,
-          _count: {
-            ...prev._count,
-            likes: data.newLikeCount,
-          },
-          likes: [],
-        } as Pin;
-        setAllPin((curr) =>
-          curr.map((p) => (p.id === updated.id ? updated : p)),
-        );
-        return updated;
-      });
+      }
+
+      const data = await response.json();
+      if (data.action === "like") {
+        setActivePin((prev) => {
+          if (!prev) return null;
+          const updated = {
+            ...prev,
+            _count: {
+              ...prev._count,
+              likes: data.newLikeCount,
+            },
+            likes: [{ visitorMarked: true }],
+          } as Pin;
+          setAllPin((curr) =>
+            curr.map((p) => (p.id === updated.id ? updated : p)),
+          );
+          return updated;
+        });
+      } else {
+        setActivePin((prev) => {
+          if (!prev) return null;
+          const updated = {
+            ...prev,
+            _count: {
+              ...prev._count,
+              likes: data.newLikeCount,
+            },
+            likes: [],
+          } as Pin;
+          setAllPin((curr) =>
+            curr.map((p) => (p.id === updated.id ? updated : p)),
+          );
+          return updated;
+        });
+      }
+    } catch (error) {
+      console.error("Failed to save like to PostgreSQL");
     }
-  } catch (error) {
-    console.error("Failed to save like to PostgreSQL");
-  }
-};
+  };
 
-const handleFollow = async (targetUserId: string) => {
-  if (!userId || !targetUserId || userId === targetUserId) return;
+  const handleFollow = async (targetUserId: string) => {
+    if (!userId || !targetUserId || userId === targetUserId) return;
 
-  const isCurrentlyFollowing = followingUsers.has(targetUserId);
-  const method = isCurrentlyFollowing ? "DELETE" : "POST";
+    const isCurrentlyFollowing = followingUsers.has(targetUserId);
+    const method = isCurrentlyFollowing ? "DELETE" : "POST";
 
-  setFollowLoading(true);
-  try {
-    const res = await fetch("/api/friends/follow", {
-      method,
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ userId: targetUserId }),
-    });
-
-    if (res.ok) {
-      setFollowingUsers((prev) => {
-        const newSet = new Set(prev);
-        if (isCurrentlyFollowing) {
-          newSet.delete(targetUserId);
-        } else {
-          newSet.add(targetUserId);
-        }
-        return newSet;
+    setFollowLoading(true);
+    try {
+      const res = await fetch("/api/friends/follow", {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ userId: targetUserId }),
       });
+
+      if (res.ok) {
+        setFollowingUsers((prev) => {
+          const newSet = new Set(prev);
+          if (isCurrentlyFollowing) {
+            newSet.delete(targetUserId);
+          } else {
+            newSet.add(targetUserId);
+          }
+          return newSet;
+        });
+      }
+    } catch (err) {
+      console.error("Follow error", err);
+    } finally {
+      setFollowLoading(false);
     }
-  } catch (err) {
-    console.error("Follow error", err);
-  } finally {
-    setFollowLoading(false);
-  }
-};
+  };
 
-const pathName = usePathname();
-const searchPath = useSearchParams();
+  const pathName = usePathname();
+  const searchPath = useSearchParams();
 
-const handleTags = (value: string) => {
-  const param = new URLSearchParams(searchPath);
-  if (value.trim()) param.set("tag", value);
-  else param.delete("tag");
-  window.location.href = `${pathName}?${param.toString()}`;
-};
+  const handleTags = (value: string) => {
+    const param = new URLSearchParams(searchPath);
+    if (value.trim()) param.set("tag", value);
+    else param.delete("tag");
+    window.location.href = `${pathName}?${param.toString()}`;
+  };
 
-const handleSaveDownload = async (
-  e: React.MouseEvent<HTMLElement>,
-  imageUrl: string,
-  title?: string | null,
-) => {
-  e.stopPropagation();
+  const handleSaveDownload = async (
+    e: React.MouseEvent<HTMLElement>,
+    imageUrl: string,
+    title?: string | null,
+  ) => {
+    e.stopPropagation();
 
-  const baseName = (title?.trim() || "pin").replace(/[\\/:*?"<>|]+/g, "_");
-  let ext = "jpg";
+    const baseName = (title?.trim() || "pin").replace(/[\\/:*?"<>|]+/g, "_");
+    let ext = "jpg";
 
-  try {
-    const parsed = new URL(imageUrl, window.location.origin);
-    const match = parsed.pathname.match(/\.([a-zA-Z0-9]+)$/);
-    if (match?.[1]) ext = match[1].toLowerCase();
-  } catch { }
+    try {
+      const parsed = new URL(imageUrl, window.location.origin);
+      const match = parsed.pathname.match(/\.([a-zA-Z0-9]+)$/);
+      if (match?.[1]) ext = match[1].toLowerCase();
+    } catch {}
 
-  const fileName = baseName + "." + ext;
+    const fileName = baseName + "." + ext;
 
-  try {
-    const res = await fetch(imageUrl);
-    if (!res.ok) throw new Error("download failed");
+    try {
+      const res = await fetch(imageUrl);
+      if (!res.ok) throw new Error("download failed");
 
-    const blob = await res.blob();
-    const blobUrl = window.URL.createObjectURL(blob);
-    const anchor = document.createElement("a");
-    anchor.href = blobUrl;
-    anchor.download = fileName;
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-    window.URL.revokeObjectURL(blobUrl);
-  } catch {
-    const anchor = document.createElement("a");
-    anchor.href = imageUrl;
-    anchor.download = fileName;
-    anchor.target = "_blank";
-    anchor.rel = "noreferrer";
-    document.body.appendChild(anchor);
-    anchor.click();
-    anchor.remove();
-  }
-};
-
-const handleDeletePin = async (
-  event: React.MouseEvent<HTMLElement>,
-  pinId: string,
-) => {
-  event.stopPropagation();
-  setDeletePinId(pinId);
-};
-
-const confirmDeletePin = async () => {
-  if (!deletePinId || isDeletingPin) return;
-
-  setIsDeletingPin(true);
-
-  try {
-    const response = await fetch(`/api/pins/${deletePinId}`, {
-      method: "DELETE",
-      headers: {
-        "Content-Type": "application/json",
-      },
-    });
-
-    const payload = await response.json();
-    if (!response.ok) {
-      toast.error(payload?.error || "Failed to delete pin.");
-      return;
+      const blob = await res.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const anchor = document.createElement("a");
+      anchor.href = blobUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch {
+      const anchor = document.createElement("a");
+      anchor.href = imageUrl;
+      anchor.download = fileName;
+      anchor.target = "_blank";
+      anchor.rel = "noreferrer";
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
     }
+  };
 
-    setAllPin((prev) => prev.filter((pin) => pin.id !== deletePinId));
-    setActivePin((prev) => (prev?.id === deletePinId ? null : prev));
-    toast.success("Pin deleted successfully.");
-    setDeletePinId(null);
-  } catch (error) {
-    console.error("Delete pin error:", error);
-    toast.error("Something went wrong while deleting this pin.");
-  } finally {
-    setIsDeletingPin(false);
-  }
-};
+  const handleDeletePin = async (
+    event: React.MouseEvent<HTMLElement>,
+    pinId: string,
+  ) => {
+    event.stopPropagation();
+    setDeletePinId(pinId);
+  };
 
-return (
-  <div className="relative">
-    {deletePinId && (
-      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
-        <div
-          className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <div className="mb-3 flex items-center gap-2">
-            <div className="rounded-full bg-red-100 p-2 text-red-600">
-              <Trash2 size={16} />
-            </div>
-            <h3 className="text-lg font-bold text-gray-900">Delete pin</h3>
-          </div>
-          <p className="mb-6 text-sm text-gray-600">
-            This action cannot be undone. Are you sure you want to delete this
-            pin?
-          </p>
-          <div className="flex justify-end gap-3">
-            <button
-              onClick={() => setDeletePinId(null)}
-              disabled={isDeletingPin}
-              className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-60"
-            >
-              Cancel
-            </button>
-            <button
-              onClick={confirmDeletePin}
-              disabled={isDeletingPin}
-              className="rounded-full bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-60"
-            >
-              {isDeletingPin ? "Deleting..." : "Delete"}
-            </button>
-          </div>
-        </div>
-      </div>
-    )}
+  const confirmDeletePin = async () => {
+    if (!deletePinId || isDeletingPin) return;
 
-    { }
-    <div className="m-auto w-full max-w-[12440px] columns-[200px] gap-4">
-      {filterPins.map((value) => {
-        return (
-          <article
-            key={value.id}
-            onClick={() => {
-              setActivePin(value);
-              setShowFullImage(false);
-              setReplyingTo(null);
-              setCommentText("");
-            }}
-            className="group relative mb-4 break-inside-avoid rounded-2xl bg-gray-100 p-1 shadow-sm ring-1 ring-black/5 overflow-hidden transition-shadow duration-200 hover:shadow-md"
+    setIsDeletingPin(true);
+
+    try {
+      const response = await fetch(`/api/pins/${deletePinId}`, {
+        method: "DELETE",
+        headers: {
+          "Content-Type": "application/json",
+        },
+      });
+
+      const payload = await response.json();
+      if (!response.ok) {
+        toast.error(payload?.error || "Failed to delete pin.");
+        return;
+      }
+
+      setAllPin((prev) => prev.filter((pin) => pin.id !== deletePinId));
+      setActivePin((prev) => (prev?.id === deletePinId ? null : prev));
+      toast.success("Pin deleted successfully.");
+      setDeletePinId(null);
+    } catch (error) {
+      console.error("Delete pin error:", error);
+      toast.error("Something went wrong while deleting this pin.");
+    } finally {
+      setIsDeletingPin(false);
+    }
+  };
+
+  return (
+    <div className="relative">
+      {deletePinId && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+          <div
+            className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
           >
-            <div className="w-full overflow-hidden rounded-xl bg-gray-200">
-              <img
-                className="w-full block object-cover"
-                style={{
-                  minHeight: MIN_PIN_IMAGE_HEIGHT + "px",
-                  maxHeight: MAX_PIN_IMAGE_HEIGHT + "px",
-                }}
-                src={value.imageUrl}
-                loading="lazy"
-                alt={value.title || "PinSpace Pin"}
-                onError={(e) => {
-                  e.currentTarget.style.display = "none";
-                  e.currentTarget.parentElement!.style.display = "none";
-                }}
-              />
-            </div>
-
-            <div className="absolute bottom-3 left-3 z-10 max-w-[60%] rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm">
-              {(() => {
-                const pinName = (value.title || "Pin").trim();
-                return pinName.length > 5
-                  ? `${pinName.slice(0, 5)}...`
-                  : pinName;
-              })()}
-            </div>
-
-            <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100">
-              <div className="absolute left-3 top-3 pointer-events-auto">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    if (value.user?.id)
-                      router.push(`/feed/profile/${value.user.id}`);
-                  }}
-                  className="flex items-center gap-2 rounded-full bg-white/90 px-1.5 py-1 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
-                >
-                  <img
-                    src={value.user?.image || "/default.png"}
-                    alt={value.user?.username || "Profile"}
-                    className="h-5 w-5 rounded-full object-cover"
-                  />
-                  <span>Profile</span>
-                </button>
+            <div className="mb-3 flex items-center gap-2">
+              <div className="rounded-full bg-red-100 p-2 text-red-600">
+                <Trash2 size={16} />
               </div>
-
-              <div className="absolute right-3 top-3 pointer-events-auto">
-                <button
-                  onClick={(e) =>
-                    handleSaveDownload(e, value.imageUrl, value.title)
-                  }
-                  className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-600"
-                >
-                  Save
-                </button>
-              </div>
-
-              <div className="absolute bottom-4 right-3 pointer-events-auto">
-                {value.link ? (
-                  <a
-                    href={value.link}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={(e) => e.stopPropagation()}
-                    className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
-                  >
-                    Visit Site
-                  </a>
-                ) : (
-                  <span className="pointer-events-none rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-gray-900 opacity-70">
-                    Visit Site
-                  </span>
-                )}
-              </div>
+              <h3 className="text-lg font-bold text-gray-900">Delete pin</h3>
             </div>
-          </article>
-        );
-      })}
-      {query && filterPins.length === 0 && (
-        <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
-          <p className="text-gray-500 font-medium text-lg whitespace-nowrap">
-            No pins found for this search (will be reseted)
-          </p>
+            <p className="mb-6 text-sm text-gray-600">
+              This action cannot be undone. Are you sure you want to delete this
+              pin?
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setDeletePinId(null)}
+                disabled={isDeletingPin}
+                className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmDeletePin}
+                disabled={isDeletingPin}
+                className="rounded-full bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-60"
+              >
+                {isDeletingPin ? "Deleting..." : "Delete"}
+              </button>
+            </div>
+          </div>
         </div>
       )}
-    </div>
 
-    { }
-    {showFullImage && activePin && (
-      <div
-        className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
-        onClick={() => setShowFullImage(false)}
-      >
-        <button
-          onClick={() => setShowFullImage(false)}
-          className="absolute top-4 right-4 p-2 bg-white/10 hover:bg-[#ffe5e5] rounded-full transition-colors"
-        >
-          <X size={24} className="text-white" />
-        </button>
-        <img
-          src={activePin.imageUrl}
-          alt={activePin.title || "Full size image"}
-          className="max-w-[95vw] max-h-[95vh] object-contain"
-          onClick={(e) => e.stopPropagation()}
-        />
+      {}
+      <div className="m-auto w-full max-w-[12440px] columns-[200px] gap-4">
+        {filterPins.map((value) => {
+          return (
+            <article
+              key={value.id}
+              onClick={() => {
+                setActivePin(value);
+                setShowFullImage(false);
+                setReplyingTo(null);
+                setCommentText("");
+              }}
+              className="group relative mb-4 break-inside-avoid rounded-2xl bg-gray-100 p-1 shadow-sm ring-1 ring-black/5 overflow-hidden transition-shadow duration-200 hover:shadow-md"
+            >
+              <div className="w-full overflow-hidden rounded-xl bg-gray-200">
+                <img
+                  className="w-full block object-cover"
+                  style={{
+                    minHeight: MIN_PIN_IMAGE_HEIGHT + "px",
+                    maxHeight: MAX_PIN_IMAGE_HEIGHT + "px",
+                  }}
+                  src={value.imageUrl}
+                  loading="lazy"
+                  alt={value.title || "PinSpace Pin"}
+                  onError={(e) => {
+                    e.currentTarget.style.display = "none";
+                    e.currentTarget.parentElement!.style.display = "none";
+                  }}
+                />
+              </div>
+
+              <div className="absolute bottom-3 left-3 z-10 max-w-[60%] rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm">
+                {(() => {
+                  const pinName = (value.title || "Pin").trim();
+                  return pinName.length > 5
+                    ? `${pinName.slice(0, 5)}...`
+                    : pinName;
+                })()}
+              </div>
+
+              <div className="pointer-events-none absolute inset-0 rounded-2xl bg-gradient-to-t from-black/55 via-black/10 to-transparent opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100">
+                <div className="absolute left-3 top-3 pointer-events-auto">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      if (value.user?.id)
+                        router.push(`/feed/profile/${value.user.id}`);
+                    }}
+                    className="flex items-center gap-2 rounded-full bg-white/90 px-1.5 py-1 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
+                  >
+                    <img
+                      src={value.user?.image || "/default.png"}
+                      alt={value.user?.username || "Profile"}
+                      className="h-5 w-5 rounded-full object-cover"
+                    />
+                    <span>Profile</span>
+                  </button>
+                </div>
+
+                <div className="absolute right-3 top-3 pointer-events-auto">
+                  <button
+                    onClick={(e) =>
+                      handleSaveDownload(e, value.imageUrl, value.title)
+                    }
+                    className="rounded-full bg-red-500 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-red-600"
+                  >
+                    Save
+                  </button>
+                </div>
+
+                <div className="absolute bottom-4 right-3 pointer-events-auto">
+                  {value.link ? (
+                    <a
+                      href={value.link}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => e.stopPropagation()}
+                      className="rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-gray-900 shadow-sm hover:bg-[#ffe5e5]"
+                    >
+                      Visit Site
+                    </a>
+                  ) : (
+                    <span className="pointer-events-none rounded-full bg-white/70 px-3 py-1.5 text-xs font-semibold text-gray-900 opacity-70">
+                      Visit Site
+                    </span>
+                  )}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+        {query && filterPins.length === 0 && (
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <p className="text-gray-500 font-medium text-lg whitespace-nowrap">
+              No pins found for this search (will be reseted)
+            </p>
+          </div>
+        )}
       </div>
-    )}
 
-    {activePin && !showFullImage && (
-      <div
-        className="fixed inset-0 z-20 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
-        onClick={() => {
-          setActivePin(null);
-          setShowFullImage(false);
-          setReplyingTo(null);
-          setCommentText("");
-          if (searchParamsHook.has("pinId")) {
-            const newParams = new URLSearchParams(searchParamsHook.toString());
-            newParams.delete("pinId");
-            router.replace(`${window.location.pathname}?${newParams.toString()}`, { scroll: false });
-          }
-        }}
-      >
+      {}
+      {showFullImage && activePin && (
         <div
-          className="flex flex-row bg-white h-[85vh] w-[65vw] max-w-5xl
-                  overflow-hidden rounded-[24px] shadow-2xl"
-          onClick={(e) => e.stopPropagation()}
+          className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center"
+          onClick={() => setShowFullImage(false)}
         >
-          { }
-          <div className="bg-black w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
-            <img
-              src={activePin.imageUrl}
-              alt={activePin.title || "PinSpace Pin"}
-              className="max-w-full max-h-full object-contain p-4 cursor-pointer"
-              onClick={() => setShowFullImage(true)}
-            />
-            { }
-            <button
-              onClick={() => setShowFullImage(true)}
-              className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-[#ffe5e5]
+          <button
+            onClick={() => setShowFullImage(false)}
+            className="absolute top-4 right-4 p-2 bg-white/10 hover:bg-[#ffe5e5] rounded-full transition-colors"
+          >
+            <X size={24} className="text-white" />
+          </button>
+          <img
+            src={activePin.imageUrl}
+            alt={activePin.title || "Full size image"}
+            className="max-w-[95vw] max-h-[95vh] object-contain"
+            onClick={(e) => e.stopPropagation()}
+          />
+        </div>
+      )}
+
+      {activePin && !showFullImage && (
+        <div
+          className="fixed inset-0 z-20 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={() => {
+            setActivePin(null);
+            setShowFullImage(false);
+            setReplyingTo(null);
+            setCommentText("");
+            if (searchParamsHook.has("pinId")) {
+              const newParams = new URLSearchParams(
+                searchParamsHook.toString(),
+              );
+              newParams.delete("pinId");
+              router.replace(
+                `${window.location.pathname}?${newParams.toString()}`,
+                { scroll: false },
+              );
+            }
+          }}
+        >
+          <div
+            className="flex flex-row bg-white h-[85vh] w-[65vw] max-w-5xl
+                  overflow-hidden rounded-[24px] shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {}
+            <div className="bg-black w-[55%] flex-shrink-0 flex items-center justify-center relative group/image">
+              <img
+                src={activePin.imageUrl}
+                alt={activePin.title || "PinSpace Pin"}
+                className="max-w-full max-h-full object-contain p-4 cursor-pointer"
+                onClick={() => setShowFullImage(true)}
+              />
+              {}
+              <button
+                onClick={() => setShowFullImage(true)}
+                className="absolute bottom-4 right-4 p-2 bg-white/90 hover:bg-[#ffe5e5]
                                          rounded-full shadow-lg opacity-0 group-hover/image:opacity-100
                                          transition-opacity duration-200"
-              title="View full size"
-            >
-              <Maximize2 size={20} className="text-gray-700" />
-            </button>
-          </div>
+                title="View full size"
+              >
+                <Maximize2 size={20} className="text-gray-700" />
+              </button>
+            </div>
 
-          <div className="flex flex-col h-full flex-1 min-w-0 border-l border-gray-100 overflow-hidden">
-            <div className="flex-1 p-6 flex flex-col overflow-y-auto custom-scrollbar">
-              <div className="flex items-center justify-between mb-5">
-                <div
-                  className="flex items-center gap-3 cursor-pointer min-w-0 flex-1 hover:opacity-80 transition-opacity"
-                  onClick={() => {
-                    if (activePin.user?.id) {
-                      window.location.href = `/feed/profile/${activePin.user.id}`;
-                    }
-                  }}
-                >
-                  <div className="w-11 h-11 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-gray-100">
-                    <img
-                      src={activePin.user?.image || ""}
-                      alt="user avatar"
-                      className="w-full  object-cover"
-                    />
+            <div className="flex flex-col h-full flex-1 min-w-0 border-l border-gray-100 overflow-hidden">
+              <div className="flex-1 p-6 flex flex-col overflow-y-auto custom-scrollbar">
+                <div className="flex items-center justify-between mb-5">
+                  <div
+                    className="flex items-center gap-3 cursor-pointer min-w-0 flex-1 hover:opacity-80 transition-opacity"
+                    onClick={() => {
+                      if (activePin.user?.id) {
+                        window.location.href = `/feed/profile/${activePin.user.id}`;
+                      }
+                    }}
+                  >
+                    <div className="w-11 h-11 rounded-full overflow-hidden flex-shrink-0 ring-2 ring-gray-100">
+                      <img
+                        src={activePin.user?.image || ""}
+                        alt="user avatar"
+                        className="w-full  object-cover"
+                      />
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-semibold text-sm text-gray-900 truncate hover:underline">
+                        {activePin.user?.username}
+                      </span>
+                      <p className="text-xs text-gray-400">View profile</p>
+                    </div>
                   </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-semibold text-sm text-gray-900 truncate hover:underline">
-                      {activePin.user?.username}
-                    </span>
-                    <p className="text-xs text-gray-400">View profile</p>
+
+                  <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+                    {pathName.startsWith("/feed/profile") &&
+                      currentUser?.id === activePin.user?.id && (
+                        <button
+                          onClick={(event) =>
+                            handleDeletePin(event, activePin.id)
+                          }
+                          className="flex items-center gap-1 rounded-full bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100"
+                          aria-label="Delete pin"
+                          title="Delete pin"
+                        >
+                          <Trash2 size={14} />
+                          Delete
+                        </button>
+                      )}
+
+                    {activePin.user && (
+                      <button
+                        onClick={() => {
+                          if (!userId) {
+                            alert("Please login to follow");
+                            return;
+                          }
+                          if (!activePin.user?.id) {
+                            alert("Please refresh the page");
+                            return;
+                          }
+                          if (userId === activePin.user.id) {
+                            return;
+                          }
+                          handleFollow(activePin.user.id);
+                        }}
+                        disabled={
+                          followLoading || userId === activePin.user?.id
+                        }
+                        className={`py-2 px-5 rounded-full cursor-pointer transition-colors text-sm font-bold
+                                                    ${
+                                                      activePin.user?.id &&
+                                                      followingUsers.has(
+                                                        activePin.user.id,
+                                                      )
+                                                        ? "bg-green-100 hover:bg-[#ffe5e5] text-green-700"
+                                                        : "bg-gray-200 hover:bg-[#ffe5e5] text-black"
+                                                    }
+                                                    ${userId === activePin.user?.id ? "hidden" : ""}
+                                                    disabled:opacity-50 disabled:cursor-not-allowed`}
+                      >
+                        {followLoading
+                          ? "..."
+                          : activePin.user?.id &&
+                              followingUsers.has(activePin.user.id)
+                            ? "Following"
+                            : "Follow"}
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 flex-shrink-0 ml-3">
-                  {pathName.startsWith("/feed/profile") &&
-                    currentUser?.id === activePin.user?.id && (
-                      <button
-                        onClick={(event) => handleDeletePin(event, activePin.id)}
-                        className="flex items-center gap-1 rounded-full bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100"
-                        aria-label="Delete pin"
-                        title="Delete pin"
-                      >
-                        <Trash2 size={14} />
-                        Delete
-                      </button>
-                    )}
+                <hr className="border-gray-100 mb-5" />
 
-                  {activePin.user && (
+                <h1 className="text-2xl font-bold text-gray-900 mb-2 break-words leading-tight">
+                  {activePin.title}
+                </h1>
+                <p className="max-h-[125px] text-sm text-gray-600 leading-relaxed mb-5 overflow-y-auto custom-scrollbar">
+                  {activePin.description}
+                </p>
+
+                <div className="flex flex-wrap gap-2 mb-4">
+                  {(activePin.tags || []).map((value) => (
                     <button
-                      onClick={() => {
-                        if (!userId) {
-                          alert("Please login to follow");
-                          return;
-                        }
-                        if (!activePin.user?.id) {
-                          alert("Please refresh the page");
-                          return;
-                        }
-                        if (userId === activePin.user.id) {
-                          return;
-                        }
-                        handleFollow(activePin.user.id);
-                      }}
-                      disabled={
-                        followLoading || userId === activePin.user?.id
-                      }
-                      className={`py-2 px-5 rounded-full cursor-pointer transition-colors text-sm font-bold
-                                                    ${activePin.user?.id &&
-                          followingUsers.has(
-                            activePin.user.id,
-                          )
-                          ? "bg-green-100 hover:bg-[#ffe5e5] text-green-700"
-                          : "bg-gray-200 hover:bg-[#ffe5e5] text-black"
-                        }
-                                                    ${userId === activePin.user?.id ? "hidden" : ""}
-                                                    disabled:opacity-50 disabled:cursor-not-allowed`}
+                      onClick={() => handleTags(value)}
+                      key={value}
+                      className="px-3 py-1.5 bg-gray-100 hover:bg-[#ffe5e5]
+                                            text-gray-700 text-xs font-semibold rounded-full
+                                            cursor-pointer transition-colors"
                     >
-                      {followLoading
-                        ? "..."
-                        : activePin.user?.id &&
-                          followingUsers.has(activePin.user.id)
-                          ? "Following"
-                          : "Follow"}
+                      {value}
                     </button>
+                  ))}
+                </div>
+
+                <hr className="border-gray-100" />
+
+                <div className="flex gap-3 my-3">
+                  <button
+                    className="bg-gray-100 gap-1 px-5 py-2.5
+                                            rounded-full hover:bg-[#ffe5e5] flex items-center cursor-pointer "
+                    onClick={handleLike}
+                  >
+                    <Heart
+                      size={18}
+                      className={`transition-colors ${
+                        Array.isArray(activePin.likes) &&
+                        activePin.likes.length > 0
+                          ? `fill-red-500 text-red-500`
+                          : `text-gray-600`
+                      }`}
+                    />
+                    <span className="font-bold text-sm text-gray-900">
+                      {activePin._count?.likes || 0}
+                    </span>
+                  </button>
+                  <button
+                    className="bg-gray-100 gap-1 px-5 py-2.5
+                                            rounded-full hover:bg-[#ffe5e5] flex items-center"
+                  >
+                    <MessageCircle size={18} className="text-gray-600" />
+                    <span className="font-bold text-sm text-gray-900">
+                      {activePin._count?.comments || 0}
+                    </span>
+                  </button>
+                </div>
+
+                <hr className="border-gray-100 " />
+
+                <div className="flex-1  overflow-y-auto custom-scrollbar mt-3 ">
+                  {activePin.comments && activePin.comments.length > 0 ? (
+                    activePin.comments.map((value, index) => (
+                      <CommentItem
+                        key={value.id || index}
+                        value={value}
+                        index={index}
+                        getUserId={getUserId}
+                        handleLikeComment={handleLikeComment}
+                        router={router}
+                        onReply={handleReply}
+                      />
+                    ))
+                  ) : (
+                    <div className="flex flex-col items-center justify-center py-8">
+                      <MessageCircle size={32} className="text-gray-300 mb-2" />
+                      <h1 className="text-gray-400 text-lg font-semibold">
+                        No comments yet
+                      </h1>
+                      <p className="text-gray-300 text-sm">
+                        Be the first to comment!
+                      </p>
+                    </div>
                   )}
                 </div>
               </div>
 
-              <hr className="border-gray-100 mb-5" />
-
-              <h1 className="text-2xl font-bold text-gray-900 mb-2 break-words leading-tight">
-                {activePin.title}
-              </h1>
-              <p className="max-h-[125px] text-sm text-gray-600 leading-relaxed mb-5 overflow-y-auto custom-scrollbar">
-                {activePin.description}
-              </p>
-
-              <div className="flex flex-wrap gap-2 mb-4">
-                {(activePin.tags || []).map((value) => (
-                  <button
-                    onClick={() => handleTags(value)}
-                    key={value}
-                    className="px-3 py-1.5 bg-gray-100 hover:bg-[#ffe5e5]
-                                            text-gray-700 text-xs font-semibold rounded-full
-                                            cursor-pointer transition-colors"
-                  >
-                    {value}
-                  </button>
-                ))}
-              </div>
-
-              <hr className="border-gray-100" />
-
-              <div className="flex gap-3 my-3">
-                <button
-                  className="bg-gray-100 gap-1 px-5 py-2.5
-                                            rounded-full hover:bg-[#ffe5e5] flex items-center cursor-pointer "
-                  onClick={handleLike}
-                >
-                  <Heart
-                    size={18}
-                    className={`transition-colors ${Array.isArray(activePin.likes) &&
-                      activePin.likes.length > 0
-                      ? `fill-red-500 text-red-500`
-                      : `text-gray-600`
-                      }`}
-                  />
-                  <span className="font-bold text-sm text-gray-900">
-                    {activePin._count?.likes || 0}
-                  </span>
-                </button>
-                <button
-                  className="bg-gray-100 gap-1 px-5 py-2.5
-                                            rounded-full hover:bg-[#ffe5e5] flex items-center"
-                >
-                  <MessageCircle size={18} className="text-gray-600" />
-                  <span className="font-bold text-sm text-gray-900">
-                    {activePin._count?.comments || 0}
-                  </span>
-                </button>
-              </div>
-
-              <hr className="border-gray-100 " />
-
-              <div className="flex-1  overflow-y-auto custom-scrollbar mt-3 ">
-                {activePin.comments && activePin.comments.length > 0 ? (
-                  activePin.comments.map((value, index) => (
-                    <CommentItem
-                      key={value.id || index}
-                      value={value}
-                      index={index}
-                      getUserId={getUserId}
-                      handleLikeComment={handleLikeComment}
-                      router={router}
-                      onReply={handleReply}
-                    />
-                  ))
-                ) : (
-                  <div className="flex flex-col items-center justify-center py-8">
-                    <MessageCircle size={32} className="text-gray-300 mb-2" />
-                    <h1 className="text-gray-400 text-lg font-semibold">
-                      No comments yet
-                    </h1>
-                    <p className="text-gray-300 text-sm">
-                      Be the first to comment!
-                    </p>
+              <div className="border-t border-gray-100 p-2 bg-white">
+                {replyingTo && (
+                  <div className="flex items-center gap-2 px-4 py-1.5 text-xs text-gray-500">
+                    <Reply size={12} />
+                    <span>
+                      Replying to{" "}
+                      <strong className="text-gray-700">
+                        @{replyingTo.username}
+                      </strong>
+                    </span>
+                    <button
+                      onClick={cancelReply}
+                      className="ml-auto text-gray-400 hover:text-gray-600"
+                    >
+                      <X size={14} />
+                    </button>
                   </div>
                 )}
-              </div>
-            </div>
-
-            <div className="border-t border-gray-100 p-2 bg-white">
-              {replyingTo && (
-                <div className="flex items-center gap-2 px-4 py-1.5 text-xs text-gray-500">
-                  <Reply size={12} />
-                  <span>Replying to <strong className="text-gray-700">@{replyingTo.username}</strong></span>
-                  <button
-                    onClick={cancelReply}
-                    className="ml-auto text-gray-400 hover:text-gray-600"
-                  >
-                    <X size={14} />
-                  </button>
-                </div>
-              )}
-              <div className="relative flex item-center">
-                <input
-                  ref={commentInputRef}
-                  value={commentText}
-                  onChange={(e) => setCommentText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" && commentText.trim().length > 0)
-                      handleComment();
-                    if (e.key === "Escape" && replyingTo)
-                      cancelReply();
-                  }}
-                  type="text"
-                  placeholder={replyingTo ? `Reply to @${replyingTo.username}...` : "Add a comment..."}
-                  className="w-full px-4 py-2.5 rounded-full border border-gray-200
+                <div className="relative flex item-center">
+                  <input
+                    ref={commentInputRef}
+                    value={commentText}
+                    onChange={(e) => setCommentText(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && commentText.trim().length > 0)
+                        handleComment();
+                      if (e.key === "Escape" && replyingTo) cancelReply();
+                    }}
+                    type="text"
+                    placeholder={
+                      replyingTo
+                        ? `Reply to @${replyingTo.username}...`
+                        : "Add a comment..."
+                    }
+                    className="w-full px-4 py-2.5 rounded-full border border-gray-200
                                         text-sm focus:outline-none focus:border-gray-400 bg-gray-50"
-                />
+                  />
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    )}
-    <div ref={myRef}></div>
-  </div>
-);
+      )}
+      <div ref={myRef}></div>
+    </div>
+  );
 }
