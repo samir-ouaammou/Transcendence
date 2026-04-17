@@ -1,7 +1,8 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import { Heart, MessageCircle, Maximize2, X, Reply, ChevronDown, ChevronUp } from "lucide-react";
+import { Heart, MessageCircle, Maximize2, X, Reply, ChevronDown, ChevronUp, Trash2 } from "lucide-react";
+import { toast } from "react-toastify";
 import { getUserId } from "@/app/utils/auth";
 import { useSearchParams, useRouter, usePathname } from "next/navigation";
 import useSocket from "@/lib/socket";
@@ -39,13 +40,21 @@ function CommentItem({
           className="w-8 h-8 rounded-full object-cover cursor-pointer hover:opacity-80 transition-opacity flex-shrink-0"
           src={value.user.image || "/default.png"}
           alt="Avatar user"
-          onClick={() => router.push(`/feed/profile/${value.user.id}`)}
+          onClick={() => {
+            if (value.user?.id) {
+              router.push(`/feed/profile/${value.user.id}`);
+            }
+          }}
         />
         <div className="flex flex-col max-w-[85%]">
           <div className="px-4 py-2 rounded-xl border-gray-100 duration-200 shadow-sm hover:shadow-md transition-shadow">
             <span
               className="font-semibold text-sm text-gray-900 cursor-pointer hover:underline"
-              onClick={() => router.push(`/feed/profile/${value.user.id}`)}
+              onClick={() => {
+                if (value.user?.id) {
+                  router.push(`/feed/profile/${value.user.id}`);
+                }
+              }}
             >
               {value.user.username}
             </span>
@@ -138,6 +147,8 @@ export default function PinGrid({
   const [followingUsers, setFollowingUsers] = useState<Set<string>>(new Set());
   const [followLoading, setFollowLoading] = useState(false);
   const [showFullImage, setShowFullImage] = useState(false);
+  const [deletePinId, setDeletePinId] = useState<string | null>(null);
+  const [isDeletingPin, setIsDeletingPin] = useState(false);
 
   const MIN_PIN_IMAGE_HEIGHT = 80;
   const MAX_PIN_IMAGE_HEIGHT = 450;
@@ -470,14 +481,6 @@ export default function PinGrid({
 
   const filterPins = allPin;
 
-  let username = "";
-  let image = "";
-  if (typeof window !== "undefined") {
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    username = user.username || "";
-    image = user.image || "";
-  }
-
   const handleReply = (rootId: string, replyUsername: string, parentUserId: string) => {
     setReplyingTo({ commentId: rootId, username: replyUsername, parentUserId });
     setCommentText(`@${replyUsername} `);
@@ -538,24 +541,22 @@ export default function PinGrid({
         }
       }
 
-       const res = await response.json();
-       if (res.status === 200) {
-         const newComment: comment = {
-           id: res.Comment.id,
-           content: commentText,
-           createdAt: new Date(),
-           user: {
-             id: getUserId() || "",
-             username: username,
-             image: image,
-           },
-           parentId: replyingTo?.commentId || null,
-           replies: [],
-            likeComments: [],
-            _count: {
-              likeComments: 0,
-            },
-         };
+      const res = await response.json();
+      if (res.status === 200) {
+        const returnedComment = res.comment || res.Comment;
+        if (!returnedComment) {
+          throw new Error("Comment payload missing from API response");
+        }
+
+        const newComment: comment = {
+          ...returnedComment,
+          parentId: returnedComment.parentId ?? replyingTo?.commentId ?? null,
+          replies: returnedComment.replies || [],
+          likeComments: returnedComment.likeComments || [],
+          _count: {
+            likeComments: returnedComment._count?.likeComments || 0,
+          },
+        };
 
         if (replyingTo) {
           const addReplyToComments = (comments: comment[]): comment[] => {
@@ -820,8 +821,83 @@ const handleSaveDownload = async (
   }
 };
 
+const handleDeletePin = async (
+  event: React.MouseEvent<HTMLElement>,
+  pinId: string,
+) => {
+  event.stopPropagation();
+  setDeletePinId(pinId);
+};
+
+const confirmDeletePin = async () => {
+  if (!deletePinId || isDeletingPin) return;
+
+  setIsDeletingPin(true);
+
+  try {
+    const response = await fetch(`/api/pins/${deletePinId}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+      },
+    });
+
+    const payload = await response.json();
+    if (!response.ok) {
+      toast.error(payload?.error || "Failed to delete pin.");
+      return;
+    }
+
+    setAllPin((prev) => prev.filter((pin) => pin.id !== deletePinId));
+    setActivePin((prev) => (prev?.id === deletePinId ? null : prev));
+    toast.success("Pin deleted successfully.");
+    setDeletePinId(null);
+  } catch (error) {
+    console.error("Delete pin error:", error);
+    toast.error("Something went wrong while deleting this pin.");
+  } finally {
+    setIsDeletingPin(false);
+  }
+};
+
 return (
   <div className="relative">
+    {deletePinId && (
+      <div className="fixed inset-0 z-[60] flex items-center justify-center bg-black/50 p-4">
+        <div
+          className="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl"
+          onClick={(event) => event.stopPropagation()}
+        >
+          <div className="mb-3 flex items-center gap-2">
+            <div className="rounded-full bg-red-100 p-2 text-red-600">
+              <Trash2 size={16} />
+            </div>
+            <h3 className="text-lg font-bold text-gray-900">Delete pin</h3>
+          </div>
+          <p className="mb-6 text-sm text-gray-600">
+            This action cannot be undone. Are you sure you want to delete this
+            pin?
+          </p>
+          <div className="flex justify-end gap-3">
+            <button
+              onClick={() => setDeletePinId(null)}
+              disabled={isDeletingPin}
+              className="rounded-full bg-gray-100 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-200 disabled:opacity-60"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={confirmDeletePin}
+              disabled={isDeletingPin}
+              className="rounded-full bg-red-500 px-4 py-2 text-sm font-semibold text-white hover:bg-red-600 disabled:opacity-60"
+            >
+              {isDeletingPin ? "Deleting..." : "Delete"}
+            </button>
+          </div>
+        </div>
+      </div>
+    )}
+
     { }
     <div className="m-auto w-full max-w-[12440px] columns-[200px] gap-4">
       {filterPins.map((value) => {
@@ -1010,6 +1086,19 @@ return (
                 </div>
 
                 <div className="flex items-center gap-2 flex-shrink-0 ml-3">
+                  {pathName.startsWith("/feed/profile") &&
+                    currentUser?.id === activePin.user?.id && (
+                      <button
+                        onClick={(event) => handleDeletePin(event, activePin.id)}
+                        className="flex items-center gap-1 rounded-full bg-red-50 px-3 py-2 text-xs font-semibold text-red-600 hover:bg-red-100"
+                        aria-label="Delete pin"
+                        title="Delete pin"
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    )}
+
                   {activePin.user && (
                     <button
                       onClick={() => {

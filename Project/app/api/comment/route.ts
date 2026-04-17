@@ -87,6 +87,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       status: 200,
+      comment: createdComment,
       Comment: createdComment,
       allLike: allLike,
     });

@@ -21,6 +21,23 @@ export async function createPin(formData: FormData) {
     return { success: false, error: "User not authenticated" };
   }
 
+  const MAX_FILE_SIZE = 5 * 1024 * 1024;
+  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
+  if (imageUrl.size > MAX_FILE_SIZE) {
+    return {
+      success: false,
+      error: `File too large. Maximum 5MB allowed.`,
+    };
+  }
+
+  if (!ALLOWED_TYPES.includes(imageUrl.type)) {
+    return {
+      success: false,
+      error: `Invalid file type. Allowed: JPG, PNG, WebP.`,
+    };
+  }
+
   try {
     const blob = await put(imageUrl.name, imageUrl, {
       access: "public",

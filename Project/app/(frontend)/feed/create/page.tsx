@@ -50,9 +50,29 @@ export default function PinPage() {
     fetchBoards();
   }, []);
 
+  const MAX_FILE_SIZE = 5 * 1024 * 1024;
+  const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
+
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const file = e.target.files[0];
+
+      if (file.size > MAX_FILE_SIZE) {
+        toast.error(
+          `File too large. Max 5MB. Got ${(file.size / 1024 / 1024).toFixed(2)}MB`,
+        );
+        e.target.value = "";
+        return;
+      }
+
+      if (!ALLOWED_TYPES.includes(file.type)) {
+        toast.error(
+          `Invalid file type. Allowed: JPG, PNG, WebP. Got ${file.type}`,
+        );
+        e.target.value = "";
+        return;
+      }
+
       setImagePreview(URL.createObjectURL(file));
     }
   };
@@ -121,7 +141,9 @@ export default function PinPage() {
         if (fileInput) fileInput.value = "";
 
         toast.success(selectedBoardId ? "Pin saved to board!" : "Pin saved!");
-        router.replace("/feed");
+        setTimeout(() => {
+          router.replace("/feed");
+        }, 1000);
       } else {
         toast.error(response.error || "Error creating a pin!");
       }

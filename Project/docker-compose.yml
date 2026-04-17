@@ -1,6 +1,14 @@
 services:
   app:
-    build: .
+    build:
+      context: .
+      args:
+        RESEND_API_KEY: ${RESEND_API_KEY}
+        DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB}
+        PUSHER_APP_ID: ${PUSHER_APP_ID}
+        NEXT_PUBLIC_PUSHER_APP_KEY: ${NEXT_PUBLIC_PUSHER_APP_KEY}
+        PUSHER_APP_SECRET: ${PUSHER_APP_SECRET}
+        NEXT_PUBLIC_PUSHER_CLUSTER: ${NEXT_PUBLIC_PUSHER_CLUSTER}
     container_name: app
     ports:
       - "3000:3000"
