@@ -26,10 +26,9 @@
 - [Tech Stack](#tech-stack)
 - [Architecture](#architecture)
 - [Database Schema](#database-schema)
+- [Repository Structure](#repository-structure)
 - [Getting Started](#getting-started)
-  - [Prerequisites](#prerequisites)
-  - [Local Development](#local-development)
-  - [Docker Deployment](#docker-deployment)
+- [Using Makefile](#using-makefile)
 - [Environment Variables](#environment-variables)
 - [API Reference](#api-reference)
 - [DevOps & Observability](#devops--observability)
@@ -123,44 +122,44 @@ The entire application runs in a single Next.js process — the API routes serve
 ## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────┐
-│                        Browser Client                        │
-│          Next.js App Router  ·  Socket.io-client            │
-└─────────────┬───────────────────────────┬───────────────────┘
+┌────────────────────────────────────────────────────────────┐
+│                        Browser Client                      │
+│          Next.js App Router  ·  Socket.io-client           │
+└─────────────┬───────────────────────────┬──────────────────┘
               │  HTTP / SSR               │  WebSocket
               ▼                           ▼
-┌─────────────────────────────────────────────────────────────┐
-│               Node.js / Next.js Server  (port 3000)          │
-│                                                             │
+┌────────────────────────────────────────────────────────────┐
+│               Node.js / Next.js Server  (port 3000)        │
+│                                                            │
 │  ┌──────────────────┐   ┌──────────────────────────────┐   │
 │  │  Next.js Handler │   │     Socket.io Server         │   │
 │  │  (API Routes +   │   │  • online presence           │   │
 │  │   SSR pages)     │   │  • messaging events          │   │
 │  └────────┬─────────┘   │  • like/comment/follow notif │   │
-│           │              │  • friend-request notif      │   │
-│           │              └──────────────┬───────────────┘   │
-│           │                             │                    │
-│  ┌────────▼─────────────────────────────▼───────────────┐   │
-│  │                   Prisma ORM                          │   │
-│  └────────────────────────┬──────────────────────────────┘  │
-│                           │                                  │
-│  ┌────────────────────────▼──────────────────────────────┐  │
-│  │         Logstash Logger  →  TCP :5044                  │  │
-│  └────────────────────────────────────────────────────────┘  │
-└─────────────────────────────────────────────────────────────┘
+│           │             │  • friend-request notif      │   │
+│           │             └──────────────┬───────────────┘   │
+│           │                            │                   │
+│  ┌────────▼────────────────────────────▼───────────────┐   │
+│  │                   Prisma ORM                        │   │
+│  └────────────────────────┬────────────────────────────┘   │
+│                           │                                │
+│  ┌────────────────────────▼─────────────────────────────┐  │
+│  │         Logstash Logger  →  TCP :5044                │  │
+│  └──────────────────────────────────────────────────────┘  │
+└────────────────────────────────────────────────────────────┘
               │                             │
               ▼                             ▼
      ┌────────────────┐           ┌──────────────────────┐
-     │  PostgreSQL 14  │           │  Logstash 8.11        │
-     └────────────────┘           │    → Elasticsearch    │
-                                   │    → Kibana           │
-                                   └──────────────────────┘
+     │  PostgreSQL 14 │           │  Logstash 8.11       │
+     └────────────────┘           │    → Elasticsearch   │
+                                  │    → Kibana          │
+                                  └──────────────────────┘
 ```
 
 ### Directory Structure
 
 ```
-new/
+Transcendence/
 ├── Project/                      # Application root
 │   ├── app/
 │   │   ├── (frontend)/           # All UI routes (Next.js App Router)
@@ -224,63 +223,41 @@ The Prisma schema defines **14 models** covering the full data domain:
 
 ---
 
+## Repository Structure
+
+The repository contains two top-level folders:
+
+- `Project`: main application
+- `Subject`: project subject/resources
+
 ## Getting Started
 
-### Prerequisites
-
-- **Node.js** ≥ 20
-- **PostgreSQL** ≥ 14 _or_ **Docker + Docker Compose**
-- A [Pusher](https://pusher.com/) account (free tier works)
-- A [Resend](https://resend.com/) account for transactional email
-- A [Vercel Blob](https://vercel.com/docs/storage/vercel-blob) token for file uploads
-- Google and/or GitHub OAuth app credentials
-
-### Local Development
+1. Clone the repository:
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/Samia-Hb/new.git
-cd new/Project
-
-# 2. Install dependencies
-npm install
-
-# 3. Copy and fill in environment variables
-cp .env.example .env
-# Edit .env with your actual credentials (see Environment Variables below)
-
-# 4. Push the database schema
-npx prisma db push
-
-# 5. Start the development server (Next.js + Socket.io)
-npm run dev
+git clone https://github.com/samir-ouaammou/Transcendence.git
 ```
 
-Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-### Docker Deployment
-
-The Docker Compose file starts **six services** in one command:
-`app` · `db (PostgreSQL)` · `elasticsearch` · `logstash` · `kibana` · `elk-setup`
+2. Enter the application folder:
 
 ```bash
-cd new/Project
-
-# 1. Copy and fill environment variables
-cp .env.example .env
-
-# 2. Build and start everything
-docker compose up --build -d
-
-# 3. View logs
-docker compose logs -f app
+cd Transcendence/Project
 ```
 
-| Service       | URL                   |
-| ------------- | --------------------- |
-| Application   | http://localhost:3000 |
-| Elasticsearch | http://localhost:9200 |
-| Kibana        | http://localhost:5601 |
+3. Use the Makefile commands below to manage the application and Docker environment.
+
+## Using Makefile
+
+Recommended usage for the local environment:
+
+- `make up` - Start the Docker Compose stack in detached mode.
+- `make up-build` - Build the images and start the stack in detached mode.
+- `make down` - Stop the stack and remove the Compose volumes.
+- `make restart` - Stop the stack and start it again.
+- `make force-restart` - Stop and remove all containers, then start the stack again.
+- `make docker-clean` - Remove all local containers, volumes, and images.
+- `make clean` - Run a full Docker system prune with volumes.
+- `make reset` - Run the full reset workflow defined in the Makefile.
 
 ---
 
@@ -471,9 +448,4 @@ These conventions were adopted to keep the codebase consistent across the team:
 - The `.env.example` file must be kept up to date whenever a new environment variable is added
 - The application must run cleanly with `docker compose up --build` without manual steps
 - All services must start and pass health checks before the app is considered ready
-
----
-
-<div align="center">
-
-</div>
+- 
