@@ -36,6 +36,9 @@
 - [DevOps & Observability](#devops--observability)
 - [Team Contributions](#team-contributions)
 - [Project Rules](#project-rules)
+- [System-Wide Interaction Graph](#system-wide-interaction-graph)
+- [Database Visualization](#database-visualization)
+- [Conclusion](#conclusion)
 
 ---
 
@@ -49,7 +52,7 @@ The entire application runs in a single Next.js process — the API routes serve
 
 ## Features
 
-### 🎨 Core Content
+### Core Content
 
 | Feature         | Description                                                                                 |
 | --------------- | ------------------------------------------------------------------------------------------- |
@@ -59,7 +62,7 @@ The entire application runs in a single Next.js process — the API routes serve
 | **Search**      | Advanced search with filters, sorting, and pagination                                       |
 | **File Upload** | Upload and manage images via Vercel Blob Storage                                            |
 
-### 👥 Social
+### Social
 
 | Feature              | Description                                                         |
 | -------------------- | ------------------------------------------------------------------- |
@@ -68,7 +71,7 @@ The entire application runs in a single Next.js process — the API routes serve
 | **User profiles**    | Public profiles with cover image, bio, website, pins, and boards    |
 | **Direct messaging** | Real-time 1-to-1 conversations with read receipts and unread counts |
 
-### 🔐 Authentication & Security
+### Authentication & Security
 
 | Feature                   | Description                                                           |
 | ------------------------- | --------------------------------------------------------------------- |
@@ -79,7 +82,7 @@ The entire application runs in a single Next.js process — the API routes serve
 | **API Key auth**          | Secured public API access using generated API keys with rate limiting |
 | **Account management**    | Change email, change password, delete account                         |
 
-### 🔔 Real-time
+### Real-time
 
 | Feature                 | Description                                                   |
 | ----------------------- | ------------------------------------------------------------- |
@@ -88,7 +91,7 @@ The entire application runs in a single Next.js process — the API routes serve
 | **Real-time messaging** | Messages and read-receipts delivered instantly over WebSocket |
 | **Sidebar updates**     | Conversation sidebar refreshes live on new messages           |
 
-### 🏗️ Infrastructure & Observability
+### Infrastructure & Observability
 
 | Feature            | Description                                                                   |
 | ------------------ | ----------------------------------------------------------------------------- |
@@ -162,41 +165,41 @@ The entire application runs in a single Next.js process — the API routes serve
 
 ```
 Transcendence/
-├── Project/                      # Application root
+├── Project/                       # Application root
 │   ├── app/
-│   │   ├── (frontend)/           # All UI routes (Next.js App Router)
-│   │   │   ├── (auth)/           # Login, Register, 2FA, Forgot/Reset password
-│   │   │   └── feed/             # Protected app pages
-│   │   │       ├── page.tsx      # Home feed
-│   │   │       ├── pin/[id]/     # Pin detail page
-│   │   │       ├── board/[id]/   # Board detail page
-│   │   │       ├── profile/      # User profiles
-│   │   │       ├── message/      # Real-time messaging
+│   │   ├── (frontend)/            # All UI routes (Next.js App Router)
+│   │   │   ├── (auth)/            # Login, Register, 2FA, Forgot/Reset password
+│   │   │   └── feed/              # Protected app pages
+│   │   │       ├── page.tsx       # Home feed
+│   │   │       ├── pin/[id]/      # Pin detail page
+│   │   │       ├── board/[id]/    # Board detail page
+│   │   │       ├── profile/       # User profiles
+│   │   │       ├── message/       # Real-time messaging
 │   │   │       ├── notifications/ # Notification centre
-│   │   │       └── settings/     # Account, 2FA, privacy settings
-│   │   └── api/                  # REST API route handlers
-│   │       ├── auth/             # Auth endpoints (login, register, 2FA, OAuth)
-│   │       ├── pins/             # Pin CRUD
-│   │       ├── boards/           # Board CRUD
-│   │       ├── chat/             # Conversations & messages
-│   │       ├── friends/          # Friend requests & relations
-│   │       ├── notifications/    # Notification fetch & cleanup
-│   │       ├── public/           # API-key-secured public endpoints
-│   │       └── user/             # User update, email, password, delete
-│   ├── components/               # Shared React components
-│   ├── lib/                      # Utility modules (JWT, Prisma, Pusher, OAuth…)
-│   ├── hooks/                    # Custom React hooks
+│   │   │       └── settings/      # Account, 2FA, privacy settings
+│   │   └── api/                   # REST API route handlers
+│   │       ├── auth/              # Auth endpoints (login, register, 2FA, OAuth)
+│   │       ├── pins/              # Pin CRUD
+│   │       ├── boards/            # Board CRUD
+│   │       ├── chat/              # Conversations & messages
+│   │       ├── friends/           # Friend requests & relations
+│   │       ├── notifications/     # Notification fetch & cleanup
+│   │       ├── public/            # API-key-secured public endpoints
+│   │       └── user/              # User update, email, password, delete
+│   ├── components/                # Shared React components
+│   ├── lib/                       # Utility modules (JWT, Prisma, Pusher, OAuth…)
+│   ├── hooks/                     # Custom React hooks
 │   ├── prisma/
-│   │   └── schema.prisma         # Full database schema
+│   │   └── schema.prisma          # Full database schema
 │   ├── devops/
-│   │   ├── logstash/pipeline/    # Logstash pipeline config
-│   │   └── setup-elk.sh          # ELK bootstrap script (ILM, index template, Kibana)
-│   ├── server.js                 # Custom HTTP + Socket.io server
-│   ├── otel-config.js            # Logstash structured logger
-│   ├── docker-compose.yml        # Full stack orchestration
-│   └── Dockerfile                # Multi-stage production image
+│   │   ├── logstash/pipeline/     # Logstash pipeline config
+│   │   └── setup-elk.sh           # ELK bootstrap script (ILM, index template, Kibana)
+│   ├── server.js                  # Custom HTTP + Socket.io server
+│   ├── otel-config.js             # Logstash structured logger
+│   ├── docker-compose.yml         # Full stack orchestration
+│   └── Dockerfile                 # Multi-stage production image
 └── Subject/
-    └── subject.pdf               # Project specification
+    └── subject.pdf                # Project specification
 ```
 
 ---
@@ -408,7 +411,7 @@ This project was built collaboratively. Each feature was assigned to one or more
 
 | Member         | Contributions                                                                                                                                                   |
 | -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Samir**      | Standard user management & authentication, OAuth 2.0 (Google, GitHub, 42 School), complete Two-Factor Authentication (2FA) system                               |
+| **Samir**      | Complete user management system covering authentication and authorization, including registration, login, email verification, password reset, profile updates, account management, OAuth 2.0 integration (Google, GitHub, 42 School), and a full Two-Factor Authentication (2FA) workflow.                              |
 | **Abderrahim** | Real-time collaborative features, advanced search with filters / sorting / pagination, file upload & management system, SSR integration, user interaction flows |
 | **Samia**      | Real-time features (WebSockets / Socket.io), user-to-user interaction flows, notification system (create / update / delete events)                              |
 | **Amal**       | Real-time features, public API with secured API key + rate limiting, ORM setup (Prisma), user interaction flows, SSR integration                                |
@@ -450,4 +453,143 @@ These conventions were adopted to keep the codebase consistent across the team:
 - The `.env.example` file must be kept up to date whenever a new environment variable is added
 - The application must run cleanly with `docker compose up --build` without manual steps
 - All services must start and pass health checks before the app is considered ready
-- 
+
+---
+
+## System-Wide Interaction Graph
+
+```mermaid
+flowchart LR
+  subgraph Client[Client Layer]
+    U1[Guest User]
+    U2[Authenticated User]
+    FE[Next.js Frontend<br/>App Router + React]
+    WSClient[Socket.io Client]
+    U1 --> FE
+    U2 --> FE
+    FE --> WSClient
+  end
+
+  subgraph App[Application Layer]
+    SSR[SSR + Server Components]
+    API[Route Handlers<br/>/api/*]
+    AUTH[Auth Services<br/>JWT + NextAuth + 2FA]
+    SOCIAL[Social Services<br/>Pins/Boards/Friends/Follows]
+    CHAT[Chat Services<br/>Conversations/Messages]
+    NOTIF[Notification Services]
+    PUBLICAPI[Public API<br/>/api/public/pins]
+    RATE[API Key Validation + Rate Limit]
+
+    FE --> SSR
+    FE --> API
+    API --> AUTH
+    API --> SOCIAL
+    API --> CHAT
+    API --> NOTIF
+    API --> PUBLICAPI
+    PUBLICAPI --> RATE
+  end
+
+  subgraph Realtime[Real-time Layer]
+    WSServer[Socket.io Server<br/>Project/server.js]
+    PRESENCE[Online Presence]
+    RTCHAT[Live Messaging]
+    RTSOCIAL[Live Social Notifications]
+
+    WSClient <--> WSServer
+    WSServer --> PRESENCE
+    WSServer --> RTCHAT
+    WSServer --> RTSOCIAL
+  end
+
+  subgraph Data[Data Layer]
+    PRISMA[Prisma ORM]
+    DB[(PostgreSQL 14)]
+    API --> PRISMA
+    CHAT --> PRISMA
+    SOCIAL --> PRISMA
+    AUTH --> PRISMA
+    PRISMA --> DB
+  end
+
+  subgraph External[External Integrations]
+    OAUTH[OAuth Providers<br/>Google/GitHub]
+    RESEND[Resend Email]
+    BLOB[Vercel Blob Storage]
+    PUSHER[Pusher]
+
+    AUTH --> OAUTH
+    AUTH --> RESEND
+    SOCIAL --> BLOB
+    NOTIF --> PUSHER
+  end
+
+  subgraph Obs[Observability]
+    LOGGER[Structured Logger<br/>otel-config.js]
+    LOGSTASH[Logstash :5044]
+    ES[Elasticsearch :9200]
+    KIBANA[Kibana :5601]
+
+    API --> LOGGER
+    WSServer --> LOGGER
+    LOGGER --> LOGSTASH --> ES --> KIBANA
+  end
+```
+
+---
+
+## Database Visualization
+
+```mermaid
+erDiagram
+  User ||--o{ Board : creates
+  User ||--o{ Pin : creates
+  Board ||--o{ Pin : contains
+
+  User ||--o{ Like : gives
+  Pin  ||--o{ Like : receives
+
+  User ||--o{ Comment : writes
+  Pin  ||--o{ Comment : has
+  Comment ||--o{ Comment : replies_to
+
+  User ||--o{ LikeComment : gives
+  Comment ||--o{ LikeComment : receives
+
+  User ||--o{ Follow : follower
+  User ||--o{ Follow : following
+
+  User ||--o{ Friendship : friendA
+  User ||--o{ Friendship : friendB
+  User ||--o{ Friendship : requestedBy
+
+  Conversation ||--o{ ConversationParticipant : has
+  User ||--o{ ConversationParticipant : joins
+
+  Conversation ||--o{ Message : has
+  User ||--o{ Message : sends
+
+  User ||--o{ Notification : receives
+  User ||--o{ Notification : sends
+  Pin  ||--o{ Notification : references
+
+  User ||--o{ Account : owns
+  User ||--o{ Session : owns
+```
+
+### Relationship Notes
+
+- A user can own multiple boards and pins.
+- Pins can optionally belong to a board.
+- `Like` and `LikeComment` enforce uniqueness across `(userId, targetId)` pairs.
+- Friendships are tracked with status transitions (`PENDING`, `ACCEPTED`).
+- Conversations are many-to-many with users through `ConversationParticipant`.
+- Notifications uniquely combine user, sender, type, and optional relation context.
+
+---
+
+## Conclusion
+
+PinSpace is a complete ft_transcendence delivery that combines modern full-stack engineering, social product design, real-time communication, secure identity management, and operational observability in a single cohesive platform.
+
+The project reflects strong collaborative execution across architecture, frontend, backend, realtime systems, and DevOps, and provides a solid foundation for continued product hardening and feature expansion.
