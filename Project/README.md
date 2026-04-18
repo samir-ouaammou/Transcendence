@@ -1,75 +1,41 @@
-```app/
-├── globals.css                 # global styles (Tailwind base, resets, etc.)
-│
-├── layout.tsx                  # root layout (html, body, providers)
-│
-├── (frontend)/                 # frontend routes group (App Router)
-│   ├── page.tsx                # landing page / redirect logic
-│   │
-│   ├── login/
-│   │   └── page.tsx            # login UI
-│   │
-│   ├── register/
-│   │   └── page.tsx            # register UI
-│   │
-│   ├── feed/
-│   │   └── page.tsx            # home feed page
-│   │
-│   ├── chat/
-│   │   ├── page.tsx            # chat list page
-│   │   └── [id]/
-│   │       └── page.tsx        # chat room (dynamic route)
-│   │
-│   └── components/
-│       ├── Navbar.tsx          # navigation bar
-│       ├── ChatBox.tsx         # chat container (messages + input)
-│       └── Message.tsx         # single message component
-│
-├── api/                        # backend API (Next.js route handlers)
-│   ├── auth/
-│   │   ├── login/
-│   │   │   └── route.ts        # login endpoint (JWT issue)
-│   │   ├── register/
-│   │   │   └── route.ts        # register endpoint
-│   │   └── me/
-│   │       └── route.ts        # get current user (JWT verify)
-│   │
-│   ├── chat/
-│   │   ├── route.ts            # create / list chats
-│   │   └── messages/
-│   │       └── route.ts        # fetch chat messages
-│   │
-│   └── feed/
-│       └── route.ts            # feed data endpoint
-│
-public/
-├── file.svg                    # static asset
-├── globe.svg                   # static asset
-├── vercel.svg                  # static asset
-└── window.svg                  # static asset
-│
-server/
-└── socket.ts                   # socket.io / websocket server
-│
-prisma/
-└── schema.prisma               # database schema (PostgreSQL)
-│
-lib/
-├── auth.ts                     # auth helpers (JWT, headers)
-├── api.ts                      # fetch/axios abstraction
-└── socket.ts                   # websocket client
-│
-store/
-├── auth.store.ts               # auth global state (Zustand)
-└── chat.store.ts               # chat global state
-│
-middleware.ts                   # protect routes (auth guard)
-│
-README.md                       # project documentation
-.gitignore                      # git ignored files
-postcss.config.mjs              # PostCSS config
-eslint.config.mjs               # ESLint rules
-tsconfig.json                   # TypeScript config
-package.json                    # dependencies & scripts
-package-lock.json               # dependency lockfile
+
+### Directory Structure
+
+```
+Transcendence/
+├── Project/                       # Application root
+│   ├── app/
+│   │   ├── (frontend)/            # All UI routes (Next.js App Router)
+│   │   │   ├── (auth)/            # Login, Register, 2FA, Forgot/Reset password
+│   │   │   └── feed/              # Protected app pages
+│   │   │       ├── page.tsx       # Home feed
+│   │   │       ├── pin/[id]/      # Pin detail page
+│   │   │       ├── board/[id]/    # Board detail page
+│   │   │       ├── profile/       # User profiles
+│   │   │       ├── message/       # Real-time messaging
+│   │   │       ├── notifications/ # Notification centre
+│   │   │       └── settings/      # Account, 2FA, privacy settings
+│   │   └── api/                   # REST API route handlers
+│   │       ├── auth/              # Auth endpoints (login, register, 2FA, OAuth)
+│   │       ├── pins/              # Pin CRUD
+│   │       ├── boards/            # Board CRUD
+│   │       ├── chat/              # Conversations & messages
+│   │       ├── friends/           # Friend requests & relations
+│   │       ├── notifications/     # Notification fetch & cleanup
+│   │       ├── public/            # API-key-secured public endpoints
+│   │       └── user/              # User update, email, password, delete
+│   ├── components/                # Shared React components
+│   ├── lib/                       # Utility modules (JWT, Prisma, Pusher, OAuth…)
+│   ├── hooks/                     # Custom React hooks
+│   ├── prisma/
+│   │   └── schema.prisma          # Full database schema
+│   ├── devops/
+│   │   ├── logstash/pipeline/     # Logstash pipeline config
+│   │   └── setup-elk.sh           # ELK bootstrap script (ILM, index template, Kibana)
+│   ├── server.js                  # Custom HTTP + Socket.io server
+│   ├── otel-config.js             # Logstash structured logger
+│   ├── docker-compose.yml         # Full stack orchestration
+│   └── Dockerfile                 # Multi-stage production image
+└── Subject/
+    └── subject.pdf                # Project specification
 ```
